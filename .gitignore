@@ -1,0 +1,10 @@
+private/
+*.exe
+*.dll
+*.lib
+*.obj
+*.pdb
+*.gpr
+*.rep
+*.bik
+*.fsb
