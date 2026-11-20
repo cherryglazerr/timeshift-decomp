@@ -5,14 +5,15 @@ r"""Track progress per function in data\status.csv.
   python tools\status.py set ADDRESS STATUS [NAME] [NOTE]   record a result
   python tools\status.py show ADDRESS            show one row
 
-Statuses: unstarted, identified, attempted, near, matched, library, middleware, patched
+Statuses: unstarted, identified, attempted, near, matched, library, middleware, patched, ltcg
+(ltcg = built with whole-program optimisation; passes values in unusual registers; set aside for later)
 """
 import csv, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import tslib
 
 PATH = os.path.join(tslib.ROOT, 'data', 'status.csv')
-STATUSES = ['unstarted', 'identified', 'attempted', 'near', 'matched', 'library', 'middleware', 'patched']
+STATUSES = ['unstarted', 'identified', 'attempted', 'near', 'matched', 'library', 'middleware', 'patched', 'ltcg']
 FIELDS = ['address', 'size', 'ghidra_name', 'region', 'status', 'name', 'notes']
 
 
