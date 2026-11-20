@@ -1,0 +1,18 @@
+@echo off
+rem Compile one source file with the project's flags and save an assembly listing.
+rem Usage:  tools\build.bat src\somefile.cpp
+if "%~1"=="" (
+  echo Usage: tools\build.bat src\somefile.cpp
+  exit /b 2
+)
+for /f "usebackq tokens=1,* delims==" %%a in (`python "%~dp0cfg.py"`) do set "%%a=%%b"
+if not exist "%TS_BUILD%" mkdir "%TS_BUILD%"
+call "%TS_VCVARS%" >nul
+if errorlevel 1 (
+  echo Could not run vcvars. Check the vcvars line in config.ini.
+  exit /b 1
+)
+cl /nologo %TS_FLAGS% %TS_INCLUDES% /FAcs /Fa"%TS_BUILD%\%~n1.asm" /Fo"%TS_BUILD%\%~n1.obj" "%~1"
+if errorlevel 1 exit /b 1
+echo.
+echo Built %TS_BUILD%\%~n1.obj  (listing with machine code: %TS_BUILD%\%~n1.asm)

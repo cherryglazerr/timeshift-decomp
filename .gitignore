@@ -8,3 +8,5 @@ private/
 *.rep
 *.bik
 *.fsb
+*.asm
+__pycache__/

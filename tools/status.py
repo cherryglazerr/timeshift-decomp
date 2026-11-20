@@ -1,0 +1,80 @@
+r"""Track progress per function in data\status.csv.
+
+  python tools\status.py summary                 counts by status and region
+  python tools\status.py next [N] [MAXSIZE]      N smallest unstarted Saber functions (default 15, size<=128)
+  python tools\status.py set ADDRESS STATUS [NAME] [NOTE]   record a result
+  python tools\status.py show ADDRESS            show one row
+
+Statuses: unstarted, identified, attempted, near, matched, library, middleware, patched
+"""
+import csv, os, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import tslib
+
+PATH = os.path.join(tslib.ROOT, 'data', 'status.csv')
+STATUSES = ['unstarted', 'identified', 'attempted', 'near', 'matched', 'library', 'middleware', 'patched']
+FIELDS = ['address', 'size', 'ghidra_name', 'region', 'status', 'name', 'notes']
+
+
+def load():
+    with open(PATH, newline='') as f:
+        return list(csv.DictReader(f))
+
+
+def save(rows):
+    with open(PATH, 'w', newline='') as f:
+        w = csv.DictWriter(f, FIELDS)
+        w.writeheader()
+        w.writerows(rows)
+
+
+def main():
+    a = sys.argv[1:]
+    if not a:
+        print(__doc__); return 2
+    rows = load()
+    if a[0] == 'summary':
+        from collections import Counter
+        c = Counter(r['status'] for r in rows)
+        total_saber = [r for r in rows if r['region'] == 'saber']
+        for s in STATUSES:
+            print('%-11s %6d' % (s, c.get(s, 0)))
+        m = sum(1 for r in total_saber if r['status'] == 'matched')
+        mb = sum(int(r['size']) for r in total_saber if r['status'] == 'matched')
+        tb = sum(int(r['size']) for r in total_saber)
+        print('\nSaber code matched: %d of %d functions, %d of %d bytes (%.1f%%)' %
+              (m, len(total_saber), mb, tb, 100.0 * mb / tb if tb else 0))
+    elif a[0] == 'next':
+        n = int(a[1]) if len(a) > 1 else 15
+        mx = int(a[2]) if len(a) > 2 else 128
+        cand = [r for r in rows if r['region'] == 'saber' and r['status'] == 'unstarted' and int(r['size']) <= mx]
+        cand = [r for r in cand if int(r['size']) >= 12]
+        cand.sort(key=lambda r: int(r['size']))
+        for r in cand[:n]:
+            print('%s  %4s bytes  %s' % (r['address'], r['size'], r['ghidra_name']))
+    elif a[0] == 'set' and len(a) >= 3:
+        if a[2] not in STATUSES:
+            print('Unknown status. Use one of:', ', '.join(STATUSES)); return 2
+        addr = a[1].lower().zfill(8)
+        for r in rows:
+            if r['address'] == addr:
+                r['status'] = a[2]
+                if len(a) > 3 and a[3]: r['name'] = a[3]
+                if len(a) > 4: r['notes'] = a[4]
+                save(rows)
+                print('Updated', addr, '->', a[2])
+                return 0
+        print('No function at', addr); return 1
+    elif a[0] == 'show' and len(a) == 2:
+        addr = a[1].lower().zfill(8)
+        for r in rows:
+            if r['address'] == addr:
+                print(r); return 0
+        print('No function at', addr); return 1
+    else:
+        print(__doc__); return 2
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())
