@@ -397,7 +397,7 @@ address,size,ghidra_name,region,status,name,notes
 004190c0,223,FUN_004190c0,saber,unstarted,,
 004191c0,408,FUN_004191c0,saber,unstarted,,
 00419360,722,FUN_00419360,saber,unstarted,,
-004196a0,30,FUN_004196a0,saber,unstarted,,
+004196a0,30,FUN_004196a0,saber,matched,H::SetFlag16,
 004196f0,55,FUN_004196f0,saber,unstarted,,
 004197f0,7,FUN_004197f0,saber,unstarted,,
 00419900,196,FUN_00419900,saber,unstarted,,
