@@ -52,6 +52,7 @@ Outside the repo, in `C:\timeshift-work\`: `original\TimeShift.exe`, `libs\sp1\`
 | `tools\build.bat src\x.cpp` | Compile with the project flags; writes `.obj` and a `.asm` listing with machine code |
 | `python tools\matchcheck.py OBJ FUNC ADDR [--size N]` | Compare your compiled function with the original |
 | `python tools\matchcheck.py OBJ FUNC --find` | Search the exe for where your function is |
+| `python tools\verify.py src\x.cpp [--record]` | Build a file and check every `// @match ADDR SIZE NAME` function in it; `--record` saves wins to the tracker |
 | `python tools\flagsearch.py SRC FUNC ADDR` | Try many compiler flag combinations to find the real ones |
 | `python tools\status.py summary` / `next` / `set` | Track progress in `data\status.csv` |
 

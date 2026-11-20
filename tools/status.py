@@ -1,7 +1,7 @@
 r"""Track progress per function in data\status.csv.
 
   python tools\status.py summary                 counts by status and region
-  python tools\status.py next [N] [MAXSIZE]      N smallest unstarted Saber functions (default 15, size<=128)
+  python tools\status.py next [N] [MAXSIZE] [MINSIZE]   N smallest unstarted Saber functions (default 15, size 12 to 128)
   python tools\status.py set ADDRESS STATUS [NAME] [NOTE]   record a result
   python tools\status.py show ADDRESS            show one row
 
@@ -47,8 +47,9 @@ def main():
     elif a[0] == 'next':
         n = int(a[1]) if len(a) > 1 else 15
         mx = int(a[2]) if len(a) > 2 else 128
+        mn = int(a[3]) if len(a) > 3 else 12
         cand = [r for r in rows if r['region'] == 'saber' and r['status'] == 'unstarted' and int(r['size']) <= mx]
-        cand = [r for r in cand if int(r['size']) >= 12]
+        cand = [r for r in cand if int(r['size']) >= mn]
         cand.sort(key=lambda r: int(r['size']))
         for r in cand[:n]:
             print('%s  %4s bytes  %s' % (r['address'], r['size'], r['ghidra_name']))

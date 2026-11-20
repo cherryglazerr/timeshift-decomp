@@ -60,6 +60,13 @@ Paths are set in `config.ini`.
 
 unstarted, identified, attempted, near, matched, library, middleware, patched.
 
+## Findings log
+
+- 2026-11-21: first matches. Flags `/c /O2 /Ob2 /Oy /GS /Gy /EHsc /MT` with cl .762 reproduced 9 small functions exactly (4 trivial ones, SetFlag, SetPtrField, GetVec, CopyInt, CopyFloat). These are too small to prove /GS, /EHsc, /Ob2 or /Gy; confirmed so far: optimised build, frame pointer omitted, ordinary thiscall/stdcall.
+- 0059e940 (12 bytes: push esi / mov esi,ecx / call / pop esi / ret 8) does not come out of cl with any plain C++ we tried. The original keeps `this` in esi across the call for no visible reason. Probable cause: LTCG custom calling convention. Treat functions like this (and 0070f470, same shape) as LTCG and skip.
+- Functions that use eax as `this` (e.g. `mov eax,[eax+3Ch]`) are likely LTCG too.
+- Method: for each function paste Ghidra's decompile, write the C++, mark it with `// @match ADDR SIZE NAME_PART Friendly::Name`, run `python tools\verify.py src\file.cpp --record`.
+
 ## Open questions
 
 - Exact compile flags (find with flagsearch).
