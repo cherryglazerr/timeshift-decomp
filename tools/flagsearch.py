@@ -78,9 +78,16 @@ def main():
     if not results:
         print('Nothing compiled, or the function name was not found in the object files.')
         return 1
-    print('\nBest results (differing bytes, function, flags):')
-    for nd, fl, nm in results[:10]:
-        print('  %4d   %s   %s' % (nd, nm, fl))
+    print('\nBest results per function (differing bytes, flags):')
+    seen = {}
+    for nd, fl, nm in results:
+        seen.setdefault(nm, [])
+        if len(seen[nm]) < 2:
+            seen[nm].append((nd, fl))
+    for nm, lst in sorted(seen.items(), key=lambda kv: kv[1][0][0]):
+        print('  %s' % nm)
+        for nd, fl in lst:
+            print('     %4d   %s' % (nd, fl))
     if results[0][0] == 0:
         print('\nEXACT MATCH: %s with flags %s' % (results[0][2], results[0][1]))
         print('Put these in config.ini [compiler] flags (with /c in front) and in AGENTS.md.')
