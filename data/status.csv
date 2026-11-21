@@ -116,7 +116,7 @@ address,size,ghidra_name,region,status,name,notes
 00404960,7,FUN_00404960,saber,unstarted,,
 004049b0,49,FUN_004049b0,saber,unstarted,,
 00404a50,27,FUN_00404a50,saber,unstarted,,
-00404b20,40,FUN_00404b20,saber,unstarted,,
+00404b20,40,FUN_00404b20,saber,ltcg,,this/arg passed in eax
 00404bc0,99,FUN_00404bc0,saber,unstarted,,
 00404ef0,7,FUN_00404ef0,saber,unstarted,,
 00404f50,7,FUN_00404f50,saber,unstarted,,
@@ -3569,7 +3569,7 @@ address,size,ghidra_name,region,status,name,notes
 004f35f0,85,FUN_004f35f0,saber,unstarted,,
 004f3730,76,FUN_004f3730,saber,unstarted,,
 004f3880,39,FUN_004f3880,saber,unstarted,,
-004f3960,40,FUN_004f3960,saber,unstarted,,
+004f3960,40,FUN_004f3960,saber,ltcg,,this/arg passed in eax
 004f3a10,7,FUN_004f3a10,saber,unstarted,,
 004f3a80,142,FUN_004f3a80,saber,unstarted,,
 004f3b40,157,FUN_004f3b40,saber,unstarted,,
@@ -3938,7 +3938,7 @@ address,size,ghidra_name,region,status,name,notes
 005093c0,51,FUN_005093c0,saber,unstarted,,
 00509410,161,FUN_00509410,saber,unstarted,,
 005094c0,29,FUN_005094c0,saber,unstarted,,
-005094e0,40,FUN_005094e0,saber,unstarted,,
+005094e0,40,FUN_005094e0,saber,ltcg,,this in esi
 00509510,165,FUN_00509510,saber,unstarted,,
 005095c0,280,FUN_005095c0,saber,unstarted,,
 005096e0,98,FUN_005096e0,saber,unstarted,,
@@ -4981,7 +4981,7 @@ address,size,ghidra_name,region,status,name,notes
 0054c230,100,FUN_0054c230,saber,unstarted,,
 0054c2c0,82,FUN_0054c2c0,saber,unstarted,,
 0054c320,143,FUN_0054c320,saber,unstarted,,
-0054c5d0,40,FUN_0054c5d0,saber,unstarted,,
+0054c5d0,40,FUN_0054c5d0,saber,ltcg,,this/arg passed in eax
 0054c620,7,FUN_0054c620,saber,unstarted,,
 0054c630,269,FUN_0054c630,saber,unstarted,,
 0054c750,99,FUN_0054c750,saber,unstarted,,
@@ -5425,7 +5425,7 @@ address,size,ghidra_name,region,status,name,notes
 00566830,47,FUN_00566830,saber,unstarted,,
 00566880,425,FUN_00566880,saber,unstarted,,
 00566a30,168,FUN_00566a30,saber,unstarted,,
-00566ae0,40,FUN_00566ae0,saber,unstarted,,
+00566ae0,40,FUN_00566ae0,saber,ltcg,,passes arg in eax to 00566880
 00566b10,361,FUN_00566b10,saber,unstarted,,
 00566ce0,49,FUN_00566ce0,saber,unstarted,,
 00566d20,189,FUN_00566d20,saber,unstarted,,
@@ -5683,7 +5683,7 @@ address,size,ghidra_name,region,status,name,notes
 00577a40,99,FUN_00577a40,saber,unstarted,,
 00577ab0,100,FUN_00577ab0,saber,unstarted,,
 00577b20,100,FUN_00577b20,saber,unstarted,,
-00577ba0,40,FUN_00577ba0,saber,unstarted,,
+00577ba0,40,FUN_00577ba0,saber,ltcg,,"args in ecx/edx, eax to callee"
 00577c20,162,FUN_00577c20,saber,unstarted,,
 00577cd0,107,FUN_00577cd0,saber,unstarted,,
 00577d40,103,FUN_00577d40,saber,unstarted,,
@@ -5849,7 +5849,7 @@ address,size,ghidra_name,region,status,name,notes
 00585950,29,FUN_00585950,saber,unstarted,,
 00585970,91,FUN_00585970,saber,unstarted,,
 005859d0,68,FUN_005859d0,saber,unstarted,,
-00585a20,40,FUN_00585a20,saber,unstarted,,
+00585a20,40,FUN_00585a20,saber,ltcg,,this in esi
 00585a50,166,FUN_00585a50,saber,unstarted,,
 00585b00,58,FUN_00585b00,saber,unstarted,,
 00585b70,20,FUN_00585b70,saber,unstarted,,
@@ -6773,8 +6773,8 @@ address,size,ghidra_name,region,status,name,notes
 005c7c90,1227,FUN_005c7c90,saber,unstarted,,
 005c8170,408,FUN_005c8170,saber,unstarted,,
 005c8310,1380,FUN_005c8310,saber,unstarted,,
-005c8880,40,FUN_005c8880,saber,unstarted,,
-005c88b0,40,FUN_005c88b0,saber,unstarted,,
+005c8880,40,FUN_005c8880,saber,near,FlagOwner::ClearFlag2,"body matches; original has aligned frame (push ebp/and esp,-8/push ecx) not reproduced by flags or __int64 helper variants"
+005c88b0,40,FUN_005c88b0,saber,near,FlagOwner::SetFlag2,same as 005c8880: aligned frame not reproduced
 005c88e0,2073,FUN_005c88e0,saber,unstarted,,
 005c9120,1459,FUN_005c9120,saber,unstarted,,
 005c96e0,245,FUN_005c96e0,saber,unstarted,,
@@ -7093,7 +7093,7 @@ address,size,ghidra_name,region,status,name,notes
 005ebd40,581,FUN_005ebd40,saber,unstarted,,
 005ebf90,163,FUN_005ebf90,saber,unstarted,,
 005ec040,793,FUN_005ec040,saber,unstarted,,
-005ec3d0,40,FUN_005ec3d0,saber,unstarted,,
+005ec3d0,40,FUN_005ec3d0,saber,ltcg,,this/arg passed in eax
 005ec4f0,1708,FUN_005ec4f0,saber,unstarted,,
 005ecbd0,585,FUN_005ecbd0,saber,unstarted,,
 005ece20,704,FUN_005ece20,saber,unstarted,,
@@ -7351,7 +7351,7 @@ address,size,ghidra_name,region,status,name,notes
 00604830,81,FUN_00604830,saber,unstarted,,
 00604890,98,FUN_00604890,saber,unstarted,,
 00604930,63,FUN_00604930,saber,unstarted,,
-006049c0,40,FUN_006049c0,saber,unstarted,,
+006049c0,40,FUN_006049c0,saber,ltcg,,this/arg passed in eax
 00604a80,299,FUN_00604a80,saber,unstarted,,
 00604bd0,13,FUN_00604bd0,saber,unstarted,,
 00604be0,80,FUN_00604be0,saber,unstarted,,
@@ -7816,7 +7816,7 @@ address,size,ghidra_name,region,status,name,notes
 00623130,41,FUN_00623130,saber,unstarted,,
 006231e0,64,FUN_006231e0,saber,unstarted,,
 00623220,84,FUN_00623220,saber,unstarted,,
-00623280,40,FUN_00623280,saber,unstarted,,
+00623280,40,FUN_00623280,saber,matched,Random::Next,
 006232b0,46,FUN_006232b0,saber,unstarted,,
 00623320,58,FUN_00623320,saber,unstarted,,
 006233b0,173,FUN_006233b0,saber,unstarted,,
@@ -8286,7 +8286,7 @@ address,size,ghidra_name,region,status,name,notes
 00645f40,47,FUN_00645f40,saber,unstarted,,
 00645f90,28,FUN_00645f90,saber,unstarted,,
 00646040,7,FUN_00646040,saber,unstarted,,
-00646060,40,FUN_00646060,saber,unstarted,,
+00646060,40,FUN_00646060,saber,ltcg,,calls 007f5290 with arg in eax
 006460f0,28,FUN_006460f0,saber,unstarted,,
 00646130,93,FUN_00646130,saber,unstarted,,
 006461b0,13,FUN_006461b0,saber,unstarted,,
@@ -10056,7 +10056,7 @@ address,size,ghidra_name,region,status,name,notes
 006c6380,1042,FUN_006c6380,saber,unstarted,,
 006c67a0,237,FUN_006c67a0,saber,unstarted,,
 006c6890,208,FUN_006c6890,saber,unstarted,,
-006c69b0,40,FUN_006c69b0,saber,unstarted,,
+006c69b0,40,FUN_006c69b0,saber,ltcg,,calls 007f5290 with arg in eax
 006c6aa0,28,FUN_006c6aa0,saber,unstarted,,
 006c6bb0,41,FUN_006c6bb0,saber,unstarted,,
 006c6be0,28,FUN_006c6be0,saber,unstarted,,
@@ -10323,7 +10323,7 @@ address,size,ghidra_name,region,status,name,notes
 006dbb40,223,FUN_006dbb40,saber,unstarted,,
 006dbc20,706,FUN_006dbc20,saber,unstarted,,
 006dbef0,131,FUN_006dbef0,saber,unstarted,,
-006dbfa0,40,FUN_006dbfa0,saber,unstarted,,
+006dbfa0,40,FUN_006dbfa0,saber,ltcg,,calls 007f5290 with arg in eax
 006dc010,49,FUN_006dc010,saber,unstarted,,
 006dc060,28,FUN_006dc060,saber,unstarted,,
 006dc080,43,FUN_006dc080,saber,unstarted,,
@@ -11757,7 +11757,7 @@ address,size,ghidra_name,region,status,name,notes
 00754050,597,FUN_00754050,saber,unstarted,,
 007542b0,289,FUN_007542b0,saber,unstarted,,
 007543e0,53,FUN_007543e0,saber,unstarted,,
-00754420,40,FUN_00754420,saber,unstarted,,
+00754420,40,FUN_00754420,saber,ltcg,,inputs in eax/edx
 00754450,142,FUN_00754450,saber,unstarted,,
 007544e0,51,FUN_007544e0,saber,unstarted,,
 00754520,271,FUN_00754520,saber,unstarted,,
@@ -11984,7 +11984,7 @@ address,size,ghidra_name,region,status,name,notes
 00765cb0,126,FUN_00765cb0,saber,unstarted,,
 00765db0,129,FUN_00765db0,saber,unstarted,,
 00765e40,237,FUN_00765e40,saber,unstarted,,
-00765f30,40,FUN_00765f30,saber,unstarted,,
+00765f30,40,FUN_00765f30,saber,ltcg,,"this in esi, args in ecx/edx"
 00765fc0,148,FUN_00765fc0,saber,unstarted,,
 007660c0,101,FUN_007660c0,saber,unstarted,,
 00766130,54,FUN_00766130,saber,unstarted,,
@@ -12039,7 +12039,7 @@ address,size,ghidra_name,region,status,name,notes
 007682f0,7,FUN_007682f0,saber,unstarted,,
 00768300,97,FUN_00768300,saber,unstarted,,
 00768370,18,FUN_00768370,saber,unstarted,,
-00768390,40,FUN_00768390,saber,unstarted,,
+00768390,40,FUN_00768390,saber,near,SlotTable::GetSlotValue,"2 bytes: original loads record entity into eax, cl .762 picks ecx; tried 9 spellings"
 007683c0,21,FUN_007683c0,saber,unstarted,,
 007683e0,71,FUN_007683e0,saber,unstarted,,
 00768430,80,FUN_00768430,saber,unstarted,,
@@ -12048,7 +12048,7 @@ address,size,ghidra_name,region,status,name,notes
 00768620,28,FUN_00768620,saber,unstarted,,
 00768650,47,FUN_00768650,saber,unstarted,,
 00768690,202,FUN_00768690,saber,unstarted,,
-00768760,40,FUN_00768760,saber,unstarted,,
+00768760,40,FUN_00768760,saber,ltcg,,passes esi to 0077dff0
 00768790,28,FUN_00768790,saber,unstarted,,
 007687b0,3,FUN_007687b0,saber,unstarted,,
 007687c0,3,FUN_007687c0,saber,unstarted,,
@@ -12337,7 +12337,7 @@ address,size,ghidra_name,region,status,name,notes
 0077d160,312,FUN_0077d160,saber,unstarted,,
 0077d2f0,50,FUN_0077d2f0,saber,unstarted,,
 0077d350,50,FUN_0077d350,saber,unstarted,,
-0077d390,40,FUN_0077d390,saber,unstarted,,
+0077d390,40,FUN_0077d390,saber,ltcg,,input in edx
 0077d3d0,54,FUN_0077d3d0,saber,unstarted,,
 0077d490,81,FUN_0077d490,saber,unstarted,,
 0077d4f0,71,FUN_0077d4f0,saber,unstarted,,
@@ -12420,7 +12420,7 @@ address,size,ghidra_name,region,status,name,notes
 00780ae0,3,FUN_00780ae0,saber,unstarted,,
 00780af0,8,FUN_00780af0,saber,unstarted,,
 00780b00,3,FUN_00780b00,saber,unstarted,,
-00780b10,40,FUN_00780b10,saber,unstarted,,
+00780b10,40,FUN_00780b10,saber,ltcg,,reads caller stack below esp
 00780b40,3,FUN_00780b40,saber,unstarted,,
 00780b50,3,FUN_00780b50,saber,unstarted,,
 00780b60,3,FUN_00780b60,saber,unstarted,,
@@ -13337,7 +13337,7 @@ address,size,ghidra_name,region,status,name,notes
 007ad270,28,FUN_007ad270,saber,unstarted,,
 007ad2a0,108,FUN_007ad2a0,saber,unstarted,,
 007ad320,192,FUN_007ad320,saber,unstarted,,
-007ad3e0,40,FUN_007ad3e0,saber,unstarted,,
+007ad3e0,40,FUN_007ad3e0,saber,ltcg,,input in edx
 007ad430,162,FUN_007ad430,saber,unstarted,,
 007ad4e0,64,FUN_007ad4e0,saber,unstarted,,
 007ad5a0,68,FUN_007ad5a0,saber,unstarted,,
@@ -13404,7 +13404,7 @@ address,size,ghidra_name,region,status,name,notes
 007b1a00,121,FUN_007b1a00,saber,unstarted,,
 007b1a80,123,FUN_007b1a80,saber,unstarted,,
 007b1be0,170,FUN_007b1be0,saber,unstarted,,
-007b1c90,40,FUN_007b1c90,saber,unstarted,,
+007b1c90,40,FUN_007b1c90,saber,matched,CloseNetSocket,
 007b1cc0,781,FUN_007b1cc0,saber,unstarted,,
 007b1fd0,87,FUN_007b1fd0,saber,unstarted,,
 007b2030,19,FUN_007b2030,saber,unstarted,,
@@ -13632,7 +13632,7 @@ address,size,ghidra_name,region,status,name,notes
 007bf450,217,FUN_007bf450,saber,unstarted,,
 007bf530,552,FUN_007bf530,saber,unstarted,,
 007bf760,1059,FUN_007bf760,saber,unstarted,,
-007bfb90,40,FUN_007bfb90,saber,unstarted,,
+007bfb90,40,FUN_007bfb90,saber,ltcg,,passes arg in eax
 007bfbc0,595,FUN_007bfbc0,saber,unstarted,,
 007bfe20,82,FUN_007bfe20,saber,unstarted,,
 007bfe80,212,FUN_007bfe80,saber,unstarted,,
@@ -13783,13 +13783,13 @@ address,size,ghidra_name,region,status,name,notes
 007c8a80,29,FUN_007c8a80,saber,unstarted,,
 007c8ab0,27,FUN_007c8ab0,saber,unstarted,,
 007c8ad0,298,FUN_007c8ad0,saber,unstarted,,
-007c8c00,40,FUN_007c8c00,saber,unstarted,,
+007c8c00,40,FUN_007c8c00,saber,matched,Stamped::Set01000000,
 007c8c30,482,FUN_007c8c30,saber,unstarted,,
-007c8e20,40,FUN_007c8e20,saber,unstarted,,
+007c8e20,40,FUN_007c8e20,saber,matched,Stamped::Clear80000000,
 007c8e50,465,FUN_007c8e50,saber,unstarted,,
-007c9030,40,FUN_007c9030,saber,unstarted,,
+007c9030,40,FUN_007c9030,saber,matched,Stamped::Set02000000,
 007c9060,439,FUN_007c9060,saber,unstarted,,
-007c9220,40,FUN_007c9220,saber,unstarted,,
+007c9220,40,FUN_007c9220,saber,matched,Stamped::Set04000000,
 007c9250,454,FUN_007c9250,saber,unstarted,,
 007c9420,232,FUN_007c9420,saber,unstarted,,
 007c9510,27,FUN_007c9510,saber,unstarted,,
@@ -14262,7 +14262,7 @@ address,size,ghidra_name,region,status,name,notes
 007e4e00,130,FUN_007e4e00,saber,unstarted,,
 007e4e90,183,FUN_007e4e90,saber,unstarted,,
 007e4f50,6,timeGetTime,saber,unstarted,,
-007e4f60,40,FUN_007e4f60,saber,unstarted,,
+007e4f60,40,FUN_007e4f60,saber,near,GetTimerTicks,"QPC/timeGetTime; original reserves 12 bytes of stack (sub esp,0Ch), we get 8"
 007e4f90,74,FUN_007e4f90,saber,unstarted,,
 007e4fe0,80,FUN_007e4fe0,saber,unstarted,,
 007e502e,20,Catch_All@007e502e,saber,unstarted,,
@@ -16097,7 +16097,7 @@ address,size,ghidra_name,region,status,name,notes
 008561d0,62,FUN_008561d0,saber,unstarted,,
 00856210,287,FUN_00856210,saber,unstarted,,
 00856370,45,FUN_00856370,saber,unstarted,,
-008563a0,40,FUN_008563a0,saber,unstarted,,
+008563a0,40,FUN_008563a0,saber,ltcg,,"input in ecx, passes edi"
 008563d0,166,FUN_008563d0,saber,unstarted,,
 008564b0,346,FUN_008564b0,saber,unstarted,,
 00856650,412,FUN_00856650,saber,unstarted,,

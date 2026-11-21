@@ -98,6 +98,12 @@ unstarted, identified, attempted, near, matched, library, middleware, patched.
 - SSE: 00403810 (and 0048b780) use SSE instructions. 00403810 is `push ebp / mov ebp,esp / and esp,-16 / sub esp,16 / movss xmm0,[ebp+8] / sqrtss xmm0,xmm0 / movss [esp],xmm0 / fld [esp] / ... ret 4`. `sqrtf(x)` with /arch:SSE, /arch:SSE2, /Oi, /fp:fast always gave x87 `fld / fsqrt / ret` (7 bytes). The aligned frame suggests an `__m128` local, so try SSE intrinsics (`_mm_sqrt_ss`) in `src/try10.cpp`.
 - Method: for each function paste Ghidra's decompile, write the C++, mark it with `// @match ADDR SIZE NAME_PART Friendly::Name`, run `python tools\verify.py src\file.cpp --record`.
 
+- 2026-11-22 batch1 (src/batch1.cpp): 6 matched (Random::Next 00623280, CloseNetSocket 007b1c90, four Stamped setters 007c8c00/007c8e20/007c9030/007c9220). Notes:
+  - Of the 40-byte unstarted functions, about 2 in 3 were LTCG. 007f5290 (the free/release routine) takes its argument in eax, so any caller doing `mov eax,X / call 007f5290` or `jmp 007f5290` is LTCG.
+  - A 64-bit flag word updated with `flags |= c` compiles as `mov eax,[hi] / or [lo],c / mov [hi],eax` (the high half is reloaded and stored back). Seeing that pattern means an `unsigned __int64` field. It is 8-aligned, so pad the struct to match.
+  - Imports: 0xd11310 QueryPerformanceCounter, 0xd11544 timeGetTime, 0xd114b0 SendMessageA. 0x00a95e74 is a `jmp [0xd115b8]` thunk (ws2_32 by ordinal, probably closesocket). Declare it without dllimport so the call goes through `call rel32`.
+  - Unsolved (status near): 005c8880/005c88b0 have an aligned frame (`push ebp / and esp,-8 / push ecx`) around a 64-bit flag update. 007e4f60 reserves 12 bytes where we reserve 8. 00768390 differs only in register choice. None of these changed with /O1, /Ox, /Ob1, /GS-, /Oy-, /arch:SSE(2) or /fp:fast.
+
 ## Open questions
 
 - Exact compile flags (find with flagsearch).
