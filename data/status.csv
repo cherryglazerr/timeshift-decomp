@@ -1898,7 +1898,7 @@ address,size,ghidra_name,region,status,name,notes
 0047ec30,165,FUN_0047ec30,saber,unstarted,,
 0047ece0,123,FUN_0047ece0,saber,unstarted,,
 0047ee10,176,FUN_0047ee10,saber,unstarted,,
-0047eec0,40,FUN_0047eec0,saber,unstarted,,
+0047eec0,40,FUN_0047eec0,saber,ltcg,,
 0047eef0,144,FUN_0047eef0,saber,unstarted,,
 0047ef80,348,FUN_0047ef80,saber,unstarted,,
 0047f260,269,FUN_0047f260,saber,unstarted,,

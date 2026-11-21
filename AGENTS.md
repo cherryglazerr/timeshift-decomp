@@ -48,6 +48,35 @@ Paths are set in `config.ini`.
 7. Do not edit `data/timeshift_functions.csv` (Ghidra export). Update status only in `data/status.csv`.
 8. Keep a short note of every non-obvious finding (compiler quirks, struct layouts) in this file or in `docs/`.
 
+## Commands (run from the repo root, Windows Command Prompt)
+
+| Command | Use |
+| --- | --- |
+| `python tools\status.py next N MAX MIN` | list unstarted Saber functions by size |
+| `python tools\show.py ADDR` | tracker row + Ghidra decompile/disassembly (from `decomp_dir`) or bytes |
+| `python tools\dump.py ADDR SIZE` | raw original bytes (disassembly if `capstone` is installed) |
+| `python tools\verify.py src\FILE.cpp [--record]` | build the file and check every `// @match ADDR SIZE NAME_PART Friendly::Name` line; `--record` saves matches |
+| `python tools\matchcheck.py OBJ NAME ADDR --size N` | detail for one function: your bytes vs original |
+| `python tools\flagsearch.py SRC NAME_OR_ALL ADDR --size N [--extra "..."]` | try many compiler flag combinations |
+| `python tools\status.py set ADDR STATUS [NAME] [NOTE]` | update `data\status.csv` |
+
+Ghidra output is exported to `decomp_dir` (config.ini, outside the repo, NEVER commit it: it is derived from the game). One file per function, `00463880.txt`.
+
+## Recognising whole-program (LTCG) functions: skip them, set status `ltcg`
+
+- Ghidra shows `in_EAX`, `in_EDX`, `unaff_ESI`, `unaff_EDI`, `unaff_EBX`.
+- A register is loaded just before a call that Ghidra shows with no arguments, and that register was saved with `push` (e.g. `push edi / mov edi,[esp+8] / call`).
+- `mov eax,esi / call` before a call with no other setup (eax passed as an argument).
+- Functions that read `eax` as `this`.
+Do not spend more than a couple of attempts on a function that looks like this.
+
+## Patterns that matched
+
+- Flag setters: `if (on) flags |= mask; else flags &= ~mask;` (int `on`), also 16-bit.
+- A bool helper with two exits matters: `bool IsEmpty() const { if (p == 0) return true; return *p == 0; }` used as `if (flag == 0 || !IsEmpty()) return a;` reproduced `sete al / test al,al`. Writing the condition inline did not.
+- Struct padding with `char pad[N]` to place fields at the right offsets works well.
+- `memcpy(dst, src, n * 8)` produced the three-adds shift with the current flags.
+
 ## Workflow per function
 
 1. `python tools/status.py next 20 128` to choose; `python tools/dump.py ADDR SIZE` to see the bytes.
@@ -65,6 +94,8 @@ unstarted, identified, attempted, near, matched, library, middleware, patched.
 - 2026-11-21: first matches. Flags `/c /O2 /Ob2 /Oy /GS /Gy /EHsc /MT` with cl .762 reproduced 9 small functions exactly (4 trivial ones, SetFlag, SetPtrField, GetVec, CopyInt, CopyFloat). These are too small to prove /GS, /EHsc, /Ob2 or /Gy; confirmed so far: optimised build, frame pointer omitted, ordinary thiscall/stdcall.
 - 0059e940 (12 bytes: push esi / mov esi,ecx / call / pop esi / ret 8) does not come out of cl with any plain C++ we tried. The original keeps `this` in esi across the call for no visible reason. Probable cause: LTCG custom calling convention. Treat functions like this (and 0070f470, same shape) as LTCG and skip.
 - Functions that use eax as `this` (e.g. `mov eax,[eax+3Ch]`) are likely LTCG too.
+- 2026-11-21: matched so far with the guessed flags: 4 trivial, SetFlag, SetPtrField, GetVec, CopyInt, CopyFloat, SetFlag16, two flag-guarded getters (00486790, 004a3750), SetCell (00463880), Copy (004b0470).
+- SSE: 00403810 (and 0048b780) use SSE instructions. 00403810 is `push ebp / mov ebp,esp / and esp,-16 / sub esp,16 / movss xmm0,[ebp+8] / sqrtss xmm0,xmm0 / movss [esp],xmm0 / fld [esp] / ... ret 4`. `sqrtf(x)` with /arch:SSE, /arch:SSE2, /Oi, /fp:fast always gave x87 `fld / fsqrt / ret` (7 bytes). The aligned frame suggests an `__m128` local, so try SSE intrinsics (`_mm_sqrt_ss`) in `src/try10.cpp`.
 - Method: for each function paste Ghidra's decompile, write the C++, mark it with `// @match ADDR SIZE NAME_PART Friendly::Name`, run `python tools\verify.py src\file.cpp --record`.
 
 ## Open questions
