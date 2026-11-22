@@ -59,6 +59,10 @@ Paths are set in `config.ini`.
 | `python tools\matchcheck.py OBJ NAME ADDR --size N` | detail for one function: your bytes vs original |
 | `python tools\flagsearch.py SRC NAME_OR_ALL ADDR --size N [--extra "..."]` | try many compiler flag combinations |
 | `python tools\status.py set ADDR STATUS [NAME] [NOTE]` | update `data\status.csv` |
+| `python tools\callgraph.py` | caller map from decomp_dir to `C:\timeshift-work\callgraph.csv` (never commit) |
+| `python tools\ltcg_scan.py` | fill the `ltcg_suspect` column of `data\status.csv` (status untouched) |
+| `tools\ltcgbuild.bat` | build `src\ltcg\*.cpp` with /GL, link with /LTCG into `build_dir\ltcg\ltcg.exe` + map |
+| `python tools\ltcgcheck.py src\ltcg\FILE.cpp [-v]` | compare linked LTCG functions with the original (capstone, address operands masked) |
 
 Ghidra output is exported to `decomp_dir` (config.ini, outside the repo, NEVER commit it: it is derived from the game). One file per function, `00463880.txt`.
 
@@ -104,9 +108,18 @@ unstarted, identified, attempted, near, matched, library, middleware, patched.
   - Imports: 0xd11310 QueryPerformanceCounter, 0xd11544 timeGetTime, 0xd114b0 SendMessageA. 0x00a95e74 is a `jmp [0xd115b8]` thunk (ws2_32 by ordinal, probably closesocket). Declare it without dllimport so the call goes through `call rel32`.
   - Unsolved (status near): 005c8880/005c88b0 have an aligned frame (`push ebp / and esp,-8 / push ecx`) around a 64-bit flag update. 007e4f60 reserves 12 bytes where we reserve 8. 00768390 differs only in register choice. None of these changed with /O1, /Ox, /Ob1, /GS-, /Oy-, /arch:SSE(2) or /fp:fast.
 
+- 2026-11-22 LTCG pilot (tools/ltcgbuild.bat, tools/ltcgcheck.py, src/ltcg/):
+  - **Whole-program functions can be byte-matched with our toolchain.** cl .762 /GL + link 8.00 /LTCG picked the same custom convention as the game for 00665c80 SlotStore::DeleteAll (`this` in eax, ESI/EDI saved): exact match from plain C++, no tricks. The same flags as non-LTCG (`/O2 /Ob2 /Oy /GS /Gy /EHsc /MT`) plus /GL. Compiling it with /O1 breaks it.
+  - What doesn't carry over is the **inlining decision**. In a 3-function program LTCG inlines the helper into both callers (00504b00, 0067ec90). Moving the helper to its own .cpp or building the callers with /Ob1 doesn't change that. With `__declspec(noinline)` on the helper, the callers match exactly (`mov eax,[esi+24h] / pop esi / jmp helper`). Treat noinline as a stand-in for a whole-program decision (macro `LTCG_NOT_INLINED`) and keep such callers at status `near` until a better approach is found, for example linking enough real code that the inliner decides the same way.
+  - Each src\ltcg\NAME.cpp defines `void LTCG_ROOTS_NAME()`. Reach top-level functions through a `volatile` member-function pointer so their own convention stays standard; call helpers only directly, so LTCG is free to change their convention.
+  - ltcgcheck masks a 32-bit operand only when it looks like an address in both exes (a constant like 0x1000000 lies inside the game's image range). src/ltcg/selftest.cpp re-checks two non-LTCG matches as a harness test.
+  - ltcg_scan: 8,400 of 21,814 Saber functions (38.5%) show callee-side signs, rising from about 14-22% at 32 bytes and below to about 50% above 256 bytes. This undercounts: only 12 of 38 hand-marked `ltcg` functions are caught, because callers that pass values in eax/edx/esi show no sign. `align8` frames (2,338) are among the signs, so the batch1 near misses 005c8880/005c88b0 may be LTCG.
+  - .bat files written with LF line endings fail under cmd with "is not recognized"; write them with CRLF.
+
 ## Open questions
 
 - Exact compile flags (find with flagsearch).
-- Share of Saber code built with LTCG.
+- Share of Saber code built with LTCG (lower bound 38.5%, see the ltcg_scan finding).
+- How to reproduce LTCG inlining decisions without the whole program (see the LTCG pilot finding).
 - How to link Havok and FMOD for an eventual full build.
 - The three unexplained CRT mismatches and the 0xa91000-0xb07000 region.

@@ -14,7 +14,8 @@ import tslib
 
 PATH = os.path.join(tslib.ROOT, 'data', 'status.csv')
 STATUSES = ['unstarted', 'identified', 'attempted', 'near', 'matched', 'library', 'middleware', 'patched', 'ltcg']
-FIELDS = ['address', 'size', 'ghidra_name', 'region', 'status', 'name', 'notes']
+FIELDS = ['address', 'size', 'ghidra_name', 'region', 'status', 'name', 'notes', 'ltcg_suspect']
+# ltcg_suspect is filled by tools\ltcg_scan.py: whole-program signs found, joined by '+', or empty.
 
 
 def load():
@@ -24,7 +25,7 @@ def load():
 
 def save(rows):
     with open(PATH, 'w', newline='') as f:
-        w = csv.DictWriter(f, FIELDS)
+        w = csv.DictWriter(f, FIELDS, restval='')
         w.writeheader()
         w.writerows(rows)
 
