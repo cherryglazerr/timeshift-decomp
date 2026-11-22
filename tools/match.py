@@ -315,7 +315,11 @@ def size_rule(address, size, rows, exe):
     'SIZE MISMATCH: ...' text. SIZE must equal the size in data\status.csv, or be smaller
     when the original bytes from address+SIZE to address+status size are all int3/nop
     padding (at most MAX_PAD bytes). (Rule 2, our compiled function being exactly SIZE
-    bytes without trailing padding, is checked by matchcheck.check / ltcgcheck.compare.)"""
+    bytes without trailing padding, is checked by matchcheck.check / ltcgcheck.compare.)
+    The tail rule (tail_rule) is checked first, independent of data\status.csv."""
+    tail = tail_rule(address, size, exe)
+    if tail:
+        return tail
     r = next((x for x in rows if x['address'] == address), None)
     if r is None:
         return 'SIZE MISMATCH: %s is not in data\\status.csv' % address
@@ -329,6 +333,21 @@ def size_rule(address, size, rows, exe):
         return ('SIZE MISMATCH: @match size %d, data\\status.csv size %d, and the original bytes '
                 'between them are not all int3/nop padding' % (size, ss))
     return 'SIZE MISMATCH: @match size %d, data\\status.csv size %d' % (size, ss)
+
+
+def tail_rule(address, size, exe):
+    r"""Tail rule, independent of data\status.csv. None when the original bytes from
+    address+SIZE up to the next 16-byte boundary are all int3/nop padding (or address+SIZE
+    is already on a boundary), else a 'SIZE MISMATCH: ...' text."""
+    end = int(address, 16) + size
+    n = -end % 16
+    if n == 0:
+        return None
+    tail = exe.read(end, n)
+    if len(tail) == n and all(b in tslib.PAD_BYTES for b in tail):
+        return None
+    return ('SIZE MISMATCH: the original bytes from %08x (%s+%d) to the next 16-byte boundary '
+            'are not all int3/nop padding: %s' % (end, address, size, tail.hex(' ') or 'unreadable'))
 
 
 def apply_result(rows, address, status, name):

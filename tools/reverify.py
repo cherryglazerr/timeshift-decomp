@@ -16,7 +16,9 @@ matched_hint or matched_asm in data\status.csv it reports:
   SIZE MISMATCH      the size rules fail: the recorded size differs from data\status.csv
                      (unless the gap in the original is int3/nop padding of at most 15
                      bytes), or the rebuilt function (without trailing int3/nop padding)
-                     is not exactly the recorded size
+                     is not exactly the recorded size, or (for every record, independent
+                     of data\status.csv) the original bytes after address+size up to the
+                     next 16-byte boundary are not all int3/nop padding
   bytes changed      still matches, but the compiled bytes' hash differs (informational)
   NO SYMBOL RECORD   no rows in data\symbols.csv for the function
   SYMBOLS CHANGED    the symbols the rebuilt function refers to (or their original
@@ -99,6 +101,7 @@ def main():
     # 3. re-check every matched / matched_hint / matched_asm function
     todo = [r for r in rows if r['status'] in match.MATCHED]
     n_ok = 0
+    size_checked = set()                      # records size_rule (with the tail rule) has seen
     for r in todo:
         addr = r['address']
         rec = recs.get(addr)
@@ -124,6 +127,7 @@ def main():
         size = int(rec['size'])
         hints = scan.get(rec['source'], (True, {}))[1].get(idx, [])
         sz = match.size_rule(addr, size, rows, exe)
+        size_checked.add(addr)
         if sz is None and ms[idx][2] != size:
             sz = 'SIZE MISMATCH: recorded size %d, @match line now says %d' % (size, ms[idx][2])
         if sz:
@@ -188,6 +192,10 @@ def main():
         rec = recs[addr]
         if addr not in in_todo:
             sz = match.size_rule(addr, int(rec['size']), rows, exe)
+            if sz:
+                problems.append((addr, rec['source'], sz))
+        elif addr not in size_checked:        # matched, but skipped before size_rule above
+            sz = match.tail_rule(addr, int(rec['size']), exe)
             if sz:
                 problems.append((addr, rec['source'], sz))
         if rec['kind'] == 'ltcg':
