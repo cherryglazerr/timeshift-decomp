@@ -85,15 +85,15 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 00403790,54,FUN_00403790,saber,unstarted,,,
 004037d0,38,FUN_004037d0,saber,unstarted,,,
 00403810,32,FUN_00403810,saber,unstarted,,,align16
-00403830,117,FUN_00403830,saber,unstarted,,,
-004038b0,142,FUN_004038b0,saber,unstarted,,,
+00403830,117,FUN_00403830,saber,near,MapRange,EXACT in scratch with /arch:SSE /fp:fast added (config.ini lacks them); source src/pending/batch3_sse.cpp,
+004038b0,142,FUN_004038b0,saber,near,MapRangeClamped,EXACT in scratch with /arch:SSE /fp:fast added (config.ini lacks them); source src/pending/batch3_sse.cpp,
 00403940,75,FUN_00403940,saber,unstarted,,,
 00403a80,69,FUN_00403a80,saber,unstarted,,,
 00403ad0,67,FUN_00403ad0,saber,unstarted,,,align16
-00403e00,167,FUN_00403e00,saber,unstarted,,,
-00403eb0,145,FUN_00403eb0,saber,unstarted,,,
+00403e00,167,FUN_00403e00,saber,near,Normalize,"SSE+fp:fast; original has push ebp/mov ebp,esp frame with no esp alignment; __m128 intrinsics give and esp,-16; plain floats reorder the dot product (also tried LTCG)",
+00403eb0,145,FUN_00403eb0,saber,unstarted,,"not built: TryNormalize, same frame wall as 00403e00",
 00404180,92,FUN_00404180,saber,unstarted,,,
-004041f0,105,FUN_004041f0,saber,unstarted,,,
+004041f0,105,FUN_004041f0,saber,near,RotateVec,"SSE+fp:fast; original keeps a rolled 3-iteration loop, cl unrolls it (all shapes, O1, Os, LTCG tried)",
 00404290,3,FUN_00404290,saber,unstarted,,,
 004042a0,29,FUN_004042a0,saber,unstarted,,,
 004042d0,24,FUN_004042d0,saber,unstarted,,,
@@ -504,7 +504,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 004212d0,366,FUN_004212d0,saber,unstarted,,,
 00421440,177,FUN_00421440,saber,unstarted,,,
 004215a0,76,FUN_004215a0,saber,unstarted,,,
-004215f0,145,FUN_004215f0,saber,unstarted,,,
+004215f0,145,FUN_004215f0,saber,near,Actor::OnInput,"original has an extra push ecx (reserved 4-byte slot); otherwise byte-identical; not LTCG alignment, not SSE flags",
 00421690,110,FUN_00421690,saber,unstarted,,,
 00421700,297,FUN_00421700,saber,unstarted,,,align8
 00421830,1117,FUN_00421830,saber,unstarted,,,align8
@@ -570,7 +570,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 00427380,27,FUN_00427380,saber,unstarted,,,
 004273c0,46,FUN_004273c0,saber,unstarted,,,unaff_ESI
 00427420,148,FUN_00427420,saber,unstarted,,,unaff_ESI
-004274c0,160,FUN_004274c0,saber,unstarted,,,
+004274c0,160,FUN_004274c0,saber,near,Child::Notify,"original sub esp,0x14 vs ours 0x10: one extra reserved 4-byte slot; rest identical, also under LTCG",
 00427570,75,FUN_00427570,saber,unstarted,,,
 004275d0,134,FUN_004275d0,saber,unstarted,,,
 00427670,500,FUN_00427670,saber,unstarted,,,align8
@@ -962,12 +962,12 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 00443b00,133,FUN_00443b00,saber,unstarted,,,
 00443b90,157,FUN_00443b90,saber,unstarted,,,
 00443c30,157,FUN_00443c30,saber,unstarted,,,
-00443d30,286,FUN_00443d30,saber,unstarted,,,in_EAX
+00443d30,286,FUN_00443d30,saber,unstarted,,"skipped: LTCG, many unknown globals and objects; calls 00444320",in_EAX
 00443e50,355,FUN_00443e50,saber,unstarted,,,unaff_EDI+align16
 00444000,220,FUN_00444000,saber,unstarted,,,unaff_ESI
 004440e0,148,FUN_004440e0,saber,unstarted,,,
 00444180,326,FUN_00444180,saber,unstarted,,,unaff_ESI
-00444320,237,FUN_00444320,saber,unstarted,,,in_EAX
+00444320,237,FUN_00444320,saber,near,Spawn::Init,LTCG+SSE scratch; random/lerp core identical; schedule of the pos assignment from 01095f64 differs at +0x06,in_EAX
 00444410,174,FUN_00444410,saber,unstarted,,,in_EAX
 004444c0,683,FUN_004444c0,saber,unstarted,,,in_EAX+align8
 00444770,651,FUN_00444770,saber,unstarted,,,align8
@@ -1008,8 +1008,8 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 00447b70,58,FUN_00447b70,saber,unstarted,,,unaff_EDI
 00447bb0,121,FUN_00447bb0,saber,unstarted,,,unaff_ESI
 00447c40,99,FUN_00447c40,saber,unstarted,,,unaff_ESI
-00447cb0,291,FUN_00447cb0,saber,unstarted,,,unaff_ESI
-00447de0,203,FUN_00447de0,saber,unstarted,,,in_EAX
+00447cb0,291,FUN_00447cb0,saber,near,AnimRig::Select,"LTCG, src/ltcg/batch3c.cpp; original keeps a redundant test eax,eax before the second weapon downcast",unaff_ESI
+00447de0,203,FUN_00447de0,saber,near,AnimRig::Reset,"LTCG, src/ltcg/batch3c.cpp; prologue store order and one load order in the inner loop differ",in_EAX
 00447eb0,138,FUN_00447eb0,saber,unstarted,,,
 00447f40,92,FUN_00447f40,saber,unstarted,,,in_EAX
 00447fa0,68,FUN_00447fa0,saber,unstarted,,,in_EAX
@@ -2135,7 +2135,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 0048d010,137,FUN_0048d010,saber,unstarted,,,align8
 0048d0a0,181,FUN_0048d0a0,saber,unstarted,,,align8
 0048d170,182,FUN_0048d170,saber,unstarted,,,unaff_ESI
-0048d2d0,110,FUN_0048d2d0,saber,unstarted,,,
+0048d2d0,110,FUN_0048d2d0,saber,near,TransformPoint,SSE+fp:fast; same rolled-loop wall as 004041f0,
 0048d350,24,FUN_0048d350,saber,unstarted,,,in_EAX
 0048d390,47,FUN_0048d390,saber,unstarted,,,
 0048d3e0,7,FUN_0048d3e0,saber,unstarted,,,in_EAX
@@ -5602,7 +5602,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 00572bb0,63,FUN_00572bb0,saber,unstarted,,,
 00572bf0,158,FUN_00572bf0,saber,unstarted,,,
 00572e10,38,FUN_00572e10,saber,unstarted,,,in_EAX+unaff_ESI
-00572e40,104,FUN_00572e40,saber,unstarted,,,unaff_ESI
+00572e40,104,FUN_00572e40,saber,near,HeadingCtl::SetHeading,EXACT in scratch LTCG build with /arch:SSE /fp:fast added; source src/pending/ltcg_sse/batch3_sse.cpp,unaff_ESI
 00572eb0,96,FUN_00572eb0,saber,unstarted,,,unaff_ESI
 00572fc0,57,FUN_00572fc0,saber,unstarted,,,
 00573000,56,FUN_00573000,saber,unstarted,,,unaff_EDI
@@ -5953,7 +5953,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 00589e12,35,FUN_00589e12,saber,unstarted,,,
 00589e60,68,FUN_00589e60,saber,unstarted,,,
 00589f40,64,FUN_00589f40,saber,unstarted,,,
-00589fa0,147,FUN_00589fa0,saber,unstarted,,,
+00589fa0,147,FUN_00589fa0,saber,matched,EntryUser::PickBest,,
 0058a0c0,37,FUN_0058a0c0,saber,unstarted,,,
 0058a0f0,148,FUN_0058a0f0,saber,unstarted,,,
 0058a190,113,FUN_0058a190,saber,unstarted,,,in_EAX
@@ -5965,7 +5965,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 0058a780,7,FUN_0058a780,saber,unstarted,,,
 0058a7e0,161,FUN_0058a7e0,saber,unstarted,,,
 0058a890,149,FUN_0058a890,saber,unstarted,,,
-0058a930,129,FUN_0058a930,saber,unstarted,,,in_EAX
+0058a930,129,FUN_0058a930,saber,matched,EntryArray::Find,,in_EAX
 0058a9c0,85,FUN_0058a9c0,saber,unstarted,,,in_EAX
 0058aa30,107,FUN_0058aa30,saber,unstarted,,,
 0058abd0,196,FUN_0058abd0,saber,unstarted,,,in_EAX
@@ -6535,7 +6535,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 005ad5a0,136,FUN_005ad5a0,saber,unstarted,,,in_EAX
 005ad630,69,FUN_005ad630,saber,unstarted,,,in_EAX
 005ad680,1557,FUN_005ad680,saber,unstarted,,,align8
-005adca0,148,FUN_005adca0,saber,unstarted,,,in_EAX
+005adca0,148,FUN_005adca0,saber,matched,SameId,,in_EAX
 005add40,98,FUN_005add40,saber,unstarted,,,
 005addb0,165,FUN_005addb0,saber,unstarted,,,align8
 005ade60,204,FUN_005ade60,saber,unstarted,,,in_EAX
@@ -7398,7 +7398,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 00607740,287,FUN_00607740,saber,unstarted,,,align8
 00607860,177,FUN_00607860,saber,unstarted,,,
 00607920,53,FUN_00607920,saber,unstarted,,,in_EAX
-00607960,126,FUN_00607960,saber,unstarted,,,
+00607960,126,FUN_00607960,saber,matched,HasId,,
 006079e0,79,FUN_006079e0,saber,unstarted,,,unaff_ESI+unaff_EDI
 00607b50,108,FUN_00607b50,saber,unstarted,,,
 00607bd0,90,FUN_00607bd0,saber,unstarted,,,
@@ -7606,7 +7606,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 00613850,158,FUN_00613850,saber,unstarted,,,align16
 006138f0,85,FUN_006138f0,saber,unstarted,,,
 00613950,365,FUN_00613950,saber,unstarted,,,in_EAX+unaff_ESI+align8
-00613ac0,216,FUN_00613ac0,saber,unstarted,,,in_EAX
+00613ac0,216,FUN_00613ac0,saber,near,Perpendicular,LTCG+SSE scratch; identical except load order of n.y and n.z at +0x6b,in_EAX
 00613ba0,186,FUN_00613ba0,saber,unstarted,,,unaff_ESI
 00613c60,77,FUN_00613c60,saber,unstarted,,,in_EAX+unaff_ESI
 00613cb0,180,FUN_00613cb0,saber,unstarted,,,
@@ -7688,7 +7688,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 00618e40,101,FUN_00618e40,saber,unstarted,,,
 00618eb0,118,FUN_00618eb0,saber,unstarted,,,
 00618f30,214,FUN_00618f30,saber,unstarted,,,in_EAX+align8
-00619070,108,FUN_00619070,saber,unstarted,,,
+00619070,108,FUN_00619070,saber,near,MapRangeSafe,EXACT in scratch with /arch:SSE /fp:fast added; source src/pending/batch3_sse_b.cpp,
 00619160,35,FUN_00619160,saber,unstarted,,,
 00619190,33,FUN_00619190,saber,unstarted,,,in_EAX
 006191c0,37,FUN_006191c0,saber,unstarted,,,
@@ -7756,7 +7756,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 0061cce0,89,FUN_0061cce0,saber,unstarted,,,align16
 0061cd40,1560,FUN_0061cd40,saber,unstarted,,,align8
 0061d3f0,177,FUN_0061d3f0,saber,unstarted,,,align8
-0061d4b0,131,FUN_0061d4b0,saber,unstarted,,,
+0061d4b0,131,FUN_0061d4b0,saber,unstarted,,"skipped: hand-written SSE (dec ecx loop, prefetchnta, movlps/movhps); needs inline asm, not allowed",
 0061d540,116,FUN_0061d540,saber,unstarted,,,
 0061d6b0,206,FUN_0061d6b0,saber,unstarted,,,in_EAX+unaff_ESI
 0061d7d0,25,FUN_0061d7d0,saber,unstarted,,,in_EAX+align8
@@ -7809,7 +7809,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 00621fc0,322,FUN_00621fc0,saber,unstarted,,,
 00622110,1725,FUN_00622110,saber,unstarted,,,
 006227d0,200,FUN_006227d0,saber,unstarted,,,
-006228a0,231,FUN_006228a0,saber,unstarted,,,
+006228a0,231,FUN_006228a0,saber,near,Box::EmitCorners,EXACT in scratch with /arch:SSE /fp:fast added (config.ini lacks them); source src/pending/batch3_sse.cpp,
 00622990,598,FUN_00622990,saber,unstarted,,,align16
 00622bf0,1029,FUN_00622bf0,saber,unstarted,,,align16
 00623000,151,FUN_00623000,saber,unstarted,,,
@@ -7916,10 +7916,10 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 0062a740,27,FUN_0062a740,saber,unstarted,,,
 0062a7a0,152,FUN_0062a7a0,saber,unstarted,,,in_EAX
 0062a840,125,FUN_0062a840,saber,unstarted,,,in_EAX
-0062aa20,124,FUN_0062aa20,saber,unstarted,,,
-0062aaa0,132,FUN_0062aaa0,saber,unstarted,,,
+0062aa20,124,FUN_0062aa20,saber,near,TriNormal,SSE+fp:fast; same Cross helper as matching 0062acd0 but subtraction and multiply schedule differs,
+0062aaa0,132,FUN_0062aaa0,saber,unstarted,,not built: TriNormal variant returning TryNormalize; same walls as 0062aa20 and 00403eb0,
 0062ac40,136,FUN_0062ac40,saber,unstarted,,,
-0062acd0,140,FUN_0062acd0,saber,unstarted,,,
+0062acd0,140,FUN_0062acd0,saber,near,PlaneNormal,EXACT in scratch with /arch:SSE /fp:fast added (config.ini lacks them); source src/pending/batch3_sse.cpp,
 0062ad60,143,FUN_0062ad60,saber,unstarted,,,
 0062adf0,224,FUN_0062adf0,saber,unstarted,,,unaff_ESI
 0062b100,165,FUN_0062b100,saber,unstarted,,,
@@ -7978,10 +7978,10 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 00630660,99,FUN_00630660,saber,unstarted,,,
 00630780,133,FUN_00630780,saber,unstarted,,,
 00630810,119,FUN_00630810,saber,unstarted,,,
-00630890,190,FUN_00630890,saber,unstarted,,,
+00630890,190,FUN_00630890,saber,near,QuantTable::QuantTable,EXACT in scratch LTCG build with /arch:SSE /fp:fast added; source src/pending/ltcg_sse/batch3_sse.cpp,
 00630950,114,FUN_00630950,saber,unstarted,,,
 006309d0,302,FUN_006309d0,saber,unstarted,,,
-00630b00,269,FUN_00630b00,saber,unstarted,,,
+00630b00,269,FUN_00630b00,saber,near,QuantTable::Setup,EXACT in scratch LTCG build with /arch:SSE /fp:fast added; source src/pending/ltcg_sse/batch3_sse.cpp,
 00630c10,82,FUN_00630c10,saber,unstarted,,,
 00630cb0,88,FUN_00630cb0,saber,unstarted,,,
 00630d40,92,FUN_00630d40,saber,unstarted,,,
@@ -8053,7 +8053,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 00634e70,170,FUN_00634e70,saber,unstarted,,,in_EAX
 00634f20,36,FUN_00634f20,saber,unstarted,,,
 00634f50,271,FUN_00634f50,saber,unstarted,,,unaff_ESI+unaff_EDI+align16
-00635220,165,FUN_00635220,saber,unstarted,,,in_EAX
+00635220,165,FUN_00635220,saber,near,Mat3::Mul,EXACT in scratch LTCG build with /arch:SSE /fp:fast added; source src/pending/ltcg_sse/batch3_sse.cpp,in_EAX
 00635380,37,FUN_00635380,saber,unstarted,,,in_EAX
 006353b0,140,FUN_006353b0,saber,unstarted,,,in_EAX+align8
 00635440,61,FUN_00635440,saber,unstarted,,,in_EAX+align8
@@ -8421,11 +8421,11 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 0064f0d0,219,FUN_0064f0d0,saber,unstarted,,,unaff_ESI+unaff_EDI
 0064f200,32,FUN_0064f200,saber,unstarted,,,
 0064f240,262,FUN_0064f240,saber,unstarted,,,unaff_ESI+unaff_EDI
-0064f3d0,148,FUN_0064f3d0,saber,unstarted,,,in_EAX
+0064f3d0,148,FUN_0064f3d0,saber,near,NetClient::GetErrorText,EXACT in scratch LTCG build with /arch:SSE /fp:fast added; source src/pending/ltcg_sse/batch3_sse.cpp,in_EAX
 0064f470,89,FUN_0064f470,saber,unstarted,,,
 0064f530,61,FUN_0064f530,saber,unstarted,,,in_EAX+unaff_ESI
 0064f590,64,FUN_0064f590,saber,unstarted,,,in_EAX
-0064f5d0,104,FUN_0064f5d0,saber,unstarted,,,
+0064f5d0,104,FUN_0064f5d0,saber,near,GetNetErrorText,EXACT in scratch LTCG build with /arch:SSE /fp:fast added; source src/pending/ltcg_sse/batch3_sse.cpp,
 0064f640,44,FUN_0064f640,saber,unstarted,,,
 0064f800,31,FUN_0064f800,saber,unstarted,,,
 0064f890,1400,FUN_0064f890,saber,unstarted,,,align8
@@ -17597,7 +17597,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 008b6320,328,FUN_008b6320,saber,unstarted,,,in_EAX
 008b6470,89,FUN_008b6470,saber,unstarted,,,
 008b6520,1073,FUN_008b6520,saber,unstarted,,,
-008b6960,164,FUN_008b6960,saber,unstarted,,,
+008b6960,164,FUN_008b6960,saber,near,CompareDepth,SSE+fp:fast; matches except the order of the copied position stores (a.z store delayed in original),
 008b6a10,178,FUN_008b6a10,saber,unstarted,,,in_EAX
 008b6ad0,118,FUN_008b6ad0,saber,unstarted,,,in_EAX
 008b6b50,151,FUN_008b6b50,saber,unstarted,,,unaff_ESI

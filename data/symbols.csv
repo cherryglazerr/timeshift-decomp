@@ -14,6 +14,12 @@ function,symbol,address,kind
 004b0470,?Copy@M@@QAEPAU1@PBU1@@Z,004b0470,self
 004b0470,_memcpy,00a63bc0,rel32
 004f8c20,_o1,004f8c20,self
+00589fa0,?PickBest@EntryUser@@QAEHXZ,00589fa0,self
+00589fa0,?Find@EntryArray@@QBEHABQAUNamed@@@Z,0058a930,branch
+0058a930,?Find@EntryArray@@QBEHABQAUNamed@@@Z,0058a930,self
+005adca0,?SameId@@YAHABUId16@@0@Z,005adca0,self
+00607960,?HasId@@YGHPBUIdOwner@@ABUId16@@@Z,00607960,self
+00607960,?SameId@@YAHABUId16@@0@Z,005adca0,branch
 00623280,?Next@Random@@QAENXZ,00623280,self
 00623280,__real@3df0000000000000,00dc90b8,dir32
 00623280,__real@41f0000000000000,00dc90c0,dir32

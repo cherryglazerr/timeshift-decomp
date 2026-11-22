@@ -133,6 +133,20 @@ unstarted, identified, attempted, near, matched, matched_hint, library, middlewa
   - `00402a90` calls operator new (007f4eb0) with the size in eax, so it is in an LTCG module, yet its own entry is standard thiscall and its caller 0092fdc0 matched without /GL.
   - src/try10.cpp: `_mm_cvtss_f32` is not in the VS2005 headers; `_mm_store_ss` builds. 00403810 still differs (xmm1 + xorps).
 
+- 2026-11-22 batch3 (30 functions, 100-300 bytes, callees before callers; src/ltcg/batch3a.cpp, batch3b.cpp, batch3c.cpp, src/batch3.cpp, src/pending/):
+  - **The game is built with `/arch:SSE /fp:fast`.** All 30 recorded obj matches still match with those two flags added (with `/arch:SSE2 /fp:fast`, GetVec 004326b0 breaks). 11 functions in this batch match exactly only with them (5 plain, 6 LTCG). config.ini is locked, so they are parked as `near` with sources in `src/pending/` (see its README). Adding the flags to config.ini (and to the LTCG build) would let them be recorded.
+  - Under /fp:fast, parentheses matter: `((y1 - y0) * (x - x0)) / d + y0` matched; without the inner parentheses cl moves the division earlier.
+  - fabs is an inline integer mask: `inline float FAbs(float f) { *(unsigned int *)&f &= 0x7fffffff; return f; }` (stores to the stack, then `and [esp],7fffffff`).
+  - LTCG propagates `this` for single-instance objects: the constructor and members of the global quantisation table (00630890, 00630b00) address the global directly, and the constructor ends `mov eax, offset g / ret`. Write them as normal members; the LTCG link reproduces it.
+  - LTCG adds an `and esp,-8` frame unless every caller is known to keep the stack 8-aligned. Harness roots that call such a function directly need their own aligned frame (a `volatile double` local); see 00572e40.
+  - `strcmp(s, "") == 0` compiles to `mov ecx,1 / xor edx,edx / repe cmpsb`. `memcmp(a, b, 16) == 0` returned as `int` (not bool) gives the dword loop plus byte tail of 005adca0.
+  - Binary search with inline strcmp (0058a930) and an id compare (005adca0) matched under LTCG first time; LTCG picked `this`/args in eax/ecx itself.
+  - status.csv sizes can be short: 00635220 is 172 bytes, not 165.
+  - Unexplained walls: (a) an extra reserved 4-byte stack slot (`push ecx` or `sub esp,N+4`) in 004274c0 and 004215f0; not the SSE flags and not LTCG alignment; same as batch1 007e4f60. (b) The original keeps small 3-iteration loops rolled (004041f0, 0048d2d0); cl unrolls them under every shape and flag set tried. (c) Normalize 00403e00/00403eb0 has a `push ebp / mov ebp,esp` frame without alignment; `__m128` locals give `and esp,-16`.
+  - Guardrail gap: `ltcgcheck.py NAME ADDR` (single-function mode, also with --exe/--map) does not add to data/attempts.csv; only file mode does. Batch3 counted those runs by hand.
+  - Known globals: 00fcab34 session (mode at +0x3c; 2 and 4 = remote, 3 = another mode); 00fcab38 messenger (Send at vtable +0x3c); 00ec0138 / 00ec0144 unit X / Y vectors; 00d7037c = 1e-6f; 01096c68 the global Random; 01095f64 a Vec3 used as base direction and spawn position.
+  - Shell: guard_tools.py also blocks commands whose text (even a comment or a status note) contains a tool name plus a write word such as "copy"; write such files with the Write tool.
+
 ## Open questions
 
 - Exact compile flags (find with flagsearch).
