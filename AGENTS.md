@@ -47,6 +47,11 @@ Paths are set in `config.ini`.
 6. If a function will not match after a reasonable effort, set status `attempted` or `near` with a note on what differs. Do not leave unverified code marked `matched`.
 7. Do not edit `data/timeshift_functions.csv` (Ghidra export). Update status only in `data/status.csv`.
 8. Keep a short note of every non-obvious finding (compiler quirks, struct layouts) in this file or in `docs/`.
+9. Only the verify tools may mark a match. `matched`/`matched_hint` need a record in `data/verified.csv`, which `verify.py --record` / `ltcgcheck.py --record` write from a fresh build (source SHA-256 + compiled-byte SHA-256). `status.py set ... matched` refuses without one.
+10. No inline assembly: `__asm`, `_emit`, `naked` (and `noinline`) are rejected unless the line carries `// ASM_ALLOWED: reason` (or `// HINT: reason`); such functions record as `matched_hint`, never `matched`.
+11. At most 6 failed attempts per function (each verify run counts once per address, in `data/attempts.csv`); the tools then set it to `near`. Move on.
+12. Run `python tools\reverify.py` at the end of each batch; it must say "All good" before committing.
+13. The verify tools, `data/verified.csv` and the lock itself are protected by `.claude/settings.json` (deny rules + `.claude/hooks/guard_tools.py`). Only the user lifts that block.
 
 ## Commands (run from the repo root, Windows Command Prompt)
 
@@ -55,14 +60,15 @@ Paths are set in `config.ini`.
 | `python tools\status.py next N MAX MIN` | list unstarted Saber functions by size |
 | `python tools\show.py ADDR` | tracker row + Ghidra decompile/disassembly (from `decomp_dir`) or bytes |
 | `python tools\dump.py ADDR SIZE` | raw original bytes (disassembly if `capstone` is installed) |
-| `python tools\verify.py src\FILE.cpp [--record]` | build the file and check every `// @match ADDR SIZE NAME_PART Friendly::Name` line; `--record` saves matches |
+| `python tools\verify.py src\FILE.cpp [--record] [--brief]` | build the file and check every `// @match ADDR SIZE NAME_PART Friendly::Name` line; `--record` writes `data\verified.csv` + status; `--brief` = table + first differing instruction with 3 of context |
+| `python tools\reverify.py` | rebuild every source, re-check every matched/matched_hint function (end of each batch) |
 | `python tools\matchcheck.py OBJ NAME ADDR --size N` | detail for one function: your bytes vs original |
 | `python tools\flagsearch.py SRC NAME_OR_ALL ADDR --size N [--extra "..."]` | try many compiler flag combinations |
 | `python tools\status.py set ADDR STATUS [NAME] [NOTE]` | update `data\status.csv` |
 | `python tools\callgraph.py` | caller map from decomp_dir to `C:\timeshift-work\callgraph.csv` (never commit) |
 | `python tools\ltcg_scan.py` | fill the `ltcg_suspect` column of `data\status.csv` (status untouched) |
 | `tools\ltcgbuild.bat` | build `src\ltcg\*.cpp` with /GL, link with /LTCG into `build_dir\ltcg\ltcg.exe` + map |
-| `python tools\ltcgcheck.py src\ltcg\FILE.cpp [-v]` | compare linked LTCG functions with the original (capstone, address operands masked) |
+| `python tools\ltcgcheck.py src\ltcg\FILE.cpp [-v] [--brief] [--record]` | compare linked LTCG functions with the original (capstone, address operands masked); `--record` rebuilds first |
 
 Ghidra output is exported to `decomp_dir` (config.ini, outside the repo, NEVER commit it: it is derived from the game). One file per function, `00463880.txt`.
 
@@ -80,18 +86,22 @@ Do not spend more than a couple of attempts on a function that looks like this.
 - A bool helper with two exits matters: `bool IsEmpty() const { if (p == 0) return true; return *p == 0; }` used as `if (flag == 0 || !IsEmpty()) return a;` reproduced `sete al / test al,al`. Writing the condition inline did not.
 - Struct padding with `char pad[N]` to place fields at the right offsets works well.
 - `memcpy(dst, src, n * 8)` produced the three-adds shift with the current flags.
+- Bitfields: `mov eax,[f] / shr eax,N / and eax,1` = an `unsigned x:1` bitfield read into an int. `mov eax,[f] / shr eax,N / test al,1` = the same bitfield returned through an inline `bool IsX() const { return x; }`. Testing the bitfield directly gives `test byte ptr [f],mask` instead.
+- One shared `xor eax,eax / ret` at the end means nested ifs with a single `return 0`. Early returns at each test give a separate `xor/ret` per test.
+- Container append: `push 1 / push &v / push count / call Insert` with the count loaded into edx came from an inline `PushBack(const T &v) { Insert(count, &v, 1); }`. Calling Insert directly put the count in ecx.
+- A parameter's stack slot reused for a local (`mov [esp+8],eax / lea eax,[esp+8]`) appears when the local is declared after the early-return test.
 
 ## Workflow per function
 
 1. `python tools/status.py next 20 128` to choose; `python tools/dump.py ADDR SIZE` to see the bytes.
 2. Write C++ under `src/`, mirroring the original source path when known.
 3. `tools\build.bat src\file.cpp`, then `python tools\matchcheck.py C:\timeshift-work\build\file.obj NAME ADDR --size SIZE`.
-4. Iterate on the C++ until `EXACT MATCH`, or give up and record why.
-5. Update status, commit.
+4. Iterate on the C++ until `EXACT MATCH` (`python tools\verify.py src\file.cpp --brief`), at most 6 attempts; otherwise record why (`near` + note).
+5. `python tools\verify.py src\file.cpp --record`, then `python tools\reverify.py` at the end of the batch, then commit.
 
 ## Status values
 
-unstarted, identified, attempted, near, matched, library, middleware, patched.
+unstarted, identified, attempted, near, matched, matched_hint, library, middleware, patched, ltcg.
 
 ## Findings log
 
@@ -115,6 +125,13 @@ unstarted, identified, attempted, near, matched, library, middleware, patched.
   - ltcgcheck masks a 32-bit operand only when it looks like an address in both exes (a constant like 0x1000000 lies inside the game's image range). src/ltcg/selftest.cpp re-checks two non-LTCG matches as a harness test.
   - ltcg_scan: 8,400 of 21,814 Saber functions (38.5%) show callee-side signs, rising from about 14-22% at 32 bytes and below to about 50% above 256 bytes. This undercounts: only 12 of 38 hand-marked `ltcg` functions are caught, because callers that pass values in eax/edx/esi show no sign. `align8` frames (2,338) are among the signs, so the batch1 near misses 005c8880/005c88b0 may be LTCG.
   - .bat files written with LF line endings fail under cmd with "is not recognized"; write them with CRLF.
+
+- 2026-11-22 guardrails + batch2 (src/batch2.cpp): 10 of 10 matched (00910120, 0092fdc0, 009335f0, 00935760, 00939640, 0093ee30, 00949300, 0096f740, 0097eb50, 009849a0). Six matched on the first build; the other four took a second build with variants. All existing matches were re-verified and backfilled into data/verified.csv (31 in total). Notes:
+  - Source hashes normalise CRLF to LF, because a git checkout on Windows rewrites line endings.
+  - In the Bash tool, `\\` inside a heredoc arrives as `\`, even in a quoted `<<'EOF'`. In Python snippets use `chr(92)` or edit with the Edit tool.
+  - guard_tools.py blocks any shell command that names a protected file and also contains a write word (`open(`, `rm`, `cp`, ...). Run edits and `python tools\verify.py` as separate commands.
+  - `00402a90` calls operator new (007f4eb0) with the size in eax, so it is in an LTCG module, yet its own entry is standard thiscall and its caller 0092fdc0 matched without /GL.
+  - src/try10.cpp: `_mm_cvtss_f32` is not in the VS2005 headers; `_mm_store_ss` builds. 00403810 still differs (xmm1 + xorps).
 
 ## Open questions
 
