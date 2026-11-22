@@ -1,6 +1,6 @@
 r"""Build a source file and check every function marked with @match against the exe.
 
-Usage:  python tools\verify.py src\file.cpp [--record] [--obj PATH]
+Usage:  python tools\verify.py src\file.cpp [--record] [--brief] [--obj PATH]
 
 Mark each function in the source with a comment line anywhere in the file:
     // @match ADDRESS SIZE NAME_PART [FriendlyName]
@@ -8,12 +8,32 @@ e.g.   // @match 00449d90 20 Set@C@@ C::SetPtrField
 NAME_PART is any piece of the compiler's decorated name that identifies the function
 (run  python tools\matchcheck.py OBJ ?  to list the decorated names).
 
---record   set status to 'matched' in data\status.csv for every exact match
---obj      skip the build and use an existing .obj
+--record   for every exact match, write data\verified.csv (source and byte hashes) and set
+           the status to matched (or matched_hint for a tagged function, see tools\match.py)
+--brief    print only the result table, and for each mismatch the first differing
+           instruction with 3 instructions of context (needs capstone)
+--obj      skip the build and use an existing .obj (not allowed with --record)
+
+Guardrails (tools\match.py):
+  - sources containing __asm/_emit/naked (or noinline) without a tag are rejected
+  - every failed check counts as an attempt; at 6 attempts the function is set to near
 """
 import os, re, subprocess, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import tslib, matchcheck, status
+import tslib, matchcheck, status, match
+
+
+def obj_function(obj_path, part, size):
+    """(data, mask) of the compiled function, cut to `size` as matchcheck does."""
+    obj = tslib.Obj(open(obj_path, 'rb').read())
+    found, _ = obj.find_function(part)
+    if found is None:
+        return None, None
+    sec, start, end = found
+    data, mask = tslib.masked(sec, start, end)
+    if size and 0 < size < len(data):
+        data, mask = data[:size], mask[:size]
+    return data, mask
 
 
 def main():
@@ -22,44 +42,91 @@ def main():
         print(__doc__)
         return 2
     src = a[0]
+    rec, brief = '--record' in a, '--brief' in a
+    if rec and '--obj' in a:
+        print('--record cannot be used with --obj: a match is recorded only from a fresh build.')
+        return 2
+    ok_src, hints = match.scan_source(src)
+    if not ok_src:
+        return 3
     cfg = tslib.load_config()
     if '--obj' in a:
         obj = a[a.index('--obj') + 1]
     else:
         obj = os.path.join(cfg['paths']['build_dir'], os.path.splitext(os.path.basename(src))[0] + '.obj')
         bat = os.path.join(tslib.HERE, 'build.bat')
-        r = subprocess.run('"%s" "%s"' % (bat, src), shell=True)
+        r = subprocess.run('"%s" "%s"' % (bat, src), shell=True,
+                           stdout=subprocess.DEVNULL if brief else None)
         if r.returncode != 0:
-            print('\nThe build failed, see the compiler messages above.')
+            print('\nThe build failed%s.' % (' (run without --brief to see the messages)' if brief else ', see the compiler messages above'))
             return 1
-    marks = re.findall(r'@match\s+([0-9a-fA-F]+)\s+(\d+)\s+(\S+)(?:[ \t]+([^\s]+))?', open(src).read())
-    if not marks:
+    ms = match.marks(src)
+    if not ms:
         print('No "// @match ADDRESS SIZE NAME" lines found in', src)
         return 2
     exe = tslib.Exe(cfg['paths']['exe'])
-    rows = status.load() if '--record' in a else None
-    ok = 0
+    rows = status.load()
+    flags = cfg['compiler']['flags']
+    ok = n_hint = 0
+    failed = {}                 # address -> result text (one attempt per address per run)
+    matched_addrs = set()
+    details = []
     print('\n%-10s %-5s %-28s %s' % ('address', 'size', 'function', 'result'))
-    for addr, size, part, friendly in marks:
+    for idx, (ln, addr, size, part, friendly) in enumerate(ms):
         va = int(addr, 16)
-        st, nd = matchcheck.check(obj, part, va, int(size), exe, quiet=True)
+        st, nd = matchcheck.check(obj, part, va, size, exe, quiet=True)
         res = {'match': 'EXACT MATCH', 'near': 'near: %s bytes differ' % nd,
                'differ': 'differs: %s bytes' % nd, 'error': 'function not found in the object'}[st]
+        h = hints.get(idx, [])
+        if st == 'match' and h:
+            res = 'MATCH WITH HINT (%s)' % '; '.join(h)
         print('%-10s %-5s %-28s %s' % (addr, size, part[:28], res))
         if st == 'match':
             ok += 1
-            if rows is not None:
-                key = addr.lower().zfill(8)
-                for r in rows:
-                    if r['address'] == key:
-                        r['status'] = 'matched'
-                        r['name'] = friendly or part
-    if rows is not None:
-        status.save(rows)
-        print('\nRecorded %d matched function(s) in data\\status.csv' % ok)
-    print('\n%d of %d match. For a mismatch, run:' % (ok, len(marks)))
-    print('  python tools\\matchcheck.py %s FUNCTION_NAME ADDRESS --size SIZE' % obj)
-    return 0 if ok == len(marks) else 1
+            matched_addrs.add(addr)
+            if h:
+                n_hint += 1
+            if rec:
+                data, mask = obj_function(obj, part, size)
+                stt = 'matched_hint' if h else 'matched'
+                match.record(addr, stt, 'obj', src, part, size, match.sha256_masked(data, mask), flags, h)
+                match.apply_result(rows, addr, stt, friendly or part)
+        else:
+            failed.setdefault(addr, res)
+            if brief and st != 'error':
+                data, mask = obj_function(obj, part, size)
+                fd = match.obj_first_diff(data, mask, exe.read(va, max(size, len(data))), va) if data else None
+                if fd:
+                    k, ours, theirs = fd
+                    details.append('%s %s: first difference at instruction %d   (original | ours)' % (addr, part, k))
+                    details += match.context_diff(theirs, ours, k, 3, a_base=va)
+    # attempts: once per address per run, only for addresses not matched by any variant
+    capped = []
+    for addr, res in failed.items():
+        if addr in matched_addrs:
+            continue
+        n = match.bump_attempt(rows, addr, res)
+        if n >= match.ATTEMPT_CAP:
+            capped.append((addr, n))
+    status.save(rows)
+    if details:
+        print()
+        for l in details:
+            print(l)
+    for addr, n in capped:
+        print('\nATTEMPT CAP: %s has %d failed attempts (cap %d); status set to near. Move on.' % (addr, n, match.ATTEMPT_CAP))
+    if rec:
+        print('\nRecorded %d match(es) in data\\verified.csv and data\\status.csv%s' %
+              (ok, ' (%d as matched_hint)' % n_hint if n_hint else ''))
+    if n_hint:
+        print('Tagged functions (matched_hint, not plain matched):')
+        for idx, m in enumerate(ms):
+            if hints.get(idx) and m[1] in matched_addrs:
+                print('  %s %s: %s' % (m[1], m[3], '; '.join(hints[idx])))
+    print('\n%d of %d match.' % (ok, len(ms)))
+    if not brief and ok < len(ms):
+        print('For a mismatch, run:  python tools\\matchcheck.py %s FUNCTION_NAME ADDRESS --size SIZE' % obj)
+    return 0 if ok == len(ms) else 1
 
 
 if __name__ == '__main__':

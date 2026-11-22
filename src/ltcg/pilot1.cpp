@@ -18,9 +18,10 @@ struct SlotStore {
 // LTCG kept DeleteAll out of line (its callers tail-jump to it). In our 3-function
 // program it inlines DeleteAll into both callers, even when DeleteAll is in its own .cpp
 // or the callers are built with /Ob1. With the macro empty, DeleteAll still matches and
-// the two callers do not. Probably not in the original source: treat the callers as
-// matched only under this assumption.
-#define LTCG_NOT_INLINED __declspec(noinline)
+// the two callers do not. Probably not in the original source, so it is off by default.
+// To reproduce the callers, define it as __declspec(noinline) on a line tagged
+// "// HINT: <reason>"; everything in this file then records as matched_hint only.
+#define LTCG_NOT_INLINED
 
 // @match 00665c80 47 ?DeleteAll@SlotStore@@ SlotStore::DeleteAll
 LTCG_NOT_INLINED void SlotStore::DeleteAll()

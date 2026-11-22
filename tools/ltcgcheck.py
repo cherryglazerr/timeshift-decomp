@@ -7,6 +7,13 @@ Options:
   --exe PATH   linked exe   (default: build_dir\ltcg\ltcg.exe, made by tools\ltcgbuild.bat)
   --map PATH   its map file (default: build_dir\ltcg\ltcg.map)
   -v           print both listings side by side
+  --brief      only the result lines, and for each mismatch the first differing
+               instruction with 3 instructions of context
+  --record     rebuild with tools\ltcgbuild.bat, then for every match write
+               dataerified.csv and set the status (matched, or matched_hint when tagged)
+
+Guardrails (tools\match.py): every src\ltcg\*.cpp is scanned for __asm/_emit/naked/noinline
+without a tag; failed checks count as attempts (cap 6, then near).
 
 @match lines have the same form as for verify.py:
     // @match ADDRESS SIZE NAME_PART [FriendlyName]
@@ -21,9 +28,9 @@ address-like operands are masked:
 Everything else (opcodes, registers, struct offsets, constants, lengths) must be equal.
 Needs:  pip install capstone
 """
-import os, re, struct, sys
+import hashlib, os, re, struct, subprocess, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import tslib, status
+import tslib, status, match
 
 try:
     import capstone
@@ -135,71 +142,132 @@ def fmt(i):
     return '%-24s %s %s' % (i.bytes.hex(' '), i.mnemonic, i.op_str)
 
 
-def check(orig, ours, syms, part, addr, size, verbose=False):
+def masked_hash(img, insns, start, end):
+    """SHA-256 of our function bytes with address-like fields zeroed (layout-independent)."""
+    out = bytearray()
+    for i in insns:
+        if i.address >= end:
+            break
+        b = bytearray(i.bytes)
+        if is_rel_branch(i):
+            t = i.operands[0].imm
+            if not (start <= t < end):
+                b[i.imm_offset:i.imm_offset + i.imm_size] = bytes(i.imm_size)
+        else:
+            for off, v in fields(i):
+                if img.is_addr(v):
+                    b[off:off + 4] = bytes(4)
+        out += b
+    return hashlib.sha256(bytes(out)).hexdigest()
+
+
+def compare(orig, ours, syms, part, addr, size):
+    """Compare one function. Returns a dict: ok, error, name, va, our_size, a, b, first, hash."""
     sym, amb = find_symbol(syms, part)
     if sym is None:
         if amb:
-            print('%s: %d symbols match %r:' % (addr, len(amb), part))
-            for va, n in amb[:10]:
-                print('    %08x %s' % (va, n))
-        else:
-            print('%08x  %-40s NOT IN MAP (inlined or removed by the linker?)' % (addr, part))
-        return False
+            return dict(ok=False, error='%d symbols match %r: %s' % (
+                len(amb), part, ', '.join('%08x %s' % x for x in amb[:5])), name=part)
+        return dict(ok=False, error='NOT IN MAP (inlined or removed by the linker?)', name=part)
     va, name, nxt = sym
     our_size = trim_padding(ours, va, nxt)
     span = max(size, our_size or 0) + 16
     a = decode(orig, addr, size)
     b = decode(ours, va, span)
     a_end, b_end = addr + size, va + (our_size or size)
-    ok = True
     first = None
     for k, ia in enumerate(a):
         if k >= len(b):
-            first = (k, ia, None, 'ours is shorter')
+            first = (k, 'ours is shorter')
             break
-        ib = b[k]
-        if not same(orig, ia, addr, a_end, ours, ib, va, b_end):
-            first = (k, ia, ib, 'differs')
+        if not same(orig, ia, addr, a_end, ours, b[k], va, b_end):
+            first = (k, 'differs')
             break
     if first is None and our_size is not None and our_size != size:
-        first = (len(a), None, b[len(a)] if len(a) < len(b) else None,
-                 'ours is longer (%d bytes vs %d)' % (our_size, size))
-    ok = first is None
-    tag = 'MATCH' if ok else 'DIFFERS'
+        first = (len(a), 'ours is longer (%d bytes vs %d)' % (our_size, size))
+    return dict(ok=first is None, error=None, name=name, va=va, our_size=our_size, a=a,
+                b=[i for i in b if i.address < b_end], first=first,
+                hash=masked_hash(ours, b, va, b_end))
+
+
+def report(r, addr, size, verbose=False, brief=False):
+    if r['error']:
+        print('%08x  %-40s %s' % (addr, r['name'][:40], r['error']))
+        return
+    tag = 'MATCH' if r['ok'] else 'DIFFERS'
     print('%08x  %-40s %-8s ours at %08x, %s bytes vs original %d' %
-          (addr, name[:40], tag, va, our_size if our_size is not None else '?', size))
-    if not ok:
-        k, ia, ib, why = first
-        print('    first difference at instruction %d (%s):' % (k, why))
-        print('      original +%04x  %s' % (ia.address - addr, fmt(ia)) if ia else '      original  (end)')
-        print('      ours     +%04x  %s' % (ib.address - va, fmt(ib)) if ib else '      ours      (end)')
-    if verbose:
+          (addr, r['name'][:40], tag, r['va'], r['our_size'] if r['our_size'] is not None else '?', size))
+    a, b = r['a'], r['b']
+    if not r['ok']:
+        k, why = r['first']
+        if brief:
+            print('    first difference at instruction %d (%s)   (original | ours)' % (k, why))
+            for l in match.context_diff(a, b, k, 3, a_base=addr):
+                print(l)
+        else:
+            ia = a[k] if k < len(a) else None
+            ib = b[k] if k < len(b) else None
+            print('    first difference at instruction %d (%s):' % (k, why))
+            print('      original +%04x  %s' % (ia.address - addr, fmt(ia)) if ia else '      original  (end)')
+            print('      ours     +%04x  %s' % (ib.address - r['va'], fmt(ib)) if ib else '      ours      (end)')
+    if verbose and not brief:
         print('    %-58s | %s' % ('original', 'ours'))
-        for k in range(max(len(a), len([i for i in b if i.address < b_end]))):
+        for k in range(max(len(a), len(b))):
             l = fmt(a[k]) if k < len(a) else ''
-            r = fmt(b[k]) if k < len(b) and b[k].address < b_end else ''
-            print('    %-58s | %s' % (l[:58], r))
+            rr = fmt(b[k]) if k < len(b) else ''
+            print('    %-58s | %s' % (l[:58], rr))
+
+
+def ltcg_flags(cfg):
+    return cfg['compiler']['flags'] + ' /GL | link /LTCG /OPT:NOREF /OPT:NOICF'
+
+
+def scan_all_ltcg(quiet=False):
+    """Every file in src\\ltcg goes into the same link, so all must pass the scan."""
+    d = os.path.join(tslib.ROOT, 'src', 'ltcg')
+    ok = True
+    for f in sorted(os.listdir(d)):
+        if f.endswith('.cpp'):
+            good, _ = match.scan_source(os.path.join(d, f), quiet=quiet)
+            ok = ok and good
     return ok
+
+
+def build():
+    r = subprocess.run('"%s"' % os.path.join(tslib.HERE, 'ltcgbuild.bat'), shell=True,
+                       stdout=subprocess.DEVNULL)
+    return r.returncode == 0
 
 
 def main():
     a = sys.argv[1:]
     if not a or a[0] in ('-h', '--help'):
         print(__doc__); return 2
+    rec, brief, verbose = '--record' in a, '--brief' in a, '-v' in a
     cfg = tslib.load_config()
+    if rec and ('--exe' in a or '--map' in a):
+        print('--record cannot be used with --exe/--map: a match is recorded only from a fresh build.')
+        return 2
+    if not scan_all_ltcg():
+        return 3
+    if rec and not build():
+        print('tools\\ltcgbuild.bat failed; run it to see the messages.')
+        return 1
     bdir = os.path.join(cfg['paths']['build_dir'], 'ltcg')
     exe = a[a.index('--exe') + 1] if '--exe' in a else os.path.join(bdir, 'ltcg.exe')
     mp = a[a.index('--map') + 1] if '--map' in a else os.path.join(bdir, 'ltcg.map')
-    verbose = '-v' in a
-    orig = tslib.Exe(cfg['paths']['exe'])
     orig_img = Image(cfg['paths']['exe'])
     ours = Image(exe)
     syms = read_map(mp)
-    jobs = []
+    src, hints = None, {}
     if a[0].lower().endswith('.cpp'):
-        marks = re.findall(r'@match\s+([0-9a-fA-F]+)\s+(\d+)\s+(\S+)', open(a[0]).read())
-        jobs = [(int(ad, 16), int(sz), part) for ad, sz, part in marks]
+        src = a[0]
+        _, hints = match.scan_source(src, quiet=True)
+        jobs = [(int(ad, 16), sz, part, fr) for _, ad, sz, part, fr in match.marks(src)]
     else:
+        if rec:
+            print('--record needs a source file: python tools\\ltcgcheck.py src\\ltcg\\FILE.cpp --record')
+            return 2
         part, addr = a[0], int(a[1], 16)
         if '--size' in a:
             size = int(a[a.index('--size') + 1])
@@ -208,8 +276,38 @@ def main():
             if not row:
                 sys.exit('give --size, %08x is not in data\\status.csv' % addr)
             size = int(row[0]['size'])
-        jobs = [(addr, size, part)]
-    n_ok = sum(check(orig_img, ours, syms, part, addr, size, verbose) for addr, size, part in jobs)
+        jobs = [(addr, size, part, '')]
+    rows = status.load()
+    n_ok = n_hint = 0
+    failed, matched = {}, set()
+    for idx, (addr, size, part, friendly) in enumerate(jobs):
+        r = compare(orig_img, ours, syms, part, addr, size)
+        report(r, addr, size, verbose, brief)
+        key = '%08x' % addr
+        h = hints.get(idx, [])
+        if r['ok']:
+            n_ok += 1
+            matched.add(key)
+            if h:
+                n_hint += 1
+                print('    (tagged: %s -> matched_hint)' % '; '.join(h))
+            if rec:
+                stt = 'matched_hint' if h else 'matched'
+                match.record(key, stt, 'ltcg', src, part, size, r['hash'], ltcg_flags(cfg), h)
+                match.apply_result(rows, key, stt, friendly or part)
+        else:
+            failed.setdefault(key, r['error'] or 'ltcg: first difference at instruction %d' % r['first'][0])
+    capped = []
+    if src:
+        for key, res in failed.items():
+            if key not in matched and match.bump_attempt(rows, key, res) >= match.ATTEMPT_CAP:
+                capped.append(key)
+    status.save(rows)
+    for key in capped:
+        print('\nATTEMPT CAP: %s reached %d failed attempts; status set to near. Move on.' % (key, match.ATTEMPT_CAP))
+    if rec:
+        print('\nRecorded %d match(es) in data\\verified.csv and data\\status.csv%s' %
+              (n_ok, ' (%d as matched_hint)' % n_hint if n_hint else ''))
     print('\n%d of %d match (address operands masked).' % (n_ok, len(jobs)))
     return 0 if n_ok == len(jobs) else 1
 

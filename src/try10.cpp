@@ -4,4 +4,5 @@
 #include <xmmintrin.h>
 
 // @match 00403810 32 Sqrt3@@ Sqrt3
-float __stdcall Sqrt3(float x) { return _mm_cvtss_f32(_mm_sqrt_ss(_mm_set_ss(x))); }
+// (_mm_cvtss_f32 is not in the VS2005 headers; _mm_store_ss does the same.)
+float __stdcall Sqrt3(float x) { float r; _mm_store_ss(&r, _mm_sqrt_ss(_mm_set_ss(x))); return r; }

@@ -1,0 +1,131 @@
+r"""Rebuild every source file and re-check every function marked matched or matched_hint.
+
+Usage:  python tools\reverify.py
+
+Run it at the end of each batch. For each function whose status is matched or
+matched_hint in data\status.csv it reports:
+  NO RECORD          no entry in data\verified.csv (status was set without verification)
+  SOURCE MISSING     the recorded source file is gone
+  SOURCE CHANGED     the source's SHA-256 differs from the recorded one
+  NO LONGER MATCHES  the rebuilt function differs from the original
+  HINT CHANGED       a match is now tagged (or no longer tagged) but recorded the other way
+  bytes changed      still matches, but the compiled bytes' hash differs (informational)
+It also reports source files that fail the guardrail scan or do not build.
+It changes nothing. Exit code 0 = all good, 1 = problems found.
+"""
+import os, subprocess, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import tslib, status, match, matchcheck, verify
+
+
+def main():
+    if sys.argv[1:] and sys.argv[1] in ('-h', '--help'):
+        print(__doc__); return 2
+    cfg = tslib.load_config()
+    exe = tslib.Exe(cfg['paths']['exe'])
+    rows = status.load()
+    recs = match.load_verified()
+    problems, infos = [], []
+
+    # 1. scan and rebuild every source file
+    src_dir = os.path.join(tslib.ROOT, 'src')
+    plain = sorted(os.path.join(src_dir, f) for f in os.listdir(src_dir) if f.endswith('.cpp'))
+    built, scan = {}, {}
+    for s in plain:
+        rel = match.relsrc(s)
+        ok, hints = match.scan_source(s, quiet=True)
+        scan[rel] = (ok, hints)
+        if not ok:
+            problems.append(('-', rel, 'REJECTED by the guardrail scan (run verify.py on it to see why)'))
+            continue
+        r = subprocess.run('"%s" "%s"' % (os.path.join(tslib.HERE, 'build.bat'), s), shell=True,
+                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        if r.returncode != 0:
+            problems.append(('-', rel, 'BUILD FAILED'))
+            continue
+        built[rel] = os.path.join(cfg['paths']['build_dir'], os.path.splitext(os.path.basename(s))[0] + '.obj')
+    ltcg_ok = False
+    ltcg_dir = os.path.join(src_dir, 'ltcg')
+    if os.path.isdir(ltcg_dir):
+        import ltcgcheck
+        for f in sorted(os.listdir(ltcg_dir)):
+            if f.endswith('.cpp'):
+                p = os.path.join(ltcg_dir, f)
+                scan[match.relsrc(p)] = match.scan_source(p, quiet=True)
+        if not ltcgcheck.scan_all_ltcg(quiet=True):
+            problems.append(('-', 'src/ltcg', 'REJECTED by the guardrail scan'))
+        elif not ltcgcheck.build():
+            problems.append(('-', 'src/ltcg', 'LTCG BUILD FAILED'))
+        else:
+            ltcg_ok = True
+            bdir = os.path.join(cfg['paths']['build_dir'], 'ltcg')
+            orig_img = ltcgcheck.Image(cfg['paths']['exe'])
+            ours = ltcgcheck.Image(os.path.join(bdir, 'ltcg.exe'))
+            syms = ltcgcheck.read_map(os.path.join(bdir, 'ltcg.map'))
+
+    # 2. re-check every matched / matched_hint function
+    todo = [r for r in rows if r['status'] in ('matched', 'matched_hint')]
+    n_ok = 0
+    for r in todo:
+        addr = r['address']
+        rec = recs.get(addr)
+        if rec is None:
+            problems.append((addr, r['name'], 'NO RECORD in data\\verified.csv'))
+            continue
+        src = os.path.join(tslib.ROOT, rec['source'])
+        if not os.path.exists(src):
+            problems.append((addr, rec['source'], 'SOURCE MISSING'))
+            continue
+        bad = False
+        if match.sha256_file(src) != rec['source_sha256']:
+            problems.append((addr, rec['source'], 'SOURCE CHANGED since verification'))
+            bad = True
+        # which @match line is this?
+        ms = match.marks(src)
+        idx = next((i for i, m in enumerate(ms) if m[1] == addr and m[3] == rec['symbol']), None)
+        if idx is None:
+            problems.append((addr, rec['source'], 'the @match line for %s is gone' % rec['symbol']))
+            continue
+        size = int(rec['size'])
+        hints = scan.get(rec['source'], (True, {}))[1].get(idx, [])
+        if rec['kind'] == 'obj':
+            obj = built.get(rec['source'])
+            if obj is None:
+                continue                      # already reported (scan or build)
+            st, nd = matchcheck.check(obj, rec['symbol'], int(addr, 16), size, exe, quiet=True)
+            if st != 'match':
+                problems.append((addr, rec['source'], 'NO LONGER MATCHES (%s, %s bytes differ)' % (st, nd)))
+                continue
+            data, mask = verify.obj_function(obj, rec['symbol'], size)
+            h = match.sha256_masked(data, mask)
+        else:
+            if not ltcg_ok:
+                continue
+            res = ltcgcheck.compare(orig_img, ours, syms, rec['symbol'], int(addr, 16), size)
+            if not res['ok']:
+                why = res['error'] or 'first difference at instruction %d' % res['first'][0]
+                problems.append((addr, rec['source'], 'NO LONGER MATCHES (ltcg: %s)' % why))
+                continue
+            h = res['hash']
+        want = 'matched_hint' if hints else 'matched'
+        if want != rec['status'] or r['status'] != rec['status']:
+            problems.append((addr, rec['source'], 'HINT CHANGED: recorded %s, status %s, source now gives %s'
+                             % (rec['status'], r['status'], want)))
+            bad = True
+        if h != rec['bytes_sha256']:
+            infos.append((addr, rec['source'], 'bytes changed (still matches)'))
+        if not bad:
+            n_ok += 1
+
+    print('Re-verified %d of %d matched/matched_hint functions.' % (n_ok, len(todo)))
+    for a, s, m in infos:
+        print('  info     %-9s %-24s %s' % (a, s, m))
+    for a, s, m in problems:
+        print('  PROBLEM  %-9s %-24s %s' % (a, s, m))
+    if not problems:
+        print('All good.')
+    return 1 if problems else 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())
