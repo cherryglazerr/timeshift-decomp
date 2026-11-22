@@ -1,6 +1,6 @@
 r"""Rebuild every source file and re-check every function marked matched or matched_hint.
 
-Usage:  python tools\reverify.py
+Usage:  python tools\reverify.py [--backfill-symbols]
 
 Run it at the end of each batch. For each function whose status is matched or
 matched_hint in data\status.csv it reports:
@@ -10,19 +10,35 @@ matched_hint in data\status.csv it reports:
   NO LONGER MATCHES  the rebuilt function differs from the original
   HINT CHANGED       a match is now tagged (or no longer tagged) but recorded the other way
   bytes changed      still matches, but the compiled bytes' hash differs (informational)
+  NO SYMBOL RECORD   no rows in data\symbols.csv for the function
+  SYMBOLS CHANGED    the symbols the rebuilt function refers to (or their original
+                     addresses) differ from its rows in data\symbols.csv
+  SYMBOL CONFLICT    data\symbols.csv pairs one name with two addresses, or one address
+                     with two names (tools\symcheck.py)
 It also reports source files that fail the guardrail scan or do not build.
-It changes nothing. Exit code 0 = all good, 1 = problems found.
+It changes nothing, except with --backfill-symbols: then functions that re-verify and
+have no rows in data\symbols.csv get them from the fresh build (one-off migration).
+Exit code 0 = all good, 1 = problems found.
 """
 import os, subprocess, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import tslib, status, match, matchcheck, verify
+import tslib, status, match, matchcheck, verify, symcheck
 
 
 def main():
-    if sys.argv[1:] and sys.argv[1] in ('-h', '--help'):
+    args = sys.argv[1:]
+    if args and args[0] in ('-h', '--help'):
         print(__doc__); return 2
+    unknown = [x for x in args if x != '--backfill-symbols']
+    if unknown:
+        print('Unknown argument(s): %s' % ' '.join(unknown)); return 2
+    backfill = '--backfill-symbols' in args
+    recorded_syms = {}
+    for sr in symcheck.load():
+        recorded_syms.setdefault(sr['function'], []).append(sr)
+    to_backfill = []
     cfg = tslib.load_config()
-    exe = tslib.Exe(cfg['paths']['exe'])
+    exe = tslib.original_exe(cfg)
     rows = status.load()
     recs = match.load_verified()
     problems, infos = [], []
@@ -59,7 +75,7 @@ def main():
         else:
             ltcg_ok = True
             bdir = os.path.join(cfg['paths']['build_dir'], 'ltcg')
-            orig_img = ltcgcheck.Image(cfg['paths']['exe'])
+            orig_img = ltcgcheck.Image(cfg['paths']['exe'], original=True)
             ours = ltcgcheck.Image(os.path.join(bdir, 'ltcg.exe'))
             syms = ltcgcheck.read_map(os.path.join(bdir, 'ltcg.map'))
 
@@ -98,6 +114,7 @@ def main():
                 continue
             data, mask = verify.obj_function(obj, rec['symbol'], size)
             h = match.sha256_masked(data, mask)
+            pairs = match.obj_symbol_pairs(obj, rec['symbol'], int(addr, 16), size, exe)
         else:
             if not ltcg_ok:
                 continue
@@ -107,15 +124,38 @@ def main():
                 problems.append((addr, rec['source'], 'NO LONGER MATCHES (ltcg: %s)' % why))
                 continue
             h = res['hash']
+            pairs = ltcgcheck.symbol_pairs(orig_img, ours, syms, res, int(addr, 16))
         want = 'matched_hint' if hints else 'matched'
         if want != rec['status'] or r['status'] != rec['status']:
             problems.append((addr, rec['source'], 'HINT CHANGED: recorded %s, status %s, source now gives %s'
                              % (rec['status'], r['status'], want)))
             bad = True
+        have = recorded_syms.get(addr)
+        if not have:
+            if backfill and not bad:
+                to_backfill.append((addr, pairs))
+            else:
+                problems.append((addr, rec['source'], 'NO SYMBOL RECORD in data\\symbols.csv'
+                                 ' (run reverify.py --backfill-symbols once)'))
+                bad = True
+        elif symcheck.as_set(have) != symcheck.as_set(symcheck.rows_for(addr, pairs)):
+            problems.append((addr, rec['source'], 'SYMBOLS CHANGED since verification'))
+            bad = True
         if h != rec['bytes_sha256']:
             infos.append((addr, rec['source'], 'bytes changed (still matches)'))
         if not bad:
             n_ok += 1
+
+    # 3. symbol consistency over data/symbols.csv
+    if to_backfill:
+        for addr, pairs in to_backfill:
+            symcheck.replace(addr, pairs)
+        infos.append(('-', 'data/symbols.csv', 'backfilled symbols for %d function(s)' % len(to_backfill)))
+    found, stale = symcheck.check_all()
+    for t in found:
+        problems.append(('-', 'data/symbols.csv', 'SYMBOL CONFLICT: ' + t))
+    for a in stale:
+        infos.append((a, 'data/symbols.csv', 'stale rows (no record in data/verified.csv; ignored)'))
 
     print('Re-verified %d of %d matched/matched_hint functions.' % (n_ok, len(todo)))
     for a, s, m in infos:

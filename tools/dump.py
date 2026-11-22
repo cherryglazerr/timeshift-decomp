@@ -8,7 +8,7 @@ if len(sys.argv) < 2:
     print(__doc__); sys.exit(2)
 va = int(sys.argv[1], 16)
 size = int(sys.argv[2]) if len(sys.argv) > 2 else 64
-exe = tslib.Exe(tslib.load_config()['paths']['exe'])
+exe = tslib.original_exe()
 b = exe.read(va, size)
 try:
     import capstone

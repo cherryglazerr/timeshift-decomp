@@ -9,7 +9,7 @@ Statuses: unstarted, identified, attempted, near, matched, matched_hint, library
 (ltcg = built with whole-program optimisation; passes values in unusual registers; set aside for later)
 (matched_hint = matches, but only with a tagged construct: // ASM_ALLOWED: or // HINT:)
 
-'set ADDRESS matched' and 'set ADDRESS matched_hint' are refused unless dataerified.csv
+'set ADDRESS matched' and 'set ADDRESS matched_hint' are refused unless data\verified.csv
 holds a record for that address (written only by verify.py / ltcgcheck.py --record) whose
 source file still has the recorded SHA-256. matched_hint is never upgraded to matched here.
 """

@@ -8,8 +8,11 @@ e.g.   // @match 00449d90 20 Set@C@@ C::SetPtrField
 NAME_PART is any piece of the compiler's decorated name that identifies the function
 (run  python tools\matchcheck.py OBJ ?  to list the decorated names).
 
---record   for every exact match, write data\verified.csv (source and byte hashes) and set
-           the status to matched (or matched_hint for a tagged function, see tools\match.py)
+--record   for every exact match, write data\verified.csv (source and byte hashes) and
+           data\symbols.csv (symbols referenced, with their original addresses), and set
+           the status to matched (or matched_hint for a tagged function, see tools\match.py).
+           A match whose symbols conflict with data\symbols.csv (one name, two addresses, or
+           one address, two names; see tools\symcheck.py) is refused and not recorded.
 --brief    print only the result table, and for each mismatch the first differing
            instruction with 3 instructions of context (needs capstone)
 --obj      skip the build and use an existing .obj (not allowed with --record)
@@ -20,7 +23,7 @@ Guardrails (tools\match.py):
 """
 import os, re, subprocess, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import tslib, matchcheck, status, match
+import tslib, matchcheck, status, match, symcheck
 
 
 def obj_function(obj_path, part, size):
@@ -64,11 +67,12 @@ def main():
     if not ms:
         print('No "// @match ADDRESS SIZE NAME" lines found in', src)
         return 2
-    exe = tslib.Exe(cfg['paths']['exe'])
+    exe = tslib.original_exe(cfg)
     rows = status.load()
     flags = cfg['compiler']['flags']
-    ok = n_hint = 0
-    failed = {}                 # address -> result text (one attempt per address per run)
+    ok = n_hint = n_rec = 0
+    refused = []                # (address, name part, conflict texts): matched but not recorded
+    failed = {}                # address -> result text (one attempt per address per run)
     matched_addrs = set()
     details = []
     print('\n%-10s %-5s %-28s %s' % ('address', 'size', 'function', 'result'))
@@ -87,10 +91,17 @@ def main():
             if h:
                 n_hint += 1
             if rec:
+                pairs = match.obj_symbol_pairs(obj, part, va, size, exe)
+                clash = symcheck.conflicts_for(addr, pairs)
+                if clash:
+                    refused.append((addr, part, clash))
+                    continue
                 data, mask = obj_function(obj, part, size)
                 stt = 'matched_hint' if h else 'matched'
                 match.record(addr, stt, 'obj', src, part, size, match.sha256_masked(data, mask), flags, h)
+                symcheck.replace(addr, pairs)
                 match.apply_result(rows, addr, stt, friendly or part)
+                n_rec += 1
         else:
             failed.setdefault(addr, res)
             if brief and st != 'error':
@@ -115,9 +126,14 @@ def main():
             print(l)
     for addr, n in capped:
         print('\nATTEMPT CAP: %s has %d failed attempts (cap %d); status set to near. Move on.' % (addr, n, match.ATTEMPT_CAP))
+    for addr, part, clash in refused:
+        print('\nREFUSED to record %s %s: it matches, but its symbols conflict with data\\symbols.csv:' % (addr, part))
+        for t in clash:
+            print('  ' + t)
+        print('  Use one name per original address (and one address per name), then record again.')
     if rec:
-        print('\nRecorded %d match(es) in data\\verified.csv and data\\status.csv%s' %
-              (ok, ' (%d as matched_hint)' % n_hint if n_hint else ''))
+        print('\nRecorded %d match(es) in data\\verified.csv, data\\symbols.csv and data\\status.csv%s' %
+              (n_rec, ' (%d as matched_hint)' % n_hint if n_hint else ''))
     if n_hint:
         print('Tagged functions (matched_hint, not plain matched):')
         for idx, m in enumerate(ms):
@@ -126,7 +142,7 @@ def main():
     print('\n%d of %d match.' % (ok, len(ms)))
     if not brief and ok < len(ms):
         print('For a mismatch, run:  python tools\\matchcheck.py %s FUNCTION_NAME ADDRESS --size SIZE' % obj)
-    return 0 if ok == len(ms) else 1
+    return 0 if ok == len(ms) and not refused else 1
 
 
 if __name__ == '__main__':

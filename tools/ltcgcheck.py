@@ -10,7 +10,9 @@ Options:
   --brief      only the result lines, and for each mismatch the first differing
                instruction with 3 instructions of context
   --record     rebuild with tools\ltcgbuild.bat, then for every match write
-               dataerified.csv and set the status (matched, or matched_hint when tagged)
+               data\verified.csv and data\symbols.csv and set the status (matched,
+               or matched_hint when tagged); a match whose symbols conflict with
+               data\symbols.csv (see tools\symcheck.py) is refused
 
 Guardrails (tools\match.py): every src\ltcg\*.cpp is scanned for __asm/_emit/naked/noinline
 without a tag; failed checks count as attempts (cap 6, then near).
@@ -30,7 +32,8 @@ Needs:  pip install capstone
 """
 import hashlib, os, re, struct, subprocess, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import tslib, status, match
+import bisect
+import tslib, status, match, symcheck
 
 try:
     import capstone
@@ -42,8 +45,8 @@ MAPLINE = re.compile(r'^\s*([0-9a-fA-F]{4}):([0-9a-fA-F]{8})\s+(\S+)\s+([0-9a-fA
 
 
 class Image:
-    def __init__(self, path):
-        self.exe = tslib.Exe(path)
+    def __init__(self, path, original=False):
+        self.exe = tslib.original_exe() if original else tslib.Exe(path)
         d = self.exe.data
         pe = struct.unpack_from('<I', d, 0x3c)[0]
         self.base = self.exe.base
@@ -170,6 +173,11 @@ def compare(orig, ours, syms, part, addr, size):
                 len(amb), part, ', '.join('%08x %s' % x for x in amb[:5])), name=part)
         return dict(ok=False, error='NOT IN MAP (inlined or removed by the linker?)', name=part)
     va, name, nxt = sym
+    # the last symbol of a section (or of the whole map) ends at the section's end, not at
+    # the next symbol of another section (or nowhere)
+    sec_end = ours.exe.section_end(va)
+    if sec_end is not None and (nxt is None or nxt > sec_end):
+        nxt = sec_end
     our_size = trim_padding(ours, va, nxt)
     span = max(size, our_size or 0) + 16
     a = decode(orig, addr, size)
@@ -186,8 +194,67 @@ def compare(orig, ours, syms, part, addr, size):
     if first is None and our_size is not None and our_size != size:
         first = (len(a), 'ours is longer (%d bytes vs %d)' % (our_size, size))
     return dict(ok=first is None, error=None, name=name, va=va, our_size=our_size, a=a,
-                b=[i for i in b if i.address < b_end], first=first,
+                b=[i for i in b if i.address < b_end], first=first, end=b_end,
                 hash=masked_hash(ours, b, va, b_end))
+
+
+class MapIndex:
+    """Map-file symbols by address, for naming the targets of address operands."""
+
+    def __init__(self, syms):
+        self.vas, self.names = [], []
+        for va, n in syms:
+            if tslib.anonymous_symbol(n):
+                continue
+            if self.vas and self.vas[-1] == va:
+                continue                      # first non-anonymous name at an address wins
+            self.vas.append(va)
+            self.names.append(n)
+        self.all_vas = sorted({va for va, _ in syms})
+
+    def exact(self, va):
+        k = bisect.bisect_left(self.vas, va)
+        return self.names[k] if k < len(self.vas) and self.vas[k] == va else None
+
+    def containing(self, img, va):
+        """(symbol va, name) of the named symbol holding va: the nearest map symbol at or
+        below va must be named and in the same section as va."""
+        k = bisect.bisect_right(self.all_vas, va) - 1
+        if k < 0:
+            return None
+        sva = self.all_vas[k]
+        name = self.exact(sva)
+        end = img.exe.section_end(sva)
+        if name is None or end is None or va >= end:
+            return None
+        return sva, name
+
+
+def symbol_pairs(orig, ours, syms, r, addr):
+    """[(symbol, original address, kind)] for a matched LTCG function: its own symbol, the
+    targets of calls/jumps leaving it, and address operands, named from our map file and
+    paired with the value in the same field of the original instruction."""
+    idx = r.get('index') or MapIndex(syms)
+    start, end = r['va'], r['end']
+    pairs = [] if tslib.anonymous_symbol(r['name']) else [(r['name'], addr, 'self')]
+    for ia, ib in zip(r['a'], r['b']):
+        if is_rel_branch(ia) and is_rel_branch(ib):
+            tb, ta = ib.operands[0].imm, ia.operands[0].imm
+            if start <= tb < end:
+                continue
+            name = idx.exact(tb)
+            if name:
+                pairs.append((name, ta & 0xffffffff, 'branch'))
+            continue
+        for (off, va), (_, vb) in zip(fields(ia), fields(ib)):
+            if not (orig.is_addr(va) and ours.is_addr(vb)):
+                continue
+            hit = idx.containing(ours, vb)
+            if hit is None or hit[0] == start:
+                continue
+            sva, name = hit
+            pairs.append((name, (va - (vb - sva)) & 0xffffffff, 'data'))
+    return pairs
 
 
 def report(r, addr, size, verbose=False, brief=False):
@@ -256,7 +323,7 @@ def main():
     bdir = os.path.join(cfg['paths']['build_dir'], 'ltcg')
     exe = a[a.index('--exe') + 1] if '--exe' in a else os.path.join(bdir, 'ltcg.exe')
     mp = a[a.index('--map') + 1] if '--map' in a else os.path.join(bdir, 'ltcg.map')
-    orig_img = Image(cfg['paths']['exe'])
+    orig_img = Image(cfg['paths']['exe'], original=True)
     ours = Image(exe)
     syms = read_map(mp)
     src, hints = None, {}
@@ -278,8 +345,9 @@ def main():
             size = int(row[0]['size'])
         jobs = [(addr, size, part, '')]
     rows = status.load()
-    n_ok = n_hint = 0
-    failed, matched = {}, set()
+    n_ok = n_hint = n_rec = 0
+    failed, matched, refused = {}, set(), []
+    index = MapIndex(syms)
     for idx, (addr, size, part, friendly) in enumerate(jobs):
         r = compare(orig_img, ours, syms, part, addr, size)
         report(r, addr, size, verbose, brief)
@@ -292,9 +360,17 @@ def main():
                 n_hint += 1
                 print('    (tagged: %s -> matched_hint)' % '; '.join(h))
             if rec:
+                r['index'] = index
+                pairs = symbol_pairs(orig_img, ours, syms, r, addr)
+                clash = symcheck.conflicts_for(key, pairs)
+                if clash:
+                    refused.append((key, part, clash))
+                    continue
                 stt = 'matched_hint' if h else 'matched'
                 match.record(key, stt, 'ltcg', src, part, size, r['hash'], ltcg_flags(cfg), h)
+                symcheck.replace(key, pairs)
                 match.apply_result(rows, key, stt, friendly or part)
+                n_rec += 1
         else:
             failed.setdefault(key, r['error'] or 'ltcg: first difference at instruction %d' % r['first'][0])
     capped = []
@@ -305,11 +381,16 @@ def main():
     status.save(rows)
     for key in capped:
         print('\nATTEMPT CAP: %s reached %d failed attempts; status set to near. Move on.' % (key, match.ATTEMPT_CAP))
+    for key, part, clash in refused:
+        print('\nREFUSED to record %s %s: it matches, but its symbols conflict with data\\symbols.csv:' % (key, part))
+        for t in clash:
+            print('  ' + t)
+        print('  Use one name per original address (and one address per name), then record again.')
     if rec:
-        print('\nRecorded %d match(es) in data\\verified.csv and data\\status.csv%s' %
-              (n_ok, ' (%d as matched_hint)' % n_hint if n_hint else ''))
+        print('\nRecorded %d match(es) in data\\verified.csv, data\\symbols.csv and data\\status.csv%s' %
+              (n_rec, ' (%d as matched_hint)' % n_hint if n_hint else ''))
     print('\n%d of %d match (address operands masked).' % (n_ok, len(jobs)))
-    return 0 if n_ok == len(jobs) else 1
+    return 0 if n_ok == len(jobs) and not refused else 1
 
 
 if __name__ == '__main__':

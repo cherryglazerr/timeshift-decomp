@@ -3,6 +3,7 @@ r"""Guardrails shared by the verify tools (verify.py, ltcgcheck.py, reverify.py)
 Not a command. Provides:
   scan_source()     reject inline assembly and other forbidden constructs unless tagged
   record()          write data\verified.csv (the only writer; status.py reads it)
+  obj_symbol_pairs() symbols an .obj function refers to, with their original addresses
   bump_attempt()    count attempts per function and enforce the attempt cap
   context_diff()    first differing instruction with context, for --brief output
 
@@ -182,6 +183,21 @@ def record(address, status, kind, source, symbol, size, bytes_sha, flags, hint):
         w.writeheader()
         for a in sorted(recs):
             w.writerow(recs[a])
+
+
+def obj_symbol_pairs(obj_path, part, va, size, exe):
+    """[(symbol, original address, kind)] for one compiled .obj function: its own symbol
+    (kind self) and every named DIR32/REL32 relocation inside the compared bytes."""
+    obj = tslib.Obj(open(obj_path, 'rb').read())
+    found, _ = obj.find_function(part)
+    if found is None:
+        return []
+    sec, start, end = found
+    n = end - start
+    if size and 0 < size < n:
+        n = size
+    pairs = [] if tslib.anonymous_symbol(obj.found_name) else [(obj.found_name, va, 'self')]
+    return pairs + tslib.obj_symbol_pairs(obj, start, n, sec, va, exe)
 
 
 def apply_result(rows, address, status, name):

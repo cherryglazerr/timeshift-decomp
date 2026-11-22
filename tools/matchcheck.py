@@ -21,7 +21,7 @@ import tslib
 
 def check(obj_path, func, va, size=None, exe=None, quiet=False):
     """Returns (status, diff_count). status: match / near / differ / error."""
-    exe = exe or tslib.Exe(tslib.load_config()['paths']['exe'])
+    exe = exe or tslib.original_exe()
     try:
         obj = tslib.Obj(open(obj_path, 'rb').read())
     except Exception as e:
@@ -139,7 +139,7 @@ def main():
     if func == '?':
         check(obj_path, '?', 0, exe=object())
         return 0
-    exe = tslib.Exe(tslib.load_config()['paths']['exe'])
+    exe = tslib.original_exe()
     if '--find' in a:
         return find(obj_path, func, exe)
     if len(a) < 3:

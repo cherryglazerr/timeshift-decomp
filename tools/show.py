@@ -22,7 +22,7 @@ if f and os.path.exists(f):
     print(open(f, encoding='utf-8', errors='replace').read())
 else:
     print('(no exported decompile; showing bytes)')
-    exe = tslib.Exe(cfg['paths']['exe'])
+    exe = tslib.original_exe(cfg)
     size = 64
     for r in status.load():
         if r['address'] == addr: size = int(r['size']); break

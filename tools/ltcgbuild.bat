@@ -15,11 +15,9 @@ set "SRCDIR=%~dp0..\src\ltcg"
 set "OUT=%TS_BUILD%\ltcg"
 if not exist "%OUT%" mkdir "%OUT%"
 del /q "%OUT%\*.obj" "%OUT%\ltcg.exe" "%OUT%\ltcg.map" 2>nul
-call "%TS_VCVARS%" >nul
-if errorlevel 1 (
-  echo Could not run vcvars. Check the vcvars line in config.ini.
-  exit /b 1
-)
+rem cl and link are called by full path, after tools\vcenv.bat has checked their versions.
+call "%~dp0vcenv.bat"
+if errorlevel 1 exit /b 1
 
 rem ---- generate the stub main ----
 set "STUB=%OUT%\ltcg_stub_main.cpp"
@@ -42,13 +40,13 @@ for %%f in ("%SRCDIR%\*.cpp") do >> "%STUB%" echo     LTCG_ROOTS_%%~nf^(^);
 
 rem ---- compile with /GL ----
 for %%f in ("%SRCDIR%\*.cpp" "%STUB%") do (
-  cl /nologo %TS_FLAGS% /GL %TS_INCLUDES% /Fo"%OUT%\%%~nf.obj" "%%~ff"
+  "!TS_CL!" /nologo %TS_FLAGS% /GL %TS_INCLUDES% /Fo"%OUT%\%%~nf.obj" "%%~ff"
   if errorlevel 1 exit /b 1
   set "OBJS=!OBJS! "%OUT%\%%~nf.obj""
 )
 
 rem ---- link with LTCG ----
-link /nologo /LTCG /MAP:"%OUT%\ltcg.map" /OPT:NOREF /OPT:NOICF /INCREMENTAL:NO /SUBSYSTEM:CONSOLE /OUT:"%OUT%\ltcg.exe" %OBJS%
+"%TS_LINK%" /nologo /LTCG /MAP:"%OUT%\ltcg.map" /OPT:NOREF /OPT:NOICF /INCREMENTAL:NO /SUBSYSTEM:CONSOLE /OUT:"%OUT%\ltcg.exe" %OBJS%
 if errorlevel 1 exit /b 1
 echo.
 echo Linked %OUT%\ltcg.exe  (map: %OUT%\ltcg.map)

@@ -21,12 +21,31 @@ GRID = [
 ]
 
 
-def compile_cmd(cfg, src, out_obj, flags, extra):
-    vc = cfg['paths']['vcvars']
+def compiler_env(cfg):
+    """Environment after tools\\vcenv.bat (vcvars + cl/link version check), or exit.
+    The compiler is then run by the full path in TS_CL, never by name."""
+    env = dict(os.environ, TS_VCVARS=cfg['paths']['vcvars'])
+    bat = os.path.join(tslib.HERE, 'vcenv.bat')
+    r = subprocess.run('call "%s" && set' % bat, shell=True, env=env,
+                       stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+    out = r.stdout.decode('latin-1', 'replace')
+    if r.returncode != 0:
+        sys.exit(out.strip() or 'tools\\vcenv.bat failed')
+    new = {}
+    for line in out.splitlines():
+        k, sep, v = line.partition('=')
+        if sep and k:
+            new[k] = v
+    if not new.get('TS_CL'):
+        sys.exit('tools\\vcenv.bat did not set TS_CL')
+    return new
+
+
+def compile_cmd(cfg, env, src, out_obj, flags, extra):
     inc = [p for p in cfg['paths'].get('include_dirs', '').split(';') if p.strip()]
     incs = ' '.join('/I"%s"' % p for p in inc)
-    cl = 'cl /nologo /c /MT %s %s %s /Fo"%s" "%s"' % (' '.join(f for f in flags if f), extra, incs, out_obj, src)
-    return 'cmd /c "call "%s" >nul && %s"' % (vc, cl)
+    return '"%s" /nologo /c /MT %s %s %s /Fo"%s" "%s"' % (
+        env['TS_CL'], ' '.join(f for f in flags if f), extra, incs, out_obj, src)
 
 
 def evaluate(obj, func, va, size, exe):
@@ -53,7 +72,8 @@ def main():
     extra = a[a.index('--extra') + 1] if '--extra' in a else ''
     size = int(a[a.index('--size') + 1]) if '--size' in a else None
     cfg = tslib.load_config()
-    exe = tslib.Exe(cfg['paths']['exe'])
+    exe = tslib.original_exe(cfg)
+    env = compiler_env(cfg)
     bdir = os.path.join(cfg['paths']['build_dir'], 'flagsearch')
     os.makedirs(bdir, exist_ok=True)
     combos = list(itertools.product(*GRID))
@@ -63,7 +83,7 @@ def main():
         obj = os.path.join(bdir, 'try%03d.obj' % n)
         if os.path.exists(obj):
             os.remove(obj)
-        r = subprocess.run(compile_cmd(cfg, src, obj, flags, extra), shell=True,
+        r = subprocess.run(compile_cmd(cfg, env, src, obj, flags, extra), shell=True, env=env,
                            stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
         if not os.path.exists(obj):
             if n == 0:

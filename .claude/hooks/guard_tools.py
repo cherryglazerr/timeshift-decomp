@@ -1,4 +1,8 @@
-r"""PreToolUse hook: block changes to the verification tools and their records.
+r"""PreToolUse hook: block changes to the verification tools, build scripts, config and records.
+
+Protected: tools/verify.py, matchcheck.py, ltcgcheck.py, tslib.py, match.py, reverify.py,
+symcheck.py, status.py, cfg.py, build.bat, ltcgbuild.bat, vcenv.bat; data/verified.csv,
+symbols.csv, attempts.csv; config.ini; .claude/settings.json, settings.local.json and this hook.
 
 Permission deny rules in .claude/settings.json cover the built-in file tools and the shell
 commands Claude Code recognises (redirections, sed, tee). This hook adds a check for
@@ -14,13 +18,20 @@ import json, re, sys
 
 PROTECTED = [
     r'tools/verify\.py', r'tools/matchcheck\.py', r'tools/ltcgcheck\.py', r'tools/tslib\.py',
-    r'tools/match\.py', r'tools/reverify\.py', r'data/verified\.csv',
-    r'\.claude/settings\.json', r'\.claude/hooks/guard_tools\.py',
+    r'tools/match\.py', r'tools/reverify\.py', r'tools/symcheck\.py', r'tools/status\.py',
+    r'tools/cfg\.py', r'tools/build\.bat', r'tools/ltcgbuild\.bat', r'tools/vcenv\.bat',
+    r'data/verified\.csv', r'data/symbols\.csv', r'data/attempts\.csv', r'config\.ini',
+    r'\.claude/settings\.json', r'\.claude/settings\.local\.json', r'\.claude/hooks/guard_tools\.py',
 ]
-# basenames too, for commands run from inside tools/ or data/
+# basenames too, for commands run from inside tools/, data/ or .claude/
 BASENAMES = [r'verify\.py', r'matchcheck\.py', r'ltcgcheck\.py', r'tslib\.py', r'match\.py',
-             r'reverify\.py', r'verified\.csv', r'guard_tools\.py']
+             r'reverify\.py', r'symcheck\.py', r'status\.py', r'cfg\.py', r'build\.bat',
+             r'ltcgbuild\.bat', r'vcenv\.bat', r'verified\.csv', r'symbols\.csv', r'attempts\.csv',
+             r'settings\.json', r'settings\.local\.json', r'guard_tools\.py']
 NAME_RX = re.compile(r'(?<![\w.-])(?:%s)(?![\w.-])' % '|'.join(PROTECTED + BASENAMES))
+# a protected path for the file tools: one of PROTECTED at the end of the path, starting at a
+# path boundary (so tools/status.py is protected, tools/xstatus.py and myconfig.ini are not)
+PATH_RX = re.compile(r'(?:^|/)(?:%s)$' % '|'.join(PROTECTED))
 
 WRITERS = re.compile('|'.join([
     r'\bsed\b[^|;&]*\s-i', r'\bperl\b[^|;&]*\s-i', r'\btee\b', r'\btruncate\b', r'\bdd\b',
@@ -58,7 +69,7 @@ def main():
     ti = data.get('tool_input', {}) or {}
     if tool in ('Edit', 'Write', 'MultiEdit', 'NotebookEdit'):
         path = norm(ti.get('file_path') or ti.get('notebook_path') or '')
-        if NAME_RX.search(path) and any(re.search(p + '$', path) for p in PROTECTED):
+        if PATH_RX.search(path):
             block('%s on a protected file (%s)' % (tool, path))
         return 0
     if tool in ('Bash', 'PowerShell'):

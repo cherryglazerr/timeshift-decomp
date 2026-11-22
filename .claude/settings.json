@@ -7,8 +7,18 @@
       "Edit(/tools/tslib.py)",
       "Edit(/tools/match.py)",
       "Edit(/tools/reverify.py)",
+      "Edit(/tools/status.py)",
+      "Edit(/tools/symcheck.py)",
+      "Edit(/tools/vcenv.bat)",
+      "Edit(/tools/build.bat)",
+      "Edit(/tools/ltcgbuild.bat)",
+      "Edit(/tools/cfg.py)",
+      "Edit(/config.ini)",
       "Edit(/data/verified.csv)",
+      "Edit(/data/symbols.csv)",
+      "Edit(/data/attempts.csv)",
       "Edit(/.claude/settings.json)",
+      "Edit(/.claude/settings.local.json)",
       "Edit(/.claude/hooks/guard_tools.py)"
     ]
   },
