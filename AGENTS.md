@@ -165,7 +165,24 @@ unstarted, identified, attempted, near, matched, matched_hint, matched_asm, libr
   - Known globals: 00fcab34 session (mode at +0x3c; 2 and 4 = remote, 3 = another mode); 00fcab38 messenger (Send at vtable +0x3c); 00ec0138 / 00ec0144 unit X / Y vectors; 00d7037c = 1e-6f; 01096c68 the global Random; 01095f64 a Vec3 used as base direction and spawn position.
   - Shell: guard_tools.py also blocks commands whose text (even a comment or a status note) contains a tool name plus a write word such as "copy"; write such files with the Write tool.
 
+- 2026-11-23 batch4 (src/batch4.cpp, src/ltcg/batch4a-e.cpp, src/ltcg/batch4_script.cpp): 21 new matches (9 plain, 12 LTCG).
+  - SSE intrinsics are real source: 00403810 is `_mm_store_ss(&r, _mm_sqrt_ss(_mm_load_ss(&x)))`; `_mm_set_ss` adds an `xorps`.
+  - LTCG harness rules: (1) call roots through a `volatile` object pointer (`T *volatile g_obj; (g_obj->*fn)()`), not `((T *)0)->*fn`, or LTCG treats `this` as a constant address. (2) Globals the game passes by address must escape (`T *volatile ref = &g;`), or LTCG proves nothing can alias them and drops the reloads (00689de0). (3) LTCG merges equal float constants across files: a `const float g_eps = 1e-6f` in one file renames the `1e-6f` literal in another, which conflicts with the recorded `__real@...` name. Use literals.
+  - LTCG conventions seen: arguments 1-2 in eax/ecx, the rest on the stack; a member function keeps callee-pop (`ret N`) and a free function does not (0061d6b0); a leaf can return its float in xmm0 (0061fb80). **Unsolved:** in our link LTCG passes the stack argument in ebx/bl where the game pushes it (00631dd0, 007a0a10, 007ba520). Busy registers at the harness call site did not change it.
+  - The refcount in a non-primary base causes the double null test (`test eax / lea esi,[eax+4] / test esi`). A two-exit `static int Unref(RefCounted *)` gives `setle al / test eax,eax` (0047c430, 00417240).
+  - Register/CSE choices follow inline helpers: `IsLocalRow(x)` fixed 00962b80; `int team = pl->team;` as its own statement before a `Get()` branch fixed a hoisted load (00850d40).
+  - Loops: a 3-iteration `for` with a heavy body (divide + clamp) stays rolled in cl, so 0062fdb0's unrolled original was written out by hand. A small body (004041f0) stays rolled only as a `do/while`.
+  - Scheduling: copying inputs to locals first makes cl load everything before any store (00620850). `a = b = c = 0` stores right to left (0062a420). Declaring the destination reference before the source swaps the pointer increments (0061d6b0).
+  - An explicit member-wise `operator=` with plain members matched 009605d0; if the 8-byte element type has its own `operator=`, the copy loop counts up instead of down.
+  - status.csv size short again: 0061d6b0 is 209 bytes (second `ret 4` at 0061d77e), not 206.
+  - 01095f64 is `g_baseDir` (00572e40, also used by 00689de0).
+  - 007ba630 has a /GS cookie (`char buf[64]`), so a match would prove /GS. It is near: it depends on the ebx convention above.
+  - Walls: the `push ecx` reserved slot also shows in 0075e410, an LTCG constructor using the eh vector constructor iterator (not a struct temporary, not a member destructor). 007a3b90: cl threads past a mode byte it just stored, while the original re-reads it. 0055a090: the original recomputes `(start + i) % cap` for every component.
+  - The guard also blocks one Bash command that both edits a source (python heredoc) and runs tools\verify.py; run them separately.
+
 ## Open questions
+
+- Why our LTCG link passes trailing arguments in ebx where the game's pushes them (see batch4).
 
 - Whether /O2 (vs /Ox), /Ob2 and /GS are right: no function so far proves them.
 - Share of Saber code built with LTCG (lower bound 38.5%, see the ltcg_scan finding).

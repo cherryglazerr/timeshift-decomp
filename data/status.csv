@@ -84,16 +84,16 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 00403750,52,FUN_00403750,saber,unstarted,,,
 00403790,54,FUN_00403790,saber,unstarted,,,
 004037d0,38,FUN_004037d0,saber,unstarted,,,
-00403810,32,FUN_00403810,saber,unstarted,,,align16
+00403810,32,FUN_00403810,saber,matched,SqrtF,,align16
 00403830,117,FUN_00403830,saber,matched,MapRange,,
 004038b0,142,FUN_004038b0,saber,matched,MapRangeClamped,,
 00403940,75,FUN_00403940,saber,unstarted,,,
 00403a80,69,FUN_00403a80,saber,unstarted,,,
 00403ad0,67,FUN_00403ad0,saber,unstarted,,,align16
-00403e00,167,FUN_00403e00,saber,near,Normalize,"SSE+fp:fast; original has push ebp/mov ebp,esp frame with no esp alignment; __m128 intrinsics give and esp,-16; plain floats reorder the dot product (also tried LTCG)",
-00403eb0,145,FUN_00403eb0,saber,unstarted,,"not built: TryNormalize, same frame wall as 00403e00",
+00403e00,167,FUN_00403e00,saber,near,Normalize,"batch4 retry src/batch4.cpp: _mm_load_ss intrinsics still give and esp,-16 (8 bytes longer); original plain ebp frame",
+00403eb0,145,FUN_00403eb0,saber,near,TryNormalize,"batch4 src/batch4.cpp: intrinsics give and esp,-16; original plain ebp frame (same wall as 00403e00)",
 00404180,92,FUN_00404180,saber,unstarted,,,
-004041f0,105,FUN_004041f0,saber,near,RotateVec,"SSE+fp:fast; original keeps a rolled 3-iteration loop, cl unrolls it (all shapes, O1, Os, LTCG tried)",
+004041f0,105,FUN_004041f0,saber,near,RotateVec,batch4 retry src/batch4.cpp: do/while keeps the loop rolled (for always unrolls); 4 bytes: m[1][i] loaded before m[0][i],
 00404290,3,FUN_00404290,saber,unstarted,,,
 004042a0,29,FUN_004042a0,saber,unstarted,,,
 004042d0,24,FUN_004042d0,saber,unstarted,,,
@@ -363,7 +363,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 00417110,75,FUN_00417110,saber,unstarted,,,unaff_ESI
 00417160,98,FUN_00417160,saber,unstarted,,,unaff_ESI
 004171d0,102,FUN_004171d0,saber,unstarted,,,
-00417240,102,FUN_00417240,saber,unstarted,,,
+00417240,102,FUN_00417240,saber,matched,RefPtr<ResBRef>::operator=,,
 004172b0,99,FUN_004172b0,saber,unstarted,,,
 00417320,91,FUN_00417320,saber,unstarted,,,
 00417380,91,FUN_00417380,saber,unstarted,,,
@@ -685,7 +685,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 0042ef10,294,FUN_0042ef10,saber,unstarted,,,
 0042f050,63,FUN_0042f050,saber,unstarted,,,unaff_ESI
 0042f1a0,166,FUN_0042f1a0,saber,unstarted,,,in_EAX
-0042f250,209,FUN_0042f250,saber,unstarted,,,in_EAX
+0042f250,209,FUN_0042f250,saber,matched,ResponseCurve,,in_EAX
 0042f3d0,53,FUN_0042f3d0,saber,unstarted,,,
 0042f410,37,FUN_0042f410,saber,unstarted,,,
 0042f510,29,FUN_0042f510,saber,unstarted,,,
@@ -1715,7 +1715,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 00472a30,81,FUN_00472a30,saber,unstarted,,,
 00472ad0,562,FUN_00472ad0,saber,unstarted,,,align8
 00472d10,581,FUN_00472d10,saber,unstarted,,,unaff_EBX+align8
-00472f60,228,FUN_00472f60,saber,unstarted,,,in_EAX+unaff_ESI
+00472f60,228,FUN_00472f60,saber,matched,Segment::Touches,,in_EAX+unaff_ESI
 004730e0,95,FUN_004730e0,saber,unstarted,,,
 00473140,149,FUN_00473140,saber,unstarted,,,in_EAX
 004731e0,135,FUN_004731e0,saber,unstarted,,,unaff_EDI
@@ -1791,7 +1791,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 00477af1,38,caseD_18,saber,unstarted,,,
 00477b17,38,caseD_d,saber,unstarted,,,
 00477b90,82,FUN_00477b90,saber,unstarted,,,
-00477bf0,26,FUN_00477bf0,saber,unstarted,,,
+00477bf0,26,FUN_00477bf0,saber,near,,batch4 src/ltcg/batch4_script.cpp: LTCG inlines the base ctor 0087f7f0 (43 callers in game); 36 stand-in callers did not stop it,
 00477c10,29,FUN_00477c10,saber,unstarted,,,
 00477c30,121,FUN_00477c30,saber,unstarted,,,
 00477cb0,29,FUN_00477cb0,saber,unstarted,,,
@@ -1882,7 +1882,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 0047c290,77,FUN_0047c290,saber,unstarted,,,unaff_ESI+unaff_EDI
 0047c310,75,FUN_0047c310,saber,unstarted,,,
 0047c360,178,FUN_0047c360,saber,unstarted,,,in_EAX
-0047c430,104,FUN_0047c430,saber,unstarted,,,
+0047c430,104,FUN_0047c430,saber,matched,ClearRefs,,
 0047c4a0,190,FUN_0047c4a0,saber,unstarted,,,in_EAX
 0047c600,75,FUN_0047c600,saber,unstarted,,,unaff_ESI+unaff_EDI
 0047c6d0,97,FUN_0047c6d0,saber,unstarted,,,
@@ -1898,7 +1898,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 0047ec30,165,FUN_0047ec30,saber,unstarted,,,
 0047ece0,123,FUN_0047ece0,saber,unstarted,,,
 0047ee10,176,FUN_0047ee10,saber,unstarted,,,
-0047eec0,40,FUN_0047eec0,saber,ltcg,,,
+0047eec0,40,FUN_0047eec0,saber,matched,RemapMsg,,
 0047eef0,144,FUN_0047eef0,saber,unstarted,,,
 0047ef80,348,FUN_0047ef80,saber,unstarted,,,
 0047f260,269,FUN_0047f260,saber,unstarted,,,align8
@@ -1921,7 +1921,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 00482f10,149,FUN_00482f10,saber,unstarted,,,unaff_ESI+unaff_EDI
 00482fe0,28,FUN_00482fe0,saber,unstarted,,,
 00483040,143,FUN_00483040,saber,unstarted,,,
-004830d0,27,FUN_004830d0,saber,unstarted,,,
+004830d0,27,FUN_004830d0,saber,near,,batch4 src/ltcg/batch4_script.cpp: LTCG inlines the base ctor 0087f7f0 (43 callers in game); 36 stand-in callers did not stop it,
 004830f0,29,FUN_004830f0,saber,unstarted,,,
 00483110,86,FUN_00483110,saber,unstarted,,,
 00483170,69,FUN_00483170,saber,unstarted,,,
@@ -1937,7 +1937,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 004839e0,153,FUN_004839e0,saber,unstarted,,,
 00483b70,50,FUN_00483b70,saber,unstarted,,,unaff_ESI
 00483bd0,29,FUN_00483bd0,saber,unstarted,,,
-00483c30,27,FUN_00483c30,saber,unstarted,,,
+00483c30,27,FUN_00483c30,saber,near,,batch4 src/ltcg/batch4_script.cpp: LTCG inlines the base ctor 0087f7f0 (43 callers in game); 36 stand-in callers did not stop it,
 00483c60,29,FUN_00483c60,saber,unstarted,,,
 00483c90,133,FUN_00483c90,saber,unstarted,,,
 00483d30,29,FUN_00483d30,saber,unstarted,,,
@@ -2106,9 +2106,9 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 0048b550,42,FUN_0048b550,saber,unstarted,,,in_EAX
 0048b580,65,FUN_0048b580,saber,unstarted,,,in_EAX
 0048b6f0,131,FUN_0048b6f0,saber,unstarted,,,
-0048b780,40,FUN_0048b780,saber,unstarted,,,
+0048b780,40,FUN_0048b780,saber,near,,batch4 src/ltcg/batch4_script.cpp: LTCG inlines the base ctor 0087f7f0 (43 callers in game); 36 stand-in callers did not stop it,
 0048b7b0,29,FUN_0048b7b0,saber,unstarted,,,
-0048b7e0,46,FUN_0048b7e0,saber,unstarted,,,
+0048b7e0,46,FUN_0048b7e0,saber,near,,batch4 src/ltcg/batch4_script.cpp: LTCG inlines the base ctor 0087f7f0 (43 callers in game); 36 stand-in callers did not stop it,
 0048b810,29,FUN_0048b810,saber,unstarted,,,
 0048b840,399,FUN_0048b840,saber,unstarted,,,
 0048bac0,171,FUN_0048bac0,saber,unstarted,,,
@@ -2135,7 +2135,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 0048d010,137,FUN_0048d010,saber,unstarted,,,align8
 0048d0a0,181,FUN_0048d0a0,saber,unstarted,,,align8
 0048d170,182,FUN_0048d170,saber,unstarted,,,unaff_ESI
-0048d2d0,110,FUN_0048d2d0,saber,near,TransformPoint,SSE+fp:fast; same rolled-loop wall as 004041f0,
+0048d2d0,110,FUN_0048d2d0,saber,near,TransformPoint,"batch4 retry src/batch4.cpp: do/while rolled; 109 vs 110 (add eax,10h vs 20h); try t=m0*x+m1*y split and dst-first refs (0061d6b0)",
 0048d350,24,FUN_0048d350,saber,unstarted,,,in_EAX
 0048d390,47,FUN_0048d390,saber,unstarted,,,
 0048d3e0,7,FUN_0048d3e0,saber,unstarted,,,in_EAX
@@ -3443,7 +3443,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 004e9c10,76,FUN_004e9c10,saber,unstarted,,,unaff_ESI+unaff_EDI
 004e9c60,60,FUN_004e9c60,saber,unstarted,,,unaff_ESI
 004e9ca0,60,FUN_004e9ca0,saber,unstarted,,,unaff_ESI
-004e9ce0,126,FUN_004e9ce0,saber,unstarted,,,in_EAX
+004e9ce0,126,FUN_004e9ce0,saber,matched,CompareName,,in_EAX
 004e9d60,58,FUN_004e9d60,saber,unstarted,,,
 004e9f20,34,FUN_004e9f20,saber,unstarted,,,
 004e9f50,41,FUN_004e9f50,saber,unstarted,,,in_EAX
@@ -5211,7 +5211,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 00559f40,99,FUN_00559f40,saber,unstarted,,,
 00559ff0,28,FUN_00559ff0,saber,unstarted,,,
 0055a030,87,FUN_0055a030,saber,unstarted,,,
-0055a090,169,FUN_0055a090,saber,unstarted,,,
+0055a090,169,FUN_0055a090,saber,near,RingBuffer::NegateAll,batch4 src/batch4.cpp: original recomputes (start+i)%cap idiv per component; cl CSEs it (113-131 vs 169),
 0055a140,111,FUN_0055a140,saber,unstarted,,,
 0055a310,749,FUN_0055a310,saber,unstarted,,,unaff_ESI
 0055a600,121,FUN_0055a600,saber,unstarted,,,in_EAX
@@ -5943,7 +5943,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 005891e0,124,FUN_005891e0,saber,unstarted,,,
 00589260,44,FUN_00589260,saber,unstarted,,,
 00589290,629,FUN_00589290,saber,unstarted,,,
-00589540,102,FUN_00589540,saber,unstarted,,,unaff_ESI
+00589540,102,FUN_00589540,saber,matched,ParsePlayMode,,unaff_ESI
 005895e0,101,FUN_005895e0,saber,unstarted,,,unaff_ESI
 00589650,401,FUN_00589650,saber,unstarted,,,unaff_EBX
 00589830,278,FUN_00589830,saber,unstarted,,,unaff_ESI
@@ -7606,7 +7606,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 00613850,158,FUN_00613850,saber,unstarted,,,align16
 006138f0,85,FUN_006138f0,saber,unstarted,,,
 00613950,365,FUN_00613950,saber,unstarted,,,in_EAX+unaff_ESI+align8
-00613ac0,216,FUN_00613ac0,saber,near,Perpendicular,LTCG+SSE scratch; identical except load order of n.y and n.z at +0x6b,in_EAX
+00613ac0,216,FUN_00613ac0,saber,near,Perpendicular,batch4 retry src/ltcg/batch4a.cpp: identical to +0x6b (n.y/n.z load order); Vec3 temp version goes through stack (240),in_EAX
 00613ba0,186,FUN_00613ba0,saber,unstarted,,,unaff_ESI
 00613c60,77,FUN_00613c60,saber,unstarted,,,in_EAX+unaff_ESI
 00613cb0,180,FUN_00613cb0,saber,unstarted,,,
@@ -7758,7 +7758,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 0061d3f0,177,FUN_0061d3f0,saber,unstarted,,,align8
 0061d4b0,131,FUN_0061d4b0,saber,unstarted,,"skipped: hand-written SSE (dec ecx loop, prefetchnta, movlps/movhps); needs inline asm, not allowed",
 0061d540,116,FUN_0061d540,saber,unstarted,,,
-0061d6b0,206,FUN_0061d6b0,saber,unstarted,,,in_EAX+unaff_ESI
+0061d6b0,209,FUN_0061d6b0,saber,matched,XForm::Apply,,in_EAX+unaff_ESI
 0061d7d0,25,FUN_0061d7d0,saber,unstarted,,,in_EAX+align8
 0061d960,382,FUN_0061d960,saber,unstarted,,,
 0061dae0,172,FUN_0061dae0,saber,unstarted,,,in_EAX+unaff_ESI+unaff_EDI
@@ -7783,7 +7783,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 0061f4d0,234,FUN_0061f4d0,saber,unstarted,,,
 0061f5c0,642,FUN_0061f5c0,saber,unstarted,,,
 0061f850,811,FUN_0061f850,saber,unstarted,,,align16
-0061fb80,164,FUN_0061fb80,saber,unstarted,,,
+0061fb80,164,FUN_0061fb80,saber,matched,Box::DistSq,,
 0061fc50,47,FUN_0061fc50,saber,unstarted,,,
 0061fc80,140,FUN_0061fc80,saber,unstarted,,,
 0061fd10,184,FUN_0061fd10,saber,unstarted,,,align8
@@ -7792,7 +7792,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 006201b0,360,FUN_006201b0,saber,unstarted,,,
 00620320,537,FUN_00620320,saber,unstarted,,,
 00620770,210,FUN_00620770,saber,unstarted,,,
-00620850,156,FUN_00620850,saber,unstarted,,,
+00620850,156,FUN_00620850,saber,matched,Box::GetCorners,,
 006208f0,56,FUN_006208f0,saber,unstarted,,,in_EAX
 00620e70,96,FUN_00620e70,saber,unstarted,,,
 00620f30,62,FUN_00620f30,saber,unstarted,,,
@@ -7911,12 +7911,12 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 0062a2e0,3,FUN_0062a2e0,saber,unstarted,,,
 0062a2f0,242,FUN_0062a2f0,saber,unstarted,,,
 0062a3f0,35,FUN_0062a3f0,saber,unstarted,,,
-0062a420,201,FUN_0062a420,saber,unstarted,,,
+0062a420,201,FUN_0062a420,saber,matched,Frame::Set,,
 0062a4f0,578,FUN_0062a4f0,saber,unstarted,,,in_EAX+unaff_ESI
 0062a740,27,FUN_0062a740,saber,unstarted,,,
 0062a7a0,152,FUN_0062a7a0,saber,unstarted,,,in_EAX
 0062a840,125,FUN_0062a840,saber,unstarted,,,in_EAX
-0062aa20,124,FUN_0062aa20,saber,near,TriNormal,SSE+fp:fast; same Cross helper as matching 0062acd0 but subtraction and multiply schedule differs,
+0062aa20,124,FUN_0062aa20,saber,near,TriNormal,"batch4 retry src/batch4.cpp: 127 vs 124; subtraction order e2.y,e1.z,e2.x... not reproduced",
 0062aaa0,132,FUN_0062aaa0,saber,unstarted,,not built: TriNormal variant returning TryNormalize; same walls as 0062aa20 and 00403eb0,
 0062ac40,136,FUN_0062ac40,saber,unstarted,,,
 0062acd0,140,FUN_0062acd0,saber,matched,PlaneNormal,,
@@ -7930,7 +7930,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 0062b890,139,FUN_0062b890,saber,unstarted,,,align16
 0062b920,203,FUN_0062b920,saber,unstarted,,,align16
 0062b9f0,181,FUN_0062b9f0,saber,unstarted,,,align8
-0062bc00,172,FUN_0062bc00,saber,unstarted,,,unaff_EDI
+0062bc00,172,FUN_0062bc00,saber,matched,IsConvex,,unaff_EDI
 0062bcb0,443,FUN_0062bcb0,saber,unstarted,,,in_EAX+unaff_ESI
 0062c0a0,516,FUN_0062c0a0,saber,unstarted,,,
 0062c2b0,804,FUN_0062c2b0,saber,unstarted,,,
@@ -7966,7 +7966,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 0062f8a0,20,FUN_0062f8a0,saber,unstarted,,,
 0062f8c0,18,FUN_0062f8c0,saber,unstarted,,,
 0062f8e0,1217,FUN_0062f8e0,saber,unstarted,,,
-0062fdb0,226,FUN_0062fdb0,saber,unstarted,,,
+0062fdb0,226,FUN_0062fdb0,saber,matched,QuantizeInBox,,
 0062fea0,212,FUN_0062fea0,saber,unstarted,,,in_EAX+unaff_ESI
 0062ff80,142,FUN_0062ff80,saber,unstarted,,,
 00630010,134,FUN_00630010,saber,unstarted,,,
@@ -8015,7 +8015,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 00631b90,87,FUN_00631b90,saber,unstarted,,,align16
 00631bf0,309,FUN_00631bf0,saber,unstarted,,,unaff_ESI+unaff_EDI+align16
 00631d30,157,FUN_00631d30,saber,unstarted,,,in_EAX
-00631dd0,199,FUN_00631dd0,saber,unstarted,,,in_EAX
+00631dd0,199,FUN_00631dd0,saber,near,FindNearest,"batch4 src/ltcg/batch4c.cpp: same length; our LTCG passes n in ebx, game pushes it (sub esp 14h vs 10h)",in_EAX
 00631ea0,462,FUN_00631ea0,saber,unstarted,,,unaff_ESI+unaff_EDI
 00632070,248,FUN_00632070,saber,unstarted,,,align16
 00632170,131,FUN_00632170,saber,unstarted,,,unaff_ESI+align16
@@ -9239,7 +9239,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 00689ba0,199,FUN_00689ba0,saber,unstarted,,,
 00689c70,26,FUN_00689c70,saber,unstarted,,,
 00689ca0,223,FUN_00689ca0,saber,unstarted,,,
-00689de0,143,FUN_00689de0,saber,unstarted,,,in_EAX
+00689de0,143,FUN_00689de0,saber,matched,BlockSet::Reset,,in_EAX
 00689e80,26,FUN_00689e80,saber,unstarted,,,in_EAX
 00689ea0,77,FUN_00689ea0,saber,unstarted,,,in_EAX
 00689f20,233,FUN_00689f20,saber,unstarted,,,in_EAX
@@ -11858,7 +11858,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 0075e130,75,FUN_0075e130,saber,unstarted,,,unaff_ESI+unaff_EDI
 0075e180,87,FUN_0075e180,saber,unstarted,,,
 0075e330,221,FUN_0075e330,saber,unstarted,,,unaff_ESI
-0075e410,104,FUN_0075e410,saber,unstarted,,,unaff_ESI
+0075e410,104,FUN_0075e410,saber,near,SlotOwner::SlotOwner,batch4 src/ltcg/batch4b.cpp: identical except original push ecx/pop ecx (reserved slot wall),unaff_ESI
 0075e480,20,FUN_0075e480,saber,unstarted,,,align8
 0075e4a0,254,FUN_0075e4a0,saber,unstarted,,,
 0075e5a0,20,FUN_0075e5a0,saber,unstarted,,,align8
@@ -13061,7 +13061,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 007a0650,85,FUN_007a0650,saber,unstarted,,,
 007a0730,350,FUN_007a0730,saber,unstarted,,,unaff_ESI
 007a08d0,315,FUN_007a08d0,saber,unstarted,,,unaff_ESI
-007a0a10,171,FUN_007a0a10,saber,unstarted,,,in_EAX
+007a0a10,171,FUN_007a0a10,saber,near,AckWindow::Receive,"batch4 src/ltcg/batch4d.cpp: body matches; our LTCG passes bit in bl, game pushes it (163 vs 171)",in_EAX
 007a0ad0,27,FUN_007a0ad0,saber,unstarted,,,
 007a0b60,163,FUN_007a0b60,saber,unstarted,,,
 007a0c40,91,FUN_007a0c40,saber,unstarted,,,in_EAX
@@ -13127,7 +13127,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 007a38c0,311,FUN_007a38c0,saber,unstarted,,,unaff_EDI
 007a3a00,229,FUN_007a3a00,saber,unstarted,,,
 007a3af0,156,FUN_007a3af0,saber,unstarted,,,
-007a3b90,125,FUN_007a3b90,saber,unstarted,,,
+007a3b90,125,FUN_007a3b90,saber,near,LockedFlags::SetFlag20,batch4 src/batch4.cpp: 127 vs 125; cl skips the re-check of mode after init (knows it is -1); not volatile/unsigned/early-return/RAII guard,
 007a3c10,196,FUN_007a3c10,saber,unstarted,,,
 007a3ce0,133,FUN_007a3ce0,saber,unstarted,,,unaff_ESI
 007a3d70,249,FUN_007a3d70,saber,unstarted,,,
@@ -13392,7 +13392,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 007b1150,56,FUN_007b1150,saber,unstarted,,,unaff_EDI
 007b1190,181,FUN_007b1190,saber,unstarted,,,
 007b1250,131,FUN_007b1250,saber,unstarted,,,in_EAX
-007b1300,157,FUN_007b1300,saber,unstarted,,,
+007b1300,157,FUN_007b1300,saber,matched,NetAddr::IsLocal,,
 007b13a0,86,FUN_007b13a0,saber,unstarted,,,unaff_ESI
 007b1400,136,FUN_007b1400,saber,unstarted,,,
 007b1490,63,FUN_007b1490,saber,unstarted,,,
@@ -13420,7 +13420,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 007b29a0,55,FUN_007b29a0,saber,unstarted,,,
 007b29e0,55,FUN_007b29e0,saber,unstarted,,,
 007b2a20,334,FUN_007b2a20,saber,unstarted,,,
-007b2b70,106,FUN_007b2b70,saber,unstarted,,,unaff_EDI
+007b2b70,106,FUN_007b2b70,saber,near,SocketReadable,"batch4 src/ltcg/batch4d.cpp: select/FD_ISSET; frame 114h vs 10Ch, s on stack vs edi",unaff_EDI
 007b2be0,106,FUN_007b2be0,saber,unstarted,,,unaff_EDI
 007b2c50,90,FUN_007b2c50,saber,unstarted,,,
 007b2d10,148,FUN_007b2d10,saber,unstarted,,,in_EAX
@@ -13558,8 +13558,8 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 007ba030,51,FUN_007ba030,saber,unstarted,,,in_EAX
 007ba390,44,FUN_007ba390,saber,unstarted,,,
 007ba3c0,345,FUN_007ba3c0,saber,unstarted,,,unaff_EDI+align8
-007ba520,266,FUN_007ba520,saber,unstarted,,,unaff_EDI
-007ba630,288,FUN_007ba630,saber,unstarted,,,
+007ba520,266,FUN_007ba520,saber,near,NetAddress::ReadChallenge,"batch4 src/ltcg/batch4d.cpp: our LTCG passes pkt in ebx, game pushes it (260 vs 266)",unaff_EDI
+007ba630,288,FUN_007ba630,saber,near,PollMasterReply,batch4 src/ltcg/batch4d.cpp: has /GS cookie; depends on 007ba520/007b2b70 conventions (316 vs 288),
 007ba900,104,FUN_007ba900,saber,unstarted,,,
 007ba970,110,FUN_007ba970,saber,unstarted,,,in_EAX
 007baa40,122,FUN_007baa40,saber,unstarted,,,in_EAX
@@ -16012,7 +16012,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 00850a10,386,FUN_00850a10,saber,unstarted,,,
 00850ba0,263,FUN_00850ba0,saber,unstarted,,,
 00850d00,55,FUN_00850d00,saber,unstarted,,,in_EAX
-00850d40,281,FUN_00850d40,saber,unstarted,,,unaff_EDI
+00850d40,281,FUN_00850d40,saber,matched,TeammateNear,attempt cap (6) reached: ltcg: first difference at instruction 50,unaff_EDI
 00851040,81,FUN_00851040,saber,unstarted,,,in_EAX
 008511b0,242,FUN_008511b0,saber,unstarted,,,
 008512b0,69,FUN_008512b0,saber,unstarted,,,in_EAX
@@ -16737,7 +16737,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 0087f400,330,FUN_0087f400,saber,unstarted,,,
 0087f550,330,FUN_0087f550,saber,unstarted,,,
 0087f6c0,63,FUN_0087f6c0,saber,unstarted,,,in_EAX+unaff_EDI+align8
-0087f7f0,52,FUN_0087f7f0,saber,unstarted,,,in_EAX
+0087f7f0,52,FUN_0087f7f0,saber,near,ScriptObj::ScriptObj,"batch4 src/ltcg/batch4_script.cpp: 56 vs 52; original strcpy-style loop has src in ecx, esi=dest-src; LTCG inlines this ctor into derived ctors (pilot1 wall)",in_EAX
 0087f830,60,FUN_0087f830,saber,unstarted,,,
 0087f8b0,60,FUN_0087f8b0,saber,unstarted,,,align8
 0087f8f0,135,FUN_0087f8f0,saber,unstarted,,,align8
@@ -20067,7 +20067,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 0094d470,27,FUN_0094d470,saber,unstarted,,,
 0094d4d0,26,FUN_0094d4d0,saber,unstarted,,,
 0094d4f0,26,FUN_0094d4f0,saber,unstarted,,,
-0094d590,269,FUN_0094d590,saber,unstarted,,,
+0094d590,269,FUN_0094d590,saber,matched,RenderState::MaskFor,,
 0094d6a0,246,FUN_0094d6a0,saber,unstarted,,,
 0094d7a0,144,FUN_0094d7a0,saber,unstarted,,,
 0094d830,156,FUN_0094d830,saber,unstarted,,,
@@ -20428,7 +20428,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 009603b0,36,FUN_009603b0,saber,unstarted,,,
 009603e0,123,FUN_009603e0,saber,unstarted,,,align16
 009604c0,7,FUN_009604c0,saber,unstarted,,,
-009605d0,246,FUN_009605d0,saber,unstarted,,,
+009605d0,246,FUN_009605d0,saber,matched,CfgBlock::operator=,,
 009606d0,92,FUN_009606d0,saber,unstarted,,,
 00960730,293,FUN_00960730,saber,unstarted,,,
 00960860,80,FUN_00960860,saber,unstarted,,,
@@ -20476,7 +20476,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 00962880,687,FUN_00962880,saber,unstarted,,,align16
 00962b30,18,FUN_00962b30,saber,unstarted,,,
 00962b70,7,FUN_00962b70,saber,unstarted,,,
-00962b80,162,FUN_00962b80,saber,unstarted,,,
+00962b80,162,FUN_00962b80,saber,matched,CompareScoreRows,,
 00962c30,84,FUN_00962c30,saber,unstarted,,,
 00962cd0,31,FUN_00962cd0,saber,unstarted,,,
 00962dc0,176,FUN_00962dc0,saber,unstarted,,,
@@ -21753,7 +21753,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 009b8500,151,FUN_009b8500,saber,unstarted,,,
 009b8620,25,FUN_009b8620,saber,unstarted,,,
 009b8690,60,FUN_009b8690,saber,unstarted,,,
-009b86d0,131,FUN_009b86d0,saber,unstarted,,,
+009b86d0,131,FUN_009b86d0,saber,matched,NodeList::Insert,,
 009b8760,141,FUN_009b8760,saber,unstarted,,,
 009b87f0,319,FUN_009b87f0,saber,unstarted,,,
 009b8930,95,FUN_009b8930,saber,unstarted,,,

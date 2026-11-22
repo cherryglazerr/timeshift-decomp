@@ -1,21 +1,53 @@
 address,attempts,last_result
-00403810,1,differs: 19 bytes
+00403810,3,"size: ours 39 bytes, @match 32"
+00403e00,1,"size: ours 175 bytes, @match 167"
+00403eb0,1,"size: ours 153 bytes, @match 145"
+004041f0,3,near: 5 bytes differ
+00417240,3,"size: ours 104 bytes, @match 102"
 004215f0,4,ltcg: first difference at instruction 0
 004274c0,4,ltcg: first difference at instruction 2
 00444320,1,ltcg: first difference at instruction 6
-00447cb0,3,ltcg: first difference at instruction 45
-00447de0,3,ltcg: first difference at instruction 2
-00504b00,2,ltcg: first difference at instruction 4
+00447cb0,4,ltcg: first difference at instruction 45
+00447de0,4,ltcg: first difference at instruction 2
+00472f60,1,ltcg: first difference at instruction 3
+00477bf0,3,ltcg: first difference at instruction 0
+0047c430,2,"size: ours 106 bytes, @match 104"
+004830d0,3,ltcg: first difference at instruction 0
+00483c30,3,ltcg: first difference at instruction 0
+0048b780,3,ltcg: first difference at instruction 0
+0048b7e0,3,ltcg: first difference at instruction 0
+0048d2d0,3,"size: ours 109 bytes, @match 110"
+00504b00,3,ltcg: first difference at instruction 4
+0055a090,4,"size: ours 131 bytes, @match 169"
 00572e40,1,ltcg: first difference at instruction 0
 00589fa0,5,ltcg: first difference at instruction 34
 005adca0,2,ltcg: first difference at instruction 52
-005c8880,1,differs: 23 bytes
-005c88b0,1,differs: 23 bytes
+005c8880,2,"size: ours 30 bytes, @match 40"
+005c88b0,2,"size: ours 30 bytes, @match 40"
 00607960,2,ltcg: first difference at instruction 15
-0067ec90,2,ltcg: first difference at instruction 4
-00768390,1,near: 2 bytes differ
-007e4f60,1,differs: 3 bytes
+00613ac0,3,ltcg: first difference at instruction 24
+0061d6b0,4,ltcg: first difference at instruction 58
+0061fb80,1,ltcg: first difference at instruction 16
+00620850,4,differs: 9 bytes
+0062aa20,1,"size: ours 127 bytes, @match 124"
+0062bc00,1,ltcg: first difference at instruction 1
+0062fdb0,1,"size: ours 123 bytes, @match 226"
+00631dd0,4,ltcg: first difference at instruction 0
+0067ec90,3,ltcg: first difference at instruction 4
+00689de0,3,ltcg: first difference at instruction 0
+0075e410,3,ltcg: first difference at instruction 0
+00768390,2,near: 2 bytes differ
+007a0a10,3,ltcg: first difference at instruction 0
+007a3b90,5,"size: ours 127 bytes, @match 125"
+007b2b70,2,ltcg: first difference at instruction 0
+007ba520,3,ltcg: first difference at instruction 0
+007ba630,2,ltcg: first difference at instruction 0
+007e4f60,2,differs: 3 bytes
+00850d40,7,ltcg: first difference at instruction 50
+0087f7f0,3,ltcg: first difference at instruction 1
 00910120,1,differs: 9 bytes
 009335f0,1,differs: 33 bytes
 00949300,1,differs: 6 bytes
+009605d0,2,function not found in the object
+00962b80,2,"size: ours 174 bytes, @match 162"
 0096f740,1,differs: 30 bytes
