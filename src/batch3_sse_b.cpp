@@ -12,7 +12,7 @@ inline float FAbs(float f)
 // ---------------------------------------------------------------------------
 // 00619070: remap, or the midpoint of [y0,y1] when the source range is empty.
 
-// @match 00619070 106 ?MapRangeSafe@@ MapRangeSafe
+// @match 00619070 108 ?MapRangeSafe@@ MapRangeSafe
 float __stdcall MapRangeSafe(float y0, float y1, float x0, float x1, float x)
 {
     if (FAbs(x1 - x0) < 1e-6f)

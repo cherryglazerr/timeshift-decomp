@@ -18,7 +18,7 @@ float __stdcall MapRange(float y0, float y1, float x0, float x1, float x)
     return ((y1 - y0) * (x - x0)) / d + y0;
 }
 
-// @match 004038b0 140 ?MapRangeClamped@@ MapRangeClamped
+// @match 004038b0 142 ?MapRangeClamped@@ MapRangeClamped
 float __stdcall MapRangeClamped(float y0, float y1, float x0, float x1, float x)
 {
     if (x0 > x1) {
