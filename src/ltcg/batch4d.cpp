@@ -1,23 +1,14 @@
 // Batch 4, whole-program functions (/GL, /LTCG). Names are placeholders.
 #include <string.h>
+#include "../types/AckWindow.h"
+#include "../types/NetAddress.h"
+#include "../win32_api.h"
+#include "../types/harness/Batch4dRoots.h"
 
 // ---------------------------------------------------------------------------
 // 007a0a10: record that packet `bit` of sequence `seq` arrived (this in eax, seq in
 // ecx, bit on the stack). A newer sequence (or a later bit of the same sequence)
 // moves the window: the bits skipped over are cleared.
-
-struct AckWindow {
-    char pad[0x1ad];
-    unsigned char lastBit;                      // +0x1ad
-    char pad1ae[2];
-    int isNew;                                  // +0x1b0
-    unsigned short lastSeq;                     // +0x1b4
-    char pad1b6[2];
-    unsigned int bits[8];                       // +0x1b8
-    void SetBit(int b) { bits[b >> 5] |= 1 << (b & 31); }
-    void ClearBit(int b) { bits[b >> 5] &= ~(1 << (b & 31)); }
-    void Receive(unsigned short seq, unsigned char bit);
-};
 
 inline bool SeqNewer(unsigned short a, unsigned short b) { return (short)(a - b) > 0; }
 
@@ -45,13 +36,6 @@ void AckWindow::Receive(unsigned short seq, unsigned char bit)
 // be g_masterAddr and the packet must start FE FD 09; the challenge follows big
 // endian. Returns 0 when it was read.
 
-struct NetAddress {
-    short family;                               // +0x00
-    unsigned short port;                        // +0x02
-    unsigned char ip[4];                        // +0x04
-    char zero[8];                               // +0x08 (a sockaddr_in)
-    int ReadChallenge(const char *pkt, unsigned int *challenge) const;
-};
 extern NetAddress g_masterAddr;                 // 010808b4
 
 static const unsigned char kChallengeHeader[3] = { 0xfe, 0xfd, 0x09 };
@@ -74,15 +58,6 @@ int NetAddress::ReadChallenge(const char *pkt, unsigned int *challenge) const
 // ---------------------------------------------------------------------------
 // 007b2b70 / 007ba630: poll the master server socket for its challenge reply.
 
-struct sockaddr;
-struct fd_set { unsigned int fd_count; unsigned int fd_array[64]; };
-struct timeval { long tv_sec, tv_usec; };
-// ws2_32, called through jump thunks
-extern "C" int __stdcall recvfrom(int s, char *buf, int len, int flags, sockaddr *from, int *fromlen);
-extern "C" int __stdcall closesocket(int s);
-extern "C" int __stdcall select(int n, fd_set *r, fd_set *w, fd_set *e, const timeval *t);
-extern "C" int __stdcall __WSAFDIsSet(unsigned int s, fd_set *set);
-extern "C" __declspec(dllimport) unsigned long __stdcall GetTickCount();
 
 void ResendMasterQuery();                       // 007ba390 (nogl_stubs.cpp)
 
@@ -157,14 +132,6 @@ int PollMasterReply()
 }
 
 // ---- definitions the link needs (not part of the comparison) ----
-struct Batch4dRoots {
-    AckWindow win;
-    int socks[4];
-    unsigned short seq;
-    unsigned char bit;
-    void Go();
-};
-
 void Batch4dRoots::Go()
 {
     win.Receive(seq, bit);

@@ -17,13 +17,13 @@ address,attempts,last_result
 0048b780,3,ltcg: first difference at instruction 0
 0048b7e0,3,ltcg: first difference at instruction 0
 0048d2d0,3,"size: ours 109 bytes, @match 110"
-00504b00,3,ltcg: first difference at instruction 4
+00504b00,4,ltcg: first difference at instruction 4
 0055a090,4,"size: ours 131 bytes, @match 169"
 00572e40,1,ltcg: first difference at instruction 0
 00589fa0,5,ltcg: first difference at instruction 34
 005adca0,2,ltcg: first difference at instruction 52
-005c8880,2,"size: ours 30 bytes, @match 40"
-005c88b0,2,"size: ours 30 bytes, @match 40"
+005c8880,3,"size: ours 30 bytes, @match 40"
+005c88b0,3,"size: ours 30 bytes, @match 40"
 00607960,2,ltcg: first difference at instruction 15
 00613ac0,3,ltcg: first difference at instruction 24
 0061d6b0,4,ltcg: first difference at instruction 58
@@ -33,16 +33,16 @@ address,attempts,last_result
 0062bc00,1,ltcg: first difference at instruction 1
 0062fdb0,1,"size: ours 123 bytes, @match 226"
 00631dd0,4,ltcg: first difference at instruction 0
-0067ec90,3,ltcg: first difference at instruction 4
+0067ec90,4,ltcg: first difference at instruction 4
 00689de0,3,ltcg: first difference at instruction 0
 0075e410,3,ltcg: first difference at instruction 0
-00768390,2,near: 2 bytes differ
+00768390,3,near: 2 bytes differ
 007a0a10,3,ltcg: first difference at instruction 0
 007a3b90,5,"size: ours 127 bytes, @match 125"
 007b2b70,2,ltcg: first difference at instruction 0
 007ba520,3,ltcg: first difference at instruction 0
 007ba630,2,ltcg: first difference at instruction 0
-007e4f60,2,differs: 3 bytes
+007e4f60,3,differs: 3 bytes
 00850d40,7,ltcg: first difference at instruction 50
 0087f7f0,3,ltcg: first difference at instruction 1
 00910120,1,differs: 9 bytes

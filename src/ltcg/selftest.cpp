@@ -1,11 +1,9 @@
 // Harness self-test for tools\ltcgbuild.bat / tools\ltcgcheck.py.
 // Two functions already matched without /GL (see src\batch1.cpp). Their address is
 // taken, so LTCG must keep the standard convention, and they should still match.
-
-struct Random {
-    unsigned int seed;
-    double Next();
-};
+#include "../types/Random.h"
+#include "../types/GameGlobals.h"
+#include "../types/Stamped.h"
 
 // @match 00623280 40 ?Next@Random@@ Random::Next
 double Random::Next()
@@ -14,19 +12,8 @@ double Random::Next()
     return seed * (1.0 / 4294967296.0);
 }
 
-struct GameGlobals { char pad[0x964]; int time; };
 GameGlobals *g_game;
 
-struct StampArg { char pad[0x14]; int value; };
-
-struct Stamped {
-    int unk0, unk4;
-    unsigned __int64 flags;   // +0x08
-    int unk10, unk14;
-    int time;                 // +0x18
-    int value;                // +0x1c
-    void Set01000000(StampArg *a);
-};
 
 // @match 007c8c00 40 ?Set01000000@Stamped@@ Stamped::Set01000000
 void Stamped::Set01000000(StampArg *a)

@@ -1,9 +1,13 @@
 // Link stubs for src/ltcg/batch3_sse.cpp, compiled WITHOUT /GL (listed in src/ltcg/nogl.txt;
 // the real functions live in
 // non-LTCG modules of the game, so LTCG must not inline them). Not part of any comparison.
+#include "../../types/Vec3.h"
+#include "../../types/Mat4.h"
+#include "../../types/Body.h"
+#include "../../types/sockaddr.h"
+#include "../../types/fd_set.h"
+#include "../../types/timeval.h"
 
-struct Vec3 { float x, y, z; };
-struct Mat4 { float m[4][4]; };
 
 void RotateVec(const Mat4 *mat, Vec3 *v)
 {
@@ -22,10 +26,6 @@ float __stdcall SqrtF(float x)
     return x;
 }
 
-struct Body {
-    void GetPosition(Vec3 *out);
-};
-
 void Body::GetPosition(Vec3 *out)
 {
     out->x = 0.0f;
@@ -43,9 +43,6 @@ void ResendMasterQuery()
 {
 }
 
-struct sockaddr;
-struct fd_set;
-struct timeval;
 extern "C" int __stdcall recvfrom(int s, char *buf, int len, int flags, sockaddr *from, int *fromlen)
 {
     return s + len + flags + (buf != 0) + (from != 0) + (fromlen != 0);

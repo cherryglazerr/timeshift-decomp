@@ -7,17 +7,7 @@
 // The "sete al / test al,al" suggests the compare was stored as a bool first, so two variants
 // are tried for each function: a plain one (1) and one with a helper returning a bool (2).
 
-struct J {
-    int   pad;
-    char  flag;     // +4
-    int*  p;        // +8
-    int   a;        // +0Ch
-    int   b;        // +10h
-    int GetA1();
-    int GetA2();
-    int GetB1();
-    int GetB2();
-};
+#include "types/J.h"
 
 static bool IsZero(const int* x) { return *x == 0; }
 

@@ -2,6 +2,24 @@
 // Names are placeholders.
 #include <string.h>
 #include <xmmintrin.h>
+#include "types/Vec3.h"
+#include "types/Mat4.h"
+#include "types/Vec3i.h"
+#include "types/Tri.h"
+#include "types/GlobalLock.h"
+#include "types/LockedFlags.h"
+#include "types/RefArray.h"
+#include "types/ResARef.h"
+#include "types/ResBRef.h"
+#include "types/NodeList.h"
+#include "types/NetAddr.h"
+#include "types/Box.h"
+#include "types/ScoreRow.h"
+#include "types/GameWorld.h"
+#include "types/RingBuffer.h"
+#include "types/RenderState.h"
+#include "types/CfgBlock.h"
+#include "types/Frame.h"
 
 // 00403810: float square root through the SSE scalar intrinsics. The aligned frame
 // (and esp,-16) and the store/fld return come from the __m128 temporary.
@@ -13,14 +31,6 @@ float __stdcall SqrtF(float x)
     return r;
 }
 
-struct Vec3 {
-    float x, y, z;
-    Vec3() {}
-    Vec3(float ax, float ay, float az) : x(ax), y(ay), z(az) {}
-    void Set(float ax, float ay, float az) { x = ax; y = ay; z = az; }
-    Vec3 operator-(const Vec3 &o) const { return Vec3(x - o.x, y - o.y, z - o.z); }
-    Vec3 operator-() const { return Vec3(-x, -y, -z); }
-};
 extern const float g_normEps;                   // 00ec6e04 = 1e-12f
 extern const Vec3 g_unitY;                      // 00ec0144 = (0, 1, 0)
 
@@ -74,12 +84,6 @@ bool TryNormalize(Vec3 *v)
 // original 004041f0 loads m[0][i] first, 4 bytes); TransformC misses by the base
 // offset (add eax,10h vs 20h; 109 vs 110 bytes). RotateF's load order is the one
 // 0048d2d0 has, so its `t = m0*x + m1*y` split is the lead for 0048d2d0.
-struct Mat4 { float m[4][4]; };
-struct Vec3i {
-    float x, y, z;
-    float &operator[](int i) { return (&x)[i]; }
-};
-
 // @near 004041f0 105 ?RotateF@@ RotateF
 void RotateF(const Mat4 *mat, Vec3i *v)
 {
@@ -109,21 +113,6 @@ void TransformC(const Mat4 *mat, Vec3i *v)
 
 // 0062aa20: unit normal of a triangle stored as three points at +4 (fastcall:
 // triangle in ecx, out in edx). Same Cross as PlaneNormal (0062acd0, src/batch3_sse.cpp).
-struct Tri {
-    int unk00;
-    Vec3 p[3];                                  // +0x04
-};
-
-inline void Cross(Vec3 *out, const Vec3 &a, const Vec3 &b)
-{
-    float cx = a.y * b.z - a.z * b.y;
-    float cy = a.z * b.x - a.x * b.z;
-    float cz = a.x * b.y - a.y * b.x;
-    out->x = cx;
-    out->y = cy;
-    out->z = cz;
-}
-
 // Near: 127 vs 124 bytes; the original subtracts in the order e2.y, e1.z, e2.x, e2.z,
 // e1.x, e1.y and ours starts e2.y, e2.z (also with e2 first or the cross written out).
 // @near 0062aa20 124 ?TriNormal@@ TriNormal
@@ -136,56 +125,9 @@ void __fastcall TriNormal(const Tri *t, Vec3 *out)
 }
 
 // ---------------------------------------------------------------------------
-// kernel32 imports (no Platform SDK headers in this build)
-typedef long LONG;
-struct CRITICAL_SECTION { void *debugInfo; LONG lockCount, recursionCount; void *owner, *lockSemaphore; unsigned long spinCount; };
-extern "C" __declspec(dllimport) void __stdcall InitializeCriticalSection(CRITICAL_SECTION *cs);
-extern "C" __declspec(dllimport) void __stdcall EnterCriticalSection(CRITICAL_SECTION *cs);
-extern "C" __declspec(dllimport) void __stdcall LeaveCriticalSection(CRITICAL_SECTION *cs);
-extern "C" __declspec(dllimport) LONG __stdcall InterlockedIncrement(volatile LONG *p);
-extern "C" __declspec(dllimport) LONG __stdcall InterlockedDecrement(volatile LONG *p);
-
-// ---------------------------------------------------------------------------
 // 007a3b90: set or clear flag 0x20 under the global lock at 00ec8920.
 
-struct GlobalLock {
-    CRITICAL_SECTION cs;                        // +0x00
-    char pad18[8];
-    bool inited;                                // +0x20
-    char mode;                                  // +0x21, -1 = locking on
-    int depth;                                  // +0x24
-    void Init()
-    {
-        if (inited)
-            return;
-        InitializeCriticalSection(&cs);
-        inited = true;
-        mode = -1;
-        depth = 0;
-    }
-    void Lock()
-    {
-        Init();
-        if (mode != -1)
-            return;
-        EnterCriticalSection(&cs);
-        depth++;
-    }
-    void Unlock()
-    {
-        if (mode == -1) {
-            depth--;
-            LeaveCriticalSection(&cs);
-        }
-    }
-};
 extern GlobalLock g_lock;                       // 00ec8920
-
-struct LockedFlags {
-    int unk00;
-    unsigned int flags;                         // +0x04
-    void SetFlag20(bool on);
-};
 
 // Near (5 runs): 127 vs 125 bytes. After the init block the original re-reads mode
 // (cmp byte [mode],-1); cl knows it just stored -1 and jumps straight to
@@ -206,51 +148,6 @@ void LockedFlags::SetFlag20(bool on)
 // 0047c430 / 00417240: an intrusive reference-counted pointer. The count lives in a
 // non-primary base class, so every conversion to it carries a null check.
 
-struct RefCounted {
-    LONG refs;
-    static RefCounted *Ref(RefCounted *rc)
-    {
-        if (rc)
-            InterlockedIncrement(&rc->refs);
-        return rc;
-    }
-    // true when the last reference went away
-    static int Unref(RefCounted *rc)
-    {
-        if (rc == 0)
-            return 0;
-        InterlockedDecrement(&rc->refs);
-        return rc->refs <= 0;
-    }
-};
-
-template <class T> struct RefPtr {
-    T *p;
-    void Reset()
-    {
-        if (RefCounted::Unref(p))
-            delete p;
-        p = 0;
-    }
-    RefPtr &operator=(const RefPtr &o)
-    {
-        Reset();
-        p = static_cast<T *>(RefCounted::Ref(o.p));
-        return *this;
-    }
-};
-
-template <class T> struct RefArray {
-    RefPtr<T> *items;
-    int count;
-};
-
-struct ResA {                                   // RefCounted base at +4
-    virtual void Unk0();
-    virtual void Unk4();
-    virtual ~ResA();
-};
-struct ResARef : ResA, RefCounted {};
 
 // @match 0047c430 104 ?ClearRefs@@ ClearRefs
 void __stdcall ClearRefs(RefArray<ResARef> *a)
@@ -260,11 +157,6 @@ void __stdcall ClearRefs(RefArray<ResARef> *a)
     a->count = 0;
 }
 
-struct ResB {                                   // RefCounted base at +0x14
-    virtual ~ResB();
-    int data[4];
-};
-struct ResBRef : ResB, RefCounted {};
 
 // @match 00417240 102 ??4?$RefPtr@UResBRef@@@@ RefPtr<ResBRef>::operator=
 template struct RefPtr<ResBRef>;
@@ -272,31 +164,6 @@ template struct RefPtr<ResBRef>;
 // ---------------------------------------------------------------------------
 // 009b86d0: insert a node before another in an intrusive list. The link is a
 // non-primary base at +0x1c of the node.
-
-struct ListLink {
-    ListLink *next;                             // +0x1c in the node
-    ListLink *prev;                             // +0x20
-};
-
-struct ListItem {
-    char data[0x1c];
-};
-
-struct ListNode : ListItem, ListLink {
-    ListNode *Prev() const { return static_cast<ListNode *>(prev); }
-};
-
-struct ListIter {
-    ListNode *p;
-    ListIter(ListNode *n) : p(n) {}
-};
-
-struct NodeList {
-    ListNode *last;                             // +0x00
-    ListNode *first;                            // +0x04
-    int count;                                  // +0x08
-    ListIter Insert(ListNode *node, ListIter before);
-};
 
 // @match 009b86d0 131 ?Insert@NodeList@@ NodeList::Insert
 ListIter NodeList::Insert(ListNode *node, ListIter before)
@@ -325,10 +192,6 @@ ListIter NodeList::Insert(ListNode *node, ListIter before)
 // ---------------------------------------------------------------------------
 // 007b1300: is this 6-byte network address equal to the one at 00ebe9e4?
 
-struct NetAddr {
-    unsigned char b[6];
-    int IsLocal() const;
-};
 extern const NetAddr g_localAddr;               // 00ebe9e4
 
 // @match 007b1300 157 ?IsLocal@NetAddr@@ NetAddr::IsLocal
@@ -343,13 +206,6 @@ int NetAddr::IsLocal() const
 // into registers before any store and writes the four bottom z values first; with
 // Set() per corner cl reloads after every store, and without the corner references
 // taken up front it loads min.z before the out pointer.
-
-struct Box {
-    int unk00, unk04;
-    Vec3 min;                                   // +0x08
-    Vec3 max;                                   // +0x14
-    void GetCorners(Vec3 *c) const;
-};
 
 // @match 00620850 156 ?GetCorners@Box@@ Box::GetCorners
 void Box::GetCorners(Vec3 *c) const
@@ -375,18 +231,6 @@ void Box::GetCorners(Vec3 *c) const
 // 00962b80: sort order for score rows: the local player's rows first (by d, then
 // e), then by key, b and c (c with a 1e-4 tolerance).
 
-struct ScoreRow {
-    unsigned int key;                           // +0x00
-    int b;                                      // +0x04
-    float c;                                    // +0x08
-    unsigned int d;                             // +0x0c
-    int e;                                      // +0x10
-};
-
-struct GameWorld {
-    char pad[0x2afc];
-    unsigned int localKey;                      // +0x2afc
-};
 extern GameWorld *g_world;                      // 00ecc4cc
 
 inline bool IsLocalRow(const ScoreRow *r) { return r->key == g_world->localKey; }
@@ -425,24 +269,6 @@ int __stdcall CompareScoreRows(const ScoreRow *x, const ScoreRow *y)
 // ---------------------------------------------------------------------------
 // 0055a090: negate the vector of every entry of a ring buffer.
 
-struct RingEntry {
-    char pad[0x20];
-    Vec3 v;                                     // +0x20
-    char pad2c[0x40 - 0x2c];
-};
-
-struct RingBuffer {
-    char pad[0x10];
-    RingEntry *items;                           // +0x10
-    int capacity;                               // +0x14
-    int unk18;
-    int start;                                  // +0x1c
-    int unk20;
-    int count;                                  // +0x24
-    RingEntry &At(int i) { return items[(start + i) % capacity]; }
-    void NegateAll();
-};
-
 // Near (4 runs): the original recomputes (start + i) % capacity (idiv) for each of
 // the three reads and for the store, as if the stores to the negated temporary could
 // change the buffer's fields; cl always computes it once (113-131 vs 169 bytes) with
@@ -458,28 +284,6 @@ void RingBuffer::NegateAll()
 // ---------------------------------------------------------------------------
 // 0094d590: translate clear/state flags into the device mask; some bits depend on
 // whether the current target has a stencil buffer.
-
-struct RenderSurface {
-    int unk00;
-    int stencil;                                // +0x04
-};
-
-struct RenderTarget {
-    char pad[0x120];
-    RenderSurface *surface;                     // +0x120
-};
-
-struct RenderState {
-    char pad[0xa4];
-    int altMode;                                // +0xa4
-    char padA8[0x1d0 - 0xa8];
-    RenderTarget *target;                       // +0x1d0
-    bool HasStencil() const
-    {
-        return target && target->surface && target->surface->stencil;
-    }
-    unsigned int MaskFor(unsigned int f);
-};
 
 // @match 0094d590 269 ?MaskFor@RenderState@@ RenderState::MaskFor
 unsigned int RenderState::MaskFor(unsigned int f)
@@ -529,17 +333,6 @@ unsigned int RenderState::MaskFor(unsigned int f)
 // 009605d0: assignment of a settings block, copied member by member (with
 // CfgEntry given its own operator= the entry loop counts up instead of down).
 
-struct CfgEntry { int a, b; };
-
-struct CfgBlock {
-    CfgEntry entries[17];                       // +0x00
-    int values[8];                              // +0x88
-    short s0;                                   // +0xa8
-    int i0;                                     // +0xac
-    short s1;                                   // +0xb0
-    char c0, c1, c2, c3, c4;                    // +0xb2
-    CfgBlock &operator=(const CfgBlock &o);
-};
 
 // @match 009605d0 246 ??4CfgBlock@@ CfgBlock::operator=
 CfgBlock &CfgBlock::operator=(const CfgBlock &o)
@@ -564,16 +357,6 @@ CfgBlock &CfgBlock::operator=(const CfgBlock &o)
 // computed as forward x up. The position starts at g_frameOrigin (00ec8f20).
 
 extern const Vec3 g_frameOrigin;                // 00ec8f20
-
-struct Frame {
-    int unk00, unk04;
-    Vec3 pos;                                   // +0x08
-    Vec3 fwd;                                   // +0x14
-    Vec3 up;                                    // +0x20
-    Vec3 right;                                 // +0x2c
-    float t0, t1, t2;                           // +0x38
-    void Set(const Vec3 &f, const Vec3 &u, const Vec3 *r);
-};
 
 // @match 0062a420 201 ?Set@Frame@@ Frame::Set
 void Frame::Set(const Vec3 &f, const Vec3 &u, const Vec3 *r)

@@ -1,24 +1,14 @@
 // Batch 4, whole-program functions (/GL, /LTCG), 150-200 bytes. Names are placeholders.
-
-struct Vec3 {
-    float x, y, z;
-    Vec3() {}
-    Vec3(float ax, float ay, float az) : x(ax), y(ay), z(az) {}
-    Vec3 operator-(const Vec3 &o) const { return Vec3(x - o.x, y - o.y, z - o.z); }
-};
+#include "../types/Vec3.h"
+#include "../types/Box.h"
+#include "../types/Poly2.h"
+#include "../types/harness/Batch4cRoots.h"
 
 float __stdcall SqrtF(float x);                 // 00403810 (nogl_stubs.cpp)
 
 // ---------------------------------------------------------------------------
 // 0061fb80: squared distance from a point to the box (box in eax, point in ecx,
 // result returned in xmm0). Same Box as 00620850 (src/batch4.cpp).
-
-struct Box {
-    int unk00, unk04;
-    Vec3 min;                                   // +0x08
-    Vec3 max;                                   // +0x14
-    float DistSq(const Vec3 &p) const;
-};
 
 // @match 0061fb80 164 ?DistSq@Box@@ Box::DistSq
 float Box::DistSq(const Vec3 &p) const
@@ -67,13 +57,6 @@ int FindNearest(const Vec3 &p, const Vec3 *pts, int n)
 // 0062bc00: is the polygon convex (no right turn beyond a 1e-5 tolerance)?
 // Polygon in edi. The original takes the corner references in the order b, a, c.
 
-struct Vec2 { float x, y; };
-
-struct Poly2 {
-    int count;
-    Vec2 pts[16];                               // +0x04
-    const Vec2 &Pt(int i) const { return pts[i % count]; }
-};
 
 inline int SignEps(float v)
 {
@@ -103,17 +86,6 @@ int IsConvex(const Poly2 *poly)
 }
 
 // ---- definitions the link needs (not part of the comparison) ----
-struct Batch4cRoots {
-    Box box;
-    Vec3 p;
-    Vec3 pts[8];
-    int n;
-    Poly2 poly;
-    float d;
-    int r;
-    void Go();
-};
-
 void Batch4cRoots::Go()
 {
     d = box.DistSq(p);

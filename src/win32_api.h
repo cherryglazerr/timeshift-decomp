@@ -1,0 +1,28 @@
+// Win32 / winsock functions the game imports (no Platform SDK headers in this build).
+#ifndef WIN32_API_H
+#define WIN32_API_H
+#include "types/WinTypes.h"
+#include "types/LARGE_INTEGER.h"
+#include "types/CRITICAL_SECTION.h"
+#include "types/sockaddr.h"
+#include "types/fd_set.h"
+#include "types/timeval.h"
+
+// kernel32 / winmm (called through the import table)
+extern "C" __declspec(dllimport) int __stdcall QueryPerformanceCounter(LARGE_INTEGER *count);  // 0xd11310
+extern "C" __declspec(dllimport) DWORD __stdcall timeGetTime(void);                            // 0xd11544
+extern "C" __declspec(dllimport) unsigned long __stdcall GetTickCount();
+extern "C" __declspec(dllimport) void __stdcall InitializeCriticalSection(CRITICAL_SECTION *cs);
+extern "C" __declspec(dllimport) void __stdcall EnterCriticalSection(CRITICAL_SECTION *cs);
+extern "C" __declspec(dllimport) void __stdcall LeaveCriticalSection(CRITICAL_SECTION *cs);
+extern "C" __declspec(dllimport) LONG __stdcall InterlockedIncrement(volatile LONG *p);
+extern "C" __declspec(dllimport) LONG __stdcall InterlockedDecrement(volatile LONG *p);
+
+// ws2_32, called through the linker's jump thunks (call rel32, so no dllimport):
+// 00a95e74 closesocket, 00a95e98 recvfrom, 00a95ebc select, 00a95eb0 __WSAFDIsSet
+extern "C" int __stdcall closesocket(int s);
+extern "C" int __stdcall recvfrom(int s, char *buf, int len, int flags, sockaddr *from, int *fromlen);
+extern "C" int __stdcall select(int n, fd_set *r, fd_set *w, fd_set *e, const timeval *t);
+extern "C" int __stdcall __WSAFDIsSet(unsigned int s, fd_set *set);
+
+#endif

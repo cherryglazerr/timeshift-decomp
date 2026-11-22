@@ -1,6 +1,10 @@
 // These match exactly only with /arch:SSE /fp:fast in the project flags (with x87 code
 // they fail).
 // Names are placeholders.
+#include "types/Vec3.h"
+#include "types/Mat4.h"
+#include "types/PointSink.h"
+#include "types/Box.h"
 
 // ---------------------------------------------------------------------------
 // 00403830 / 004038b0: linear remap of x from [x0,x1] to [y0,y1].
@@ -35,24 +39,6 @@ float __stdcall MapRangeClamped(float y0, float y1, float x0, float x1, float x)
 // ---------------------------------------------------------------------------
 // 0062acd0: unit normal of the triangle a, b, c.
 
-struct Vec3 {
-    float x, y, z;
-    Vec3() {}
-    Vec3(float ax, float ay, float az) : x(ax), y(ay), z(az) {}
-    void Set(float ax, float ay, float az) { x = ax; y = ay; z = az; }
-    Vec3 operator-(const Vec3 &o) const { return Vec3(x - o.x, y - o.y, z - o.z); }
-};
-
-inline void Cross(Vec3 *out, const Vec3 &a, const Vec3 &b)
-{
-    float cx = a.y * b.z - a.z * b.y;
-    float cy = a.z * b.x - a.x * b.z;
-    float cz = a.x * b.y - a.y * b.x;
-    out->x = cx;
-    out->y = cy;
-    out->z = cz;
-}
-
 void Normalize(Vec3 *v);                        // 00403e00
 
 // @match 0062acd0 140 ?PlaneNormal@@ PlaneNormal
@@ -67,27 +53,7 @@ void __fastcall PlaneNormal(const Vec3 *a, const Vec3 *b, const Vec3 *c, Vec3 *o
 // ---------------------------------------------------------------------------
 // 006228a0: transform the eight corners of a box and hand them to a point sink.
 
-struct Mat4 {
-    float m[4][4];
-};
-
 void TransformPoints(const Mat4 *m, int n, const Vec3 *src, int srcStride, Vec3 *dst, int dstStride);   // 0061d4b0
-
-struct PointSink {
-    virtual void V0();
-    virtual void V1();
-    virtual void V2();
-    virtual void V3();
-    virtual void V4();
-    virtual void AddPoints(const Vec3 *p, int n);   // vtable +0x14
-};
-
-struct Box {
-    int unk00, unk04;
-    Vec3 min;                                   // +0x08
-    Vec3 max;                                   // +0x14
-    void EmitCorners(const Mat4 *m, PointSink *sink) const;
-};
 
 // @match 006228a0 231 ?EmitCorners@Box@@ Box::EmitCorners
 void Box::EmitCorners(const Mat4 *m, PointSink *sink) const

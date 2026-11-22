@@ -1,19 +1,13 @@
 // LTCG pilot 1: a helper that receives `this` in eax, and its only two callers.
 // Built by tools\ltcgbuild.bat (/GL + /LTCG), checked by tools\ltcgcheck.py.
 // Names are placeholders.
+#include "../types/SlotStore.h"
+#include "../types/Notifier.h"
+#include "../types/OwnerA.h"
+#include "../types/OwnerB.h"
 
 // Polymorphic object owned by the slot table; slot 0 of its vtable is the
 // scalar deleting destructor, so `delete p` becomes `p->vtbl[0](1)`.
-struct SlotItem {
-    virtual ~SlotItem();
-};
-
-struct SlotStore {
-    char pad[0x14f4];
-    SlotItem *items[13];      // +0x14f4
-    void DeleteAll();
-};
-
 // LTCG_NOT_INLINED stands in for a decision of the whole-program inliner. In the game,
 // LTCG kept DeleteAll out of line (its callers tail-jump to it). In our 3-function
 // program it inlines DeleteAll into both callers, even when DeleteAll is in its own .cpp
@@ -32,24 +26,7 @@ LTCG_NOT_INLINED void SlotStore::DeleteAll()
     }
 }
 
-struct Notifier {
-    virtual void Unk0();
-    virtual void Unk4();
-    virtual void Notify();    // vtable +8
-};
 extern Notifier *g_notifier;  // 0109606c
-
-struct OwnerA {
-    char pad[0x24];
-    SlotStore *store;         // +0x24
-    void Shutdown();
-};
-
-struct OwnerB {
-    char pad[0x24];
-    SlotStore *store;         // +0x24
-    void Shutdown();
-};
 
 // @match 00504b00 29 ?Shutdown@OwnerA@@ OwnerA::Shutdown
 void OwnerA::Shutdown()

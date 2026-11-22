@@ -65,6 +65,9 @@ Paths are set in `config.ini`.
 11. At most 6 failed attempts per function (each verify run counts once per address, in `data/attempts.csv`); the tools then set it to `near`. Move on.
 12. Run `python tools\reverify.py` at the end of each batch; it must say "All good" before committing.
 13. The verify tools, `data/verified.csv` and the lock itself are protected by `.claude/settings.json` (deny rules + `.claude/hooks/guard_tools.py`). Only the user lifts that block.
+14. Typed members only, never fixed offsets: code reaches data through declared struct members, never through casts such as `*(int *)((char *)this + 0x28)`.
+15. Every type is declared once, in `src/types/`, one header per type (`src/types/NAME.h`, guard `TYPES_NAME_H`). Sources include the headers; they never define a struct, class or union themselves. When two functions use the same type, they share one header (add members to it, never a second copy). Types that exist only for the LTCG harness (the `*Roots` objects) live in `src/types/harness/`. Win32 base types are headers too (`WinTypes.h`, `LARGE_INTEGER.h`, ...); the imported functions are declared in `src/win32_api.h`. A bare forward declaration (`struct Child;`) is not a second declaration.
+16. Unknown fields are typed members named `unk_OFFSET` (lowercase hex of the field's offset, at least two digits: `unk_04`, `unk_1ac`), never padding (`char pad[N]`). An unknown range is `int unk_OFFSET[N]` when it is 4-aligned and a multiple of 4 bytes, else `unsigned char unk_OFFSET[N]`; split it into single members as soon as one field in it is known. Comment each known member with its offset (`// +0x28`).
 
 ## Commands (run from the repo root, Windows Command Prompt)
 
@@ -97,7 +100,7 @@ Do not spend more than a couple of attempts on a function that looks like this.
 
 - Flag setters: `if (on) flags |= mask; else flags &= ~mask;` (int `on`), also 16-bit.
 - A bool helper with two exits matters: `bool IsEmpty() const { if (p == 0) return true; return *p == 0; }` used as `if (flag == 0 || !IsEmpty()) return a;` reproduced `sete al / test al,al`. Writing the condition inline did not.
-- Struct padding with `char pad[N]` to place fields at the right offsets works well.
+- Unknown ranges as `int unk_OFFSET[N]` members place known fields at the right offsets (rule 16; `char pad[N]` is no longer allowed).
 - `memcpy(dst, src, n * 8)` produced the three-adds shift with the current flags.
 - Bitfields: `mov eax,[f] / shr eax,N / and eax,1` = an `unsigned x:1` bitfield read into an int. `mov eax,[f] / shr eax,N / test al,1` = the same bitfield returned through an inline `bool IsX() const { return x; }`. Testing the bitfield directly gives `test byte ptr [f],mask` instead.
 - One shared `xor eax,eax / ret` at the end means nested ifs with a single `return 0`. Early returns at each test give a separate `xor/ret` per test.
@@ -107,7 +110,7 @@ Do not spend more than a couple of attempts on a function that looks like this.
 ## Workflow per function
 
 1. `python tools/status.py next 20 128` to choose; `python tools/dump.py ADDR SIZE` to see the bytes.
-2. Write C++ under `src/`, mirroring the original source path when known.
+2. Write C++ under `src/`, mirroring the original source path when known. Put every new type in `src/types/` first (rules 14-16), reusing the existing header when the type is already known.
 3. `tools\build.bat src\file.cpp`, then `python tools\matchcheck.py C:\timeshift-work\build\file.obj NAME ADDR --size SIZE`.
 4. Iterate on the C++ until `EXACT MATCH` (`python tools\verify.py src\file.cpp --brief`), at most 6 attempts; otherwise record why (`near` + note).
 5. `python tools\verify.py src\file.cpp --record`, then `python tools\reverify.py` at the end of the batch, then commit.

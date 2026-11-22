@@ -1,13 +1,11 @@
 // Batch 3, LTCG part b: built by tools/ltcgbuild.bat, checked by the LTCG check tool.
 // Names are placeholders.
 #include <string.h>
+#include "../types/Id16.h"
+#include "../types/IdOwner.h"
 
 // ---------------------------------------------------------------------------
 // 005adca0: compare two 16-byte ids (whole-program convention: ids in ecx and eax).
-
-struct Id16 {
-    unsigned char b[16];
-};
 
 // @match 005adca0 148 ?SameId@@ SameId
 int SameId(const Id16 &a, const Id16 &b)
@@ -17,24 +15,6 @@ int SameId(const Id16 &a, const Id16 &b)
 
 // ---------------------------------------------------------------------------
 // 00607960: is the id in either of the owner's two slot lists?
-
-struct IdSlot {
-    int unk00;
-    Id16 id;                                    // +0x04
-    int unk14;
-};
-
-struct IdSlotArray {
-    IdSlot *data;
-    int count;                                  // +0x04
-    int capacity;                               // +0x08
-};
-
-struct IdOwner {
-    char pad[0x164];
-    IdSlotArray listA;                          // +0x164
-    IdSlotArray listB;                          // +0x170
-};
 
 // @match 00607960 126 ?HasId@@ HasId
 int __stdcall HasId(const IdOwner *o, const Id16 &id)

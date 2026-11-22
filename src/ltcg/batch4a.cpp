@@ -1,13 +1,8 @@
 // Batch 4, whole-program functions (/GL, /LTCG). Names are placeholders.
-
-struct Vec3 {
-    float x, y, z;
-    Vec3() {}
-    Vec3(float ax, float ay, float az) : x(ax), y(ay), z(az) {}
-    Vec3 operator-(const Vec3 &o) const { return Vec3(x - o.x, y - o.y, z - o.z); }
-    Vec3 operator*(float f) const { return Vec3(x * f, y * f, z * f); }
-    float Dot(const Vec3 &o) const { return z * o.z + y * o.y + x * o.x; }
-};
+#include "../types/Vec3.h"
+#include "../types/PlayerList.h"
+#include "../types/GameMsg.h"
+#include "../types/harness/Batch4aRoots.h"
 
 void Normalize(Vec3 *v);                        // 00403e00 (nogl_stubs.cpp)
 extern const Vec3 g_unitX;                      // 00ec0138
@@ -37,51 +32,7 @@ void Perpendicular(Vec3 *out, const Vec3 *n)
 
 float __stdcall SqrtF(float x);                 // 00403810 (nogl_stubs.cpp)
 
-struct Body {
-    void GetPosition(Vec3 *out);                // 0094c8e0 (nogl_stubs.cpp)
-};
-
-struct Player {
-    char pad[0x1f0];
-    int team;                                   // +0x1f0
-    char pad1f4[0x230 - 0x1f4];
-    Body *body;                                 // +0x230
-};
-
-struct PlayerList {
-    char pad[0xfc];
-    int count;                                  // +0xfc
-    Player *items[32];                          // +0x100
-    Player *Get(int i) const
-    {
-        if (i < 0 || i >= count)
-            return 0;
-        return items[i];
-    }
-};
 extern PlayerList *g_players;                   // 01095b6c
-
-struct PlayerRef {
-    Player **p;
-    bool Is(const Player *o) const
-    {
-        if (p == 0)
-            return o == 0;
-        return *p == o;
-    }
-    Player *Get() const
-    {
-        if (p)
-            return *p;
-        return 0;
-    }
-};
-
-struct GameMsg {
-    int type;
-    int unk04;
-    PlayerRef sender;                           // +0x08
-};
 
 // @match 00850d40 281 ?TeammateNear@@ TeammateNear
 int TeammateNear(const GameMsg *m)
@@ -118,11 +69,6 @@ int &__stdcall RemapMsg(const GameMsg *m, int &type)
 extern const Vec3 g_unitX(1.0f, 0.0f, 0.0f);
 extern const Vec3 g_unitY(0.0f, 1.0f, 0.0f);
 PlayerList *g_players;
-
-struct Batch4aRoots {
-    Vec3 a, b, c, d;
-    void Go();
-};
 
 void Batch4aRoots::Go()
 {

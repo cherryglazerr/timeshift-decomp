@@ -1,29 +1,10 @@
 // Batch 3, LTCG part: built by tools/ltcgbuild.bat, checked by the LTCG check tool.
 // Names are placeholders.
 #include <string.h>
+#include "../types/EntryUser.h"
 
 // ---------------------------------------------------------------------------
 // 0058a930: binary search of a name-sorted array of entries (this in eax, key in ecx).
-
-struct Named {
-    char pad[0x0c];
-    char name[1];                               // +0x0c
-};
-
-struct Entry {
-    int unk00;
-    Named *named;                               // +0x04
-    char pad08[0x10 - 0x08];
-    int order;                                  // +0x10
-    int priority;                               // +0x14
-    unsigned int flags;                         // +0x18, bit 0: enabled
-};
-
-struct EntryArray {
-    Entry **data;
-    int count;                                  // +0x04
-    int Find(Named *const &key) const;
-};
 
 // @match 0058a930 129 ?Find@EntryArray@@ EntryArray::Find
 int EntryArray::Find(Named *const &key) const
@@ -46,21 +27,6 @@ int EntryArray::Find(Named *const &key) const
 // ---------------------------------------------------------------------------
 // 00589fa0: choose the enabled entry with the highest priority (then order);
 // start from the current one, or from the entry named by the key.
-
-struct EntrySet {
-    char pad[0x6c];
-    EntryArray entries;                         // +0x6c
-    int unk74;
-    Named *key;                                 // +0x78
-};
-
-struct EntryUser {
-    char pad[0x78];
-    EntrySet *set;                              // +0x78
-    char pad7c[0xa8 - 0x7c];
-    int current;                                // +0xa8
-    int PickBest();
-};
 
 // @match 00589fa0 147 ?PickBest@EntryUser@@ EntryUser::PickBest
 int EntryUser::PickBest()

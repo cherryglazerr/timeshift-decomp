@@ -5,18 +5,7 @@
 // The compiler turned our earlier guesses into "cmp / jne" (25 bytes). The original builds a bool
 // with "sete" first, so these variants try a named bool, and bool-returning helpers with two exits.
 
-struct J {
-    int   pad;
-    char  flag;     // +4
-    int*  p;        // +8
-    int   a;        // +0Ch
-    bool IsEmpty() const;
-    bool HasValue() const;
-    int GetA3();
-    int GetA4();
-    int GetA5();
-    int GetA6();
-};
+#include "types/J.h"
 
 bool J::IsEmpty() const { if (p == 0) return true; return *p == 0; }
 bool J::HasValue() const { return p != 0 && *p != 0; }

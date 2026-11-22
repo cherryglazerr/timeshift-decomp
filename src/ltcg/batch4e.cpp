@@ -1,12 +1,10 @@
 // Batch 4, whole-program functions (/GL, /LTCG), 200-300 bytes. Names are placeholders.
+#include "../types/Vec3.h"
+#include "../types/Mat4.h"
+#include "../types/XForm.h"
+#include "../types/Segment.h"
+#include "../types/harness/Batch4eRoots.h"
 
-struct Vec3 {
-    float x, y, z;
-    Vec3() {}
-    Vec3(float ax, float ay, float az) : x(ax), y(ay), z(az) {}
-    Vec3 operator-(const Vec3 &o) const { return Vec3(x - o.x, y - o.y, z - o.z); }
-};
-struct Mat4 { float m[4][4]; };
 
 float __stdcall SqrtF(float x);                 // 00403810 (nogl_stubs.cpp)
 float __stdcall MapRangeClamped(float y0, float y1, float x0, float x1, float x); // 004038b0
@@ -41,16 +39,6 @@ float ResponseCurve(const float &x)
 // function: the callee pops dst (ret 4). status.csv said 206 bytes; the function
 // ends with a second ret 4 at 0061d77e, so it is 209.
 
-struct PointList {
-    int count;
-    Vec3 pts[16];                               // +0x04
-};
-
-struct XForm {
-    float m[4][4];
-    void Apply(const PointList *src, PointList *dst) const;
-};
-
 // @match 0061d6b0 209 ?Apply@XForm@@ XForm::Apply
 void XForm::Apply(const PointList *src, PointList *dst) const
 {
@@ -68,15 +56,6 @@ void XForm::Apply(const PointList *src, PointList *dst) const
 // 00472f60: is p within 0.5 of either end point (this in esi, p in eax)? A
 // zero-size object never is.
 
-struct Segment {
-    char pad[0x54];
-    float width;                                // +0x54
-    float height;                               // +0x58
-    Vec3 end;                                   // +0x5c
-    Vec3 start;                                 // +0x68
-    int Touches(const Vec3 &p) const;
-};
-
 // @match 00472f60 228 ?Touches@Segment@@ Segment::Touches
 int Segment::Touches(const Vec3 &p) const
 {
@@ -93,18 +72,6 @@ int Segment::Touches(const Vec3 &p) const
 }
 
 // ---- definitions the link needs (not part of the comparison) ----
-struct Batch4eRoots {
-    float v;
-    float r;
-    Mat4 m;
-    XForm xf;
-    PointList a, b;
-    Segment seg;
-    Vec3 p;
-    int hit;
-    void Go();
-};
-
 void Batch4eRoots::Go()
 {
     r = ResponseCurve(v);
