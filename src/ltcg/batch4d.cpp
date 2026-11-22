@@ -16,7 +16,7 @@ inline bool SeqNewer(unsigned short a, unsigned short b) { return (short)(a - b)
 // (163 bytes) where the game pushes it (push ebx / mov bl,[esp+8], 171 bytes).
 // Busy registers at the harness call site did not change that; the one real
 // caller (0079f390) is 876 bytes. Same as 00631dd0 in batch4c.cpp.
-// @near 007a0a10 171 ?Receive@AckWindow@@ AckWindow::Receive
+// @near 007a0a10 180 ?Receive@AckWindow@@ AckWindow::Receive
 void AckWindow::Receive(unsigned short seq, unsigned char bit)
 {
     if (SeqNewer(seq, lastSeq) || (seq == lastSeq && (signed char)(bit - lastBit) > 0)) {

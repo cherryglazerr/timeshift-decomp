@@ -36,7 +36,7 @@ address,attempts,last_result
 0062aa20,1,"size: ours 127 bytes, @match 124"
 0062bc00,1,ltcg: first difference at instruction 1
 0062fdb0,1,"size: ours 123 bytes, @match 226"
-00631dd0,4,ltcg: first difference at instruction 0
+00631dd0,6,ltcg: first difference at instruction 0
 0067ec90,4,ltcg: first difference at instruction 4
 00689de0,3,ltcg: first difference at instruction 0
 0075e410,3,ltcg: first difference at instruction 0
@@ -45,11 +45,11 @@ address,attempts,last_result
 00768760,1,ltcg: first difference at instruction 0
 0077d390,1,ltcg: first difference at instruction 0
 00780b10,1,ltcg: first difference at instruction 1
-007a0a10,3,ltcg: first difference at instruction 0
+007a0a10,5,ltcg: first difference at instruction 0
 007a3b90,5,"size: ours 127 bytes, @match 125"
 007ad3e0,1,ltcg: first difference at instruction 0
 007b2b70,2,ltcg: first difference at instruction 0
-007ba520,3,ltcg: first difference at instruction 0
+007ba520,5,ltcg: first difference at instruction 0
 007ba630,2,ltcg: first difference at instruction 0
 007bfb90,1,ltcg: first difference at instruction 0
 007e4f60,3,differs: 3 bytes

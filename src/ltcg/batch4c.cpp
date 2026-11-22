@@ -36,7 +36,7 @@ float Box::DistSq(const Vec3 &p) const
 // Near (3 runs): same length; in our link LTCG passes n in ebx (no stack slot to
 // reuse for bestDist, sub esp,14h), the original takes n on the stack. Busy registers
 // at the harness call site did not change that; the game's caller is not known.
-// @near 00631dd0 199 ?FindNearest@@ FindNearest
+// @near 00631dd0 202 ?FindNearest@@ FindNearest
 int FindNearest(const Vec3 &p, const Vec3 *pts, int n)
 {
     int best = -1;
