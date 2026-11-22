@@ -1,6 +1,5 @@
-// PENDING: these match exactly only with /arch:SSE /fp:fast added to the project flags
-// (config.ini, locked). With the current flags they build x87 code and fail, so verify.py
-// is not run on this file until the flags change. Checked in scratch on 2026-11-22.
+// These match exactly only with /arch:SSE /fp:fast in the project flags (with x87 code
+// they fail).
 // Names are placeholders.
 
 // ---------------------------------------------------------------------------

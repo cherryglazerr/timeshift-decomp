@@ -10,7 +10,8 @@ NAME_PART is any piece of the compiler's decorated name that identifies the func
 
 --record   for every exact match, write data\verified.csv (source and byte hashes) and
            data\symbols.csv (symbols referenced, with their original addresses), and set
-           the status to matched (or matched_hint for a tagged function, see tools\match.py).
+           the status to matched (or, for a tagged function, matched_asm / matched_hint; see
+           tools\match.py). The record holds the flags and the cl version of the build.
            A match whose symbols conflict with data\symbols.csv (one name, two addresses, or
            one address, two names; see tools\symcheck.py) is refused and not recorded.
 --brief    print only the result table, and for each mismatch the first differing
@@ -63,6 +64,11 @@ def main():
         if r.returncode != 0:
             print('\nThe build failed%s.' % (' (run without --brief to see the messages)' if brief else ', see the compiler messages above'))
             return 1
+    clv = match.cl_version(os.path.splitext(obj)[0] + '.clver')
+    if rec and not clv:
+        print('\nThe build left no compiler banner (%s); cannot record the cl version.'
+              % (os.path.splitext(obj)[0] + '.clver'))
+        return 1
     ms = match.marks(src)
     if not ms:
         print('No "// @match ADDRESS SIZE NAME" lines found in', src)
@@ -97,8 +103,8 @@ def main():
                     refused.append((addr, part, clash))
                     continue
                 data, mask = obj_function(obj, part, size)
-                stt = 'matched_hint' if h else 'matched'
-                match.record(addr, stt, 'obj', src, part, size, match.sha256_masked(data, mask), flags, h)
+                stt = match.match_status(h)
+                match.record(addr, stt, 'obj', src, part, size, match.sha256_masked(data, mask), flags, h, clv)
                 symcheck.replace(addr, pairs)
                 match.apply_result(rows, addr, stt, friendly or part)
                 n_rec += 1
@@ -133,9 +139,9 @@ def main():
         print('  Use one name per original address (and one address per name), then record again.')
     if rec:
         print('\nRecorded %d match(es) in data\\verified.csv, data\\symbols.csv and data\\status.csv%s' %
-              (n_rec, ' (%d as matched_hint)' % n_hint if n_hint else ''))
+              (n_rec, ' (%d tagged: matched_asm / matched_hint)' % n_hint if n_hint else ''))
     if n_hint:
-        print('Tagged functions (matched_hint, not plain matched):')
+        print('Tagged functions (matched_asm for ASM_ALLOWED, else matched_hint; not plain matched):')
         for idx, m in enumerate(ms):
             if hints.get(idx) and m[1] in matched_addrs:
                 print('  %s %s: %s' % (m[1], m[3], '; '.join(hints[idx])))

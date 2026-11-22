@@ -1,14 +1,18 @@
-r"""Rebuild every source file and re-check every function marked matched or matched_hint.
+r"""Rebuild every source file and re-check every function marked matched, matched_hint or
+matched_asm.
 
 Usage:  python tools\reverify.py [--backfill-symbols]
 
-Run it at the end of each batch. For each function whose status is matched or
-matched_hint in data\status.csv it reports:
+Run it at the end of each batch. For each function whose status is matched,
+matched_hint or matched_asm in data\status.csv it reports:
   NO RECORD          no entry in data\verified.csv (status was set without verification)
   SOURCE MISSING     the recorded source file is gone
+  SOURCE NOT REBUILT the recorded source is not directly in src\ or src\ltcg\, so this
+                     tool never builds it (reported for every record in data\verified.csv)
   SOURCE CHANGED     the source's SHA-256 differs from the recorded one
   NO LONGER MATCHES  the rebuilt function differs from the original
-  HINT CHANGED       a match is now tagged (or no longer tagged) but recorded the other way
+  HINT CHANGED       the tags now give another status (matched / matched_hint /
+                     matched_asm) than the recorded one
   bytes changed      still matches, but the compiled bytes' hash differs (informational)
   NO SYMBOL RECORD   no rows in data\symbols.csv for the function
   SYMBOLS CHANGED    the symbols the rebuilt function refers to (or their original
@@ -79,8 +83,16 @@ def main():
             ours = ltcgcheck.Image(os.path.join(bdir, 'ltcg.exe'))
             syms = ltcgcheck.read_map(os.path.join(bdir, 'ltcg.map'))
 
-    # 2. re-check every matched / matched_hint function
-    todo = [r for r in rows if r['status'] in ('matched', 'matched_hint')]
+    # 2. every recorded source must be one this tool rebuilds
+    outside = set()
+    for addr in sorted(recs):
+        if os.path.dirname(recs[addr]['source']) not in ('src', 'src/ltcg'):
+            outside.add(addr)
+            problems.append((addr, recs[addr]['source'],
+                             'SOURCE NOT REBUILT: not directly in src/ or src/ltcg/'))
+
+    # 3. re-check every matched / matched_hint / matched_asm function
+    todo = [r for r in rows if r['status'] in match.MATCHED]
     n_ok = 0
     for r in todo:
         addr = r['address']
@@ -88,6 +100,8 @@ def main():
         if rec is None:
             problems.append((addr, r['name'], 'NO RECORD in data\\verified.csv'))
             continue
+        if addr in outside:
+            continue                          # reported above
         src = os.path.join(tslib.ROOT, rec['source'])
         if not os.path.exists(src):
             problems.append((addr, rec['source'], 'SOURCE MISSING'))
@@ -125,7 +139,7 @@ def main():
                 continue
             h = res['hash']
             pairs = ltcgcheck.symbol_pairs(orig_img, ours, syms, res, int(addr, 16))
-        want = 'matched_hint' if hints else 'matched'
+        want = match.match_status(hints)
         if want != rec['status'] or r['status'] != rec['status']:
             problems.append((addr, rec['source'], 'HINT CHANGED: recorded %s, status %s, source now gives %s'
                              % (rec['status'], r['status'], want)))
@@ -146,7 +160,7 @@ def main():
         if not bad:
             n_ok += 1
 
-    # 3. symbol consistency over data/symbols.csv
+    # 4. symbol consistency over data/symbols.csv
     if to_backfill:
         for addr, pairs in to_backfill:
             symcheck.replace(addr, pairs)
@@ -157,7 +171,7 @@ def main():
     for a in stale:
         infos.append((a, 'data/symbols.csv', 'stale rows (no record in data/verified.csv; ignored)'))
 
-    print('Re-verified %d of %d matched/matched_hint functions.' % (n_ok, len(todo)))
+    print('Re-verified %d of %d matched/matched_hint/matched_asm functions.' % (n_ok, len(todo)))
     for a, s, m in infos:
         print('  info     %-9s %-24s %s' % (a, s, m))
     for a, s, m in problems:

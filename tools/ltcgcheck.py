@@ -10,12 +10,18 @@ Options:
   --brief      only the result lines, and for each mismatch the first differing
                instruction with 3 instructions of context
   --record     rebuild with tools\ltcgbuild.bat, then for every match write
-               data\verified.csv and data\symbols.csv and set the status (matched,
-               or matched_hint when tagged); a match whose symbols conflict with
-               data\symbols.csv (see tools\symcheck.py) is refused
+               data\verified.csv (with the flags and cl version) and data\symbols.csv
+               and set the status (matched, or matched_asm / matched_hint when tagged);
+               a match whose symbols conflict with data\symbols.csv (see
+               tools\symcheck.py) is refused
+Failed checks count as attempts in both modes (file and NAME ADDRESS, also with --exe/--map).
 
-Guardrails (tools\match.py): every src\ltcg\*.cpp is scanned for __asm/_emit/naked/noinline
-without a tag; failed checks count as attempts (cap 6, then near).
+Only map symbols with the f (function) flag are matched against NAME_PART; data symbols
+are still used to name address operands for data\symbols.csv.
+
+Guardrails (tools\match.py): every src\ltcg\*.cpp and every file listed in src\ltcg\nogl.txt
+(compiled without /GL, see tools\ltcgbuild.bat) is scanned for forbidden constructs without
+a tag; failed checks count as attempts (cap 6, then near).
 
 @match lines have the same form as for verify.py:
     // @match ADDRESS SIZE NAME_PART [FriendlyName]
@@ -41,7 +47,8 @@ try:
 except ImportError:
     sys.exit('capstone is needed: pip install capstone')
 
-MAPLINE = re.compile(r'^\s*([0-9a-fA-F]{4}):([0-9a-fA-F]{8})\s+(\S+)\s+([0-9a-fA-F]{8})\s')
+# section:offset  name  Rva+Base  [f [i]]  object ; the f flag marks a function symbol
+MAPLINE = re.compile(r'^\s*([0-9a-fA-F]{4}):([0-9a-fA-F]{8})\s+(\S+)\s+([0-9a-fA-F]{8})\s+(f\s)?')
 
 
 class Image:
@@ -57,18 +64,20 @@ class Image:
 
 
 def read_map(path):
+    """[(address, name, is_function)] for every map symbol, sorted."""
     syms = []
     with open(path, errors='replace') as f:
         for line in f:
-            m = MAPLINE.match(line)
+            m = MAPLINE.match(line + ' ')
             if m and m.group(1) != '0000':
-                syms.append((int(m.group(4), 16), m.group(3)))
+                syms.append((int(m.group(4), 16), m.group(3), bool(m.group(5))))
     syms.sort()
     return syms
 
 
 def find_symbol(syms, part):
-    hits = [(va, n) for va, n in syms if part in n]
+    """The one function symbol (f flag) whose name contains part; data symbols never count."""
+    hits = [(va, n) for va, n, func in syms if func and part in n]
     exact = [h for h in hits if h[1] == part]
     if exact:
         hits = exact
@@ -79,7 +88,7 @@ def find_symbol(syms, part):
     if len(by_va) != 1:
         return None, sorted(by_va.items())
     va, n = next(iter(by_va.items()))
-    nxt = [s for s, _ in syms if s > va]
+    nxt = [s for s, _, _ in syms if s > va]
     return (va, n, nxt[0] if nxt else None), None
 
 
@@ -203,14 +212,14 @@ class MapIndex:
 
     def __init__(self, syms):
         self.vas, self.names = [], []
-        for va, n in syms:
+        for va, n, _ in syms:
             if tslib.anonymous_symbol(n):
                 continue
             if self.vas and self.vas[-1] == va:
                 continue                      # first non-anonymous name at an address wins
             self.vas.append(va)
             self.names.append(n)
-        self.all_vas = sorted({va for va, _ in syms})
+        self.all_vas = sorted({va for va, _, _ in syms})
 
     def exact(self, va):
         k = bisect.bisect_left(self.vas, va)
@@ -289,14 +298,38 @@ def ltcg_flags(cfg):
     return cfg['compiler']['flags'] + ' /GL | link /LTCG /OPT:NOREF /OPT:NOICF'
 
 
+NOGL_LIST = os.path.join(tslib.ROOT, 'src', 'ltcg', 'nogl.txt')
+
+
+def nogl_sources():
+    """Files linked into the LTCG build but compiled without /GL: the paths listed in
+    src\\ltcg\\nogl.txt (relative to src\\ltcg, # comments). tools\\ltcgbuild.bat reads the
+    same list; this is the only place such files are named."""
+    if not os.path.exists(NOGL_LIST):
+        return []
+    out = []
+    with open(NOGL_LIST) as f:
+        for line in f:
+            line = line.strip()
+            if line and not line.startswith('#'):
+                out.append(os.path.normpath(os.path.join(os.path.dirname(NOGL_LIST), line)))
+    return out
+
+
 def scan_all_ltcg(quiet=False):
-    """Every file in src\\ltcg goes into the same link, so all must pass the scan."""
+    """Every file in src\\ltcg (and every nogl.txt file) goes into the same link, so all
+    must pass the scan."""
     d = os.path.join(tslib.ROOT, 'src', 'ltcg')
     ok = True
-    for f in sorted(os.listdir(d)):
-        if f.endswith('.cpp'):
-            good, _ = match.scan_source(os.path.join(d, f), quiet=quiet)
-            ok = ok and good
+    files = [os.path.join(d, f) for f in sorted(os.listdir(d)) if f.endswith('.cpp')]
+    for p in files + nogl_sources():
+        if not os.path.isfile(p):
+            if not quiet:
+                print('src\\ltcg\\nogl.txt lists a missing file: %s' % p)
+            ok = False
+            continue
+        good, _ = match.scan_source(p, quiet=quiet)
+        ok = ok and good
     return ok
 
 
@@ -323,6 +356,11 @@ def main():
     bdir = os.path.join(cfg['paths']['build_dir'], 'ltcg')
     exe = a[a.index('--exe') + 1] if '--exe' in a else os.path.join(bdir, 'ltcg.exe')
     mp = a[a.index('--map') + 1] if '--map' in a else os.path.join(bdir, 'ltcg.map')
+    clv = match.cl_version(os.path.join(bdir, 'ltcg.clver'))
+    if rec and not clv:
+        print('The LTCG build left no compiler banner (%s); cannot record the cl version.'
+              % os.path.join(bdir, 'ltcg.clver'))
+        return 1
     orig_img = Image(cfg['paths']['exe'], original=True)
     ours = Image(exe)
     syms = read_map(mp)
@@ -358,7 +396,7 @@ def main():
             matched.add(key)
             if h:
                 n_hint += 1
-                print('    (tagged: %s -> matched_hint)' % '; '.join(h))
+                print('    (tagged: %s -> %s)' % ('; '.join(h), match.match_status(h)))
             if rec:
                 r['index'] = index
                 pairs = symbol_pairs(orig_img, ours, syms, r, addr)
@@ -366,18 +404,17 @@ def main():
                 if clash:
                     refused.append((key, part, clash))
                     continue
-                stt = 'matched_hint' if h else 'matched'
-                match.record(key, stt, 'ltcg', src, part, size, r['hash'], ltcg_flags(cfg), h)
+                stt = match.match_status(h)
+                match.record(key, stt, 'ltcg', src, part, size, r['hash'], ltcg_flags(cfg), h, clv)
                 symcheck.replace(key, pairs)
                 match.apply_result(rows, key, stt, friendly or part)
                 n_rec += 1
         else:
             failed.setdefault(key, r['error'] or 'ltcg: first difference at instruction %d' % r['first'][0])
     capped = []
-    if src:
-        for key, res in failed.items():
-            if key not in matched and match.bump_attempt(rows, key, res) >= match.ATTEMPT_CAP:
-                capped.append(key)
+    for key, res in failed.items():             # file mode and single-function mode alike
+        if key not in matched and match.bump_attempt(rows, key, res) >= match.ATTEMPT_CAP:
+            capped.append(key)
     status.save(rows)
     for key in capped:
         print('\nATTEMPT CAP: %s reached %d failed attempts; status set to near. Move on.' % (key, match.ATTEMPT_CAP))
@@ -388,7 +425,7 @@ def main():
         print('  Use one name per original address (and one address per name), then record again.')
     if rec:
         print('\nRecorded %d match(es) in data\\verified.csv, data\\symbols.csv and data\\status.csv%s' %
-              (n_rec, ' (%d as matched_hint)' % n_hint if n_hint else ''))
+              (n_rec, ' (%d tagged: matched_asm / matched_hint)' % n_hint if n_hint else ''))
     print('\n%d of %d match (address operands masked).' % (n_ok, len(jobs)))
     return 0 if n_ok == len(jobs) and not refused else 1
 

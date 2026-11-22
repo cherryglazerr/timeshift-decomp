@@ -1,4 +1,5 @@
-// Link stubs for src/pending/ltcg_sse, compiled WITHOUT /GL (the real functions live in
+// Link stubs for src/ltcg/batch3_sse.cpp, compiled WITHOUT /GL (listed in src/ltcg/nogl.txt;
+// the real functions live in
 // non-LTCG modules of the game, so LTCG must not inline them). Not part of any comparison.
 
 struct Vec3 { float x, y, z; };

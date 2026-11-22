@@ -7,12 +7,20 @@ Not a command. Provides:
   bump_attempt()    count attempts per function and enforce the attempt cap
   context_diff()    first differing instruction with context, for --brief output
 
-Forbidden in source (code only; comments and string literals are ignored):
+Forbidden in source (code only; comments and string literals are ignored, except that
+string literals are read for the byte-string check):
   __asm, _asm, _emit, __emit, naked     allowed only on a line tagged  // ASM_ALLOWED: reason
+  __declspec(allocate(...)), #pragma section, #pragma code_seg (also as __pragma(...))
+                                        allowed only on a line tagged  // ASM_ALLOWED: reason
+  long byte-array initialisers: a brace initialiser of 16 or more integer/char literals for
+  a char-typed (1-byte) declaration, or a run of adjacent string literals holding 16 or
+  more hex/octal escapes                allowed only when the line where the initialiser or
+                                        string starts is tagged  // ASM_ALLOWED: reason
   noinline                              allowed only on a line tagged  // HINT: reason
 A function whose segment (from its @match line to the next @match line) holds a tagged
-line, or any function in a file with a tagged line before its first @match line or in a
-local #include, is recorded as matched_hint, never as plain matched.
+line, or any function in a file with a tagged line before its first @match line or in an
+#include (local "..." or <...> found in include_dirs), gets a tagged status: matched_asm
+when any of its tags is ASM_ALLOWED, else matched_hint; never plain matched.
 """
 import csv, datetime, hashlib, os, re, struct, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -21,7 +29,8 @@ import tslib
 VERIFIED = os.path.join(tslib.ROOT, 'data', 'verified.csv')
 ATTEMPTS = os.path.join(tslib.ROOT, 'data', 'attempts.csv')
 VFIELDS = ['address', 'status', 'kind', 'source', 'symbol', 'size', 'source_sha256',
-           'bytes_sha256', 'flags', 'hint', 'date']
+           'bytes_sha256', 'flags', 'cl', 'hint', 'date']
+MATCHED = ('matched', 'matched_hint', 'matched_asm')
 AFIELDS = ['address', 'attempts', 'last_result']
 ATTEMPT_CAP = 6
 
@@ -30,13 +39,21 @@ HINT_WORDS = re.compile(r'\b(noinline)\b')
 ASM_TAG = re.compile(r'//\s*ASM_ALLOWED:\s*(\S.*)$')
 HINT_TAG = re.compile(r'//\s*HINT:\s*(\S.*)$')
 MATCH_LINE = re.compile(r'@match\s+([0-9a-fA-F]+)\s+(\d+)\s+(\S+)(?:[ \t]+([^\s]+))?')
-INCLUDE = re.compile(r'^\s*#\s*include\s*"([^"]+)"')
+SEG_WORDS = re.compile(r'(__declspec\s*\([^)]*\ballocate\b|#\s*pragma\s+(?:section|code_seg)\b'
+                       r'|__pragma\s*\(\s*(?:section|code_seg)\b)')
+INCLUDE = re.compile(r'^\s*#\s*include\s*([<"])([^">]+)[">]')
+BYTE_ARRAY_MIN = 16
+LITERALS = re.compile(r'"(?:\\.|[^"\\\n])*"|\'(?:\\.|[^\'\\\n])+\'')
+ESCAPE = re.compile(r'\\(?:x[0-9a-fA-F]+|[0-7]{1,3})')
+INT_OR_CHAR = re.compile(r"^[-+]?\s*(?:0[xX][0-9a-fA-F]+|\d+)[uUlLiI0-9]*$|^'[^']*'$")
+BYTE_TYPE = re.compile(r'\b(?:char|BYTE|UCHAR|CHAR|INT8|UINT8|uint8_t|int8_t|__int8)\b')
 
 
 # ---------------------------------------------------------------- source scan
 
-def _code_lines(text):
-    """Source lines with comments and string/char literals blanked (line count kept)."""
+def _code_lines(text, keep_literals=False):
+    """Source lines with comments and string/char literals blanked (line count kept).
+    With keep_literals, only comments are blanked."""
     out, i, n = [], 0, len(text)
     buf = []
     state = None
@@ -49,7 +66,7 @@ def _code_lines(text):
             if c == '/' and nxt == '*':
                 state = 'block'; i += 2; continue
             if c in '"\'':
-                state = c; buf.append(' '); i += 1; continue
+                state = c; buf.append(c if keep_literals else ' '); i += 1; continue
             buf.append(c)
         elif state == 'line':
             if c == '\n':
@@ -61,13 +78,70 @@ def _code_lines(text):
                 buf.append(c)
         else:                                   # inside a literal
             if c == '\\':
+                if keep_literals:
+                    buf.append(text[i:i + 2])
                 i += 2; continue
             if c == state:
                 state = None
+                if keep_literals:
+                    buf.append(c)
             elif c == '\n':
                 state = None; buf.append(c)
+            elif keep_literals:
+                buf.append(c)
         i += 1
     return ''.join(buf).split('\n')
+
+
+def _byte_arrays(raw):
+    """[(line, description)] for long byte-array initialisers and long escaped byte strings."""
+    text = '\n'.join(_code_lines(raw, keep_literals=True))
+    out = []
+    # runs of adjacent string literals with many numeric escapes; literal contents are then
+    # hidden so that braces inside literals do not count
+    flat = list(text)
+    run_start, run_end, run_n = None, None, 0
+    for m in LITERALS.finditer(text):
+        for k in range(m.start() + 1, m.end() - 1):
+            if flat[k] != '\n':
+                flat[k] = 'x'
+        if m.group(0)[0] != '"':
+            continue
+        n = len(ESCAPE.findall(m.group(0)))
+        if run_start is not None and not text[run_end:m.start()].strip():
+            run_n += n
+        else:
+            if run_start is not None and run_n >= BYTE_ARRAY_MIN:
+                out.append((text.count('\n', 0, run_start) + 1, 'byte string (%d escapes)' % run_n))
+            run_start, run_n = m.start(), n
+        run_end = m.end()
+    if run_start is not None and run_n >= BYTE_ARRAY_MIN:
+        out.append((text.count('\n', 0, run_start) + 1, 'byte string (%d escapes)' % run_n))
+    flat = ''.join(flat)
+    # brace initialisers (nested braces flattened) of a char-typed declaration
+    pairs, stack = [], []
+    for i, c in enumerate(flat):
+        if c == '{':
+            stack.append(i)
+        elif c == '}' and stack:
+            pairs.append((stack.pop(), i))
+    pairs.sort()
+    covered = -1
+    for st, en in pairs:
+        if st < covered:
+            continue
+        toks = [t.strip() for t in re.split(r'[,{}]', flat[st + 1:en])]
+        toks = [t for t in toks if t]
+        if len(toks) < BYTE_ARRAY_MIN or not all(INT_OR_CHAR.match(t) for t in toks):
+            continue
+        k = st
+        while k > 0 and flat[k - 1] not in ';{}':
+            k -= 1
+        if not BYTE_TYPE.search(flat[k:st]):
+            continue
+        out.append((flat.count('\n', 0, st) + 1, 'byte array (%d literals)' % len(toks)))
+        covered = en
+    return out
 
 
 def marks(path):
@@ -95,7 +169,8 @@ def _scan_file(path, seen):
     viol, tags = [], []
     for k, line in enumerate(code):
         rl = raw_lines[k] if k < len(raw_lines) else ''
-        for words, tag, kind in ((ASM_WORDS, ASM_TAG, 'asm'), (HINT_WORDS, HINT_TAG, 'hint')):
+        for words, tag, kind in ((ASM_WORDS, ASM_TAG, 'asm'), (SEG_WORDS, ASM_TAG, 'asm'),
+                                 (HINT_WORDS, HINT_TAG, 'hint')):
             m = words.search(line)
             if not m:
                 continue
@@ -105,10 +180,12 @@ def _scan_file(path, seen):
             else:
                 viol.append((path, k + 1, m.group(1), rl.strip()))
         inc = INCLUDE.match(rl)
-        if inc:
-            cands = [os.path.join(os.path.dirname(path), inc.group(1))]
+        if inc and line.strip():                # not inside a comment
+            # "..." looks next to the file first, then in include_dirs; <...> only in include_dirs
+            name = inc.group(2)
+            cands = [os.path.join(os.path.dirname(path), name)] if inc.group(1) == '"' else []
             cfg = tslib.load_config()
-            cands += [os.path.join(d, inc.group(1)) for d in cfg['paths'].get('include_dirs', '').split(';') if d.strip()]
+            cands += [os.path.join(d.strip(), name) for d in cfg['paths'].get('include_dirs', '').split(';') if d.strip()]
             for c in cands:
                 if os.path.exists(c):
                     v2, t2 = _scan_file(c, seen)
@@ -116,6 +193,13 @@ def _scan_file(path, seen):
                     # a tag inside an include applies to the whole including file
                     tags += [(0, kd, r, f) for _, kd, r, f in t2]
                     break
+    for ln, what in _byte_arrays(raw):
+        rl = raw_lines[ln - 1] if ln - 1 < len(raw_lines) else ''
+        t = ASM_TAG.search(rl)
+        if t:
+            tags.append((ln, 'asm', t.group(1).strip(), path))
+        else:
+            viol.append((path, ln, what, rl.strip()))
     return viol, tags
 
 
@@ -127,9 +211,10 @@ def scan_source(path, quiet=False):
         print('REJECTED: %s contains forbidden constructs without a tag:' % path)
         for f, ln, word, text in viol:
             print('  %s:%d  [%s]  %s' % (os.path.relpath(f, tslib.ROOT), ln, word, text[:100]))
-        print('Inline assembly is not a match. If it is genuinely in the original source, tag the')
-        print('line with  // ASM_ALLOWED: reason  (asm)  or  // HINT: reason  (noinline); the function')
-        print('is then recorded as matched_hint, never as matched.')
+        print('Inline assembly, code placed by section and raw code bytes are not a match. If one is')
+        print('genuinely in the original source, tag the line with  // ASM_ALLOWED: reason  (or, for')
+        print('noinline,  // HINT: reason ); the function is then recorded as matched_asm (or')
+        print('matched_hint), never as matched.')
     ms = marks(path)
     hints = {i: [] for i in range(len(ms))}
     me = os.path.abspath(path)
@@ -143,6 +228,14 @@ def scan_source(path, quiet=False):
             if label not in hints[i]:
                 hints[i].append(label)
     return not viol, hints
+
+
+def match_status(hints):
+    """Status for an exact match with these tags: matched_asm when any tag is ASM_ALLOWED,
+    matched_hint when there are only HINT tags, matched when untagged."""
+    if any(h.startswith('ASM_ALLOWED:') for h in hints):
+        return 'matched_asm'
+    return 'matched_hint' if hints else 'matched'
 
 
 # ---------------------------------------------------------------- hashes / records
@@ -170,16 +263,31 @@ def load_verified():
         return {r['address']: r for r in csv.DictReader(f)}
 
 
-def record(address, status, kind, source, symbol, size, bytes_sha, flags, hint):
+CL_BANNER = re.compile(r'Version\s+(\d+\.\d+\.\d+\.\d+)')
+
+
+def cl_version(banner_path):
+    """cl version from the banner file a build writes next to its output (build.bat:
+    NAME.clver beside NAME.obj; ltcgbuild.bat: ltcg.clver), or None if missing/unreadable."""
+    try:
+        with open(banner_path, errors='replace') as f:
+            m = CL_BANNER.search(f.read())
+    except OSError:
+        return None
+    return m.group(1) if m else None
+
+
+def record(address, status, kind, source, symbol, size, bytes_sha, flags, hint, cl):
     """Write (or replace) the verification record for one address."""
-    assert status in ('matched', 'matched_hint')
+    assert status in MATCHED
+    assert cl, 'the cl version is required'
     recs = load_verified()
     recs[address] = dict(address=address, status=status, kind=kind, source=relsrc(source),
                          symbol=symbol, size=str(size), source_sha256=sha256_file(source),
-                         bytes_sha256=bytes_sha, flags=flags, hint=' | '.join(hint),
+                         bytes_sha256=bytes_sha, flags=flags, cl=cl, hint=' | '.join(hint),
                          date=datetime.date.today().isoformat())
     with open(VERIFIED, 'w', newline='') as f:
-        w = csv.DictWriter(f, VFIELDS)
+        w = csv.DictWriter(f, VFIELDS, restval='')
         w.writeheader()
         for a in sorted(recs):
             w.writerow(recs[a])
@@ -224,7 +332,7 @@ def bump_attempt(rows, address, result):
     """Count one failed attempt (once per run per address). At the cap, mark the function
     near with a note. Returns the new count."""
     cur = next((r for r in rows if r['address'] == address), None)
-    if cur is not None and cur['status'] in ('matched', 'matched_hint', 'ltcg', 'library', 'middleware', 'patched'):
+    if cur is not None and cur['status'] in MATCHED + ('ltcg', 'library', 'middleware', 'patched'):
         return 0
     att = _load_attempts()
     a = att.get(address, dict(address=address, attempts='0', last_result=''))

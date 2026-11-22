@@ -1,6 +1,7 @@
 @echo off
 rem Whole-program (LTCG) pilot build.
-rem Compiles every src\ltcg\*.cpp with the project flags plus /GL, generates a stub main,
+rem Compiles every src\ltcg\*.cpp with the project flags plus /GL (and the files listed in
+rem src\ltcg\nogl.txt with the project flags only), generates a stub main,
 rem and links everything with /LTCG into %TS_BUILD%\ltcg\ltcg.exe with a map file.
 rem
 rem Each src\ltcg\NAME.cpp must define   void LTCG_ROOTS_NAME();
@@ -14,7 +15,7 @@ for /f "usebackq tokens=1,* delims==" %%a in (`python "%~dp0cfg.py"`) do set "%%
 set "SRCDIR=%~dp0..\src\ltcg"
 set "OUT=%TS_BUILD%\ltcg"
 if not exist "%OUT%" mkdir "%OUT%"
-del /q "%OUT%\*.obj" "%OUT%\ltcg.exe" "%OUT%\ltcg.map" 2>nul
+del /q "%OUT%\*.obj" "%OUT%\ltcg.exe" "%OUT%\ltcg.map" "%OUT%\ltcg.clver" 2>nul
 rem cl and link are called by full path, after tools\vcenv.bat has checked their versions.
 call "%~dp0vcenv.bat"
 if errorlevel 1 exit /b 1
@@ -45,8 +46,26 @@ for %%f in ("%SRCDIR%\*.cpp" "%STUB%") do (
   set "OBJS=!OBJS! "%OUT%\%%~nf.obj""
 )
 
+rem ---- compile the files listed in src\ltcg\nogl.txt WITHOUT /GL ----
+rem nogl.txt is the only place that names such files (one path per line, relative to src\ltcg;
+rem lines starting with # are comments). They stand for code in non-LTCG modules of the game.
+set "NOGL=%SRCDIR%\nogl.txt"
+if exist "%NOGL%" (
+  for /f "usebackq eol=# tokens=* delims=" %%l in ("%NOGL%") do (
+    if not exist "%SRCDIR%\%%l" (
+      echo src\ltcg\nogl.txt lists a missing file: %%l
+      exit /b 1
+    )
+    "!TS_CL!" /nologo %TS_FLAGS% %TS_INCLUDES% /Fo"%OUT%\nogl_%%~nl.obj" "%SRCDIR%\%%l"
+    if errorlevel 1 exit /b 1
+    set "OBJS=!OBJS! "%OUT%\nogl_%%~nl.obj""
+  )
+)
+
 rem ---- link with LTCG ----
 "%TS_LINK%" /nologo /LTCG /MAP:"%OUT%\ltcg.map" /OPT:NOREF /OPT:NOICF /INCREMENTAL:NO /SUBSYSTEM:CONSOLE /OUT:"%OUT%\ltcg.exe" %OBJS%
 if errorlevel 1 exit /b 1
+rem The compiler banner, read by tools\ltcgcheck.py --record for data\verified.csv.
+"%TS_CL%" 2>&1 | findstr /c:"Version" > "%OUT%\ltcg.clver"
 echo.
 echo Linked %OUT%\ltcg.exe  (map: %OUT%\ltcg.map)

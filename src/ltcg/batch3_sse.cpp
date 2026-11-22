@@ -1,10 +1,9 @@
-// PENDING (whole-program + SSE): these match only when built with /GL and /arch:SSE /fp:fast
-// and linked with /LTCG. The repo's LTCG build uses the locked project flags (no SSE), so
-// this folder is outside src/ltcg on purpose. Checked on 2026-11-22 with a scratch copy of
-// the LTCG build that adds /arch:SSE /fp:fast (and compiles nogl_stubs.cpp without /GL).
+// Whole-program + SSE: these match only when built with /GL and /arch:SSE /fp:fast and
+// linked with /LTCG. RotateVec comes from nogl/nogl_stubs.cpp, compiled without /GL
+// (listed in nogl.txt), so LTCG cannot inline it.
 // Names are placeholders.
 #include <string.h>
-#include "../../vpad.h"
+#include "../vpad.h"
 
 struct Vec3 { float x, y, z; };
 struct Mat4 { float m[4][4]; };

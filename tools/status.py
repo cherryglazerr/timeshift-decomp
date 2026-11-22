@@ -5,20 +5,24 @@ r"""Track progress per function in data\status.csv.
   python tools\status.py set ADDRESS STATUS [NAME] [NOTE]   record a result
   python tools\status.py show ADDRESS            show one row
 
-Statuses: unstarted, identified, attempted, near, matched, matched_hint, library, middleware, patched, ltcg
+Statuses: unstarted, identified, attempted, near, matched, matched_hint, matched_asm, library, middleware, patched, ltcg
 (ltcg = built with whole-program optimisation; passes values in unusual registers; set aside for later)
-(matched_hint = matches, but only with a tagged construct: // ASM_ALLOWED: or // HINT:)
+(matched_hint = matches, but only with a // HINT: tagged construct such as noinline)
+(matched_asm  = matches, but only with a // ASM_ALLOWED: tagged construct: inline asm, code
+                sections, raw code bytes)
 
-'set ADDRESS matched' and 'set ADDRESS matched_hint' are refused unless data\verified.csv
+'set ADDRESS matched', 'matched_hint' and 'matched_asm' are refused unless data\verified.csv
 holds a record for that address (written only by verify.py / ltcgcheck.py --record) whose
-source file still has the recorded SHA-256. matched_hint is never upgraded to matched here.
+source file still has the recorded SHA-256. A recorded status is never upgraded here
+(matched_asm -> matched_hint -> matched).
 """
 import csv, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import tslib
 
 PATH = os.path.join(tslib.ROOT, 'data', 'status.csv')
-STATUSES = ['unstarted', 'identified', 'attempted', 'near', 'matched', 'matched_hint', 'library', 'middleware', 'patched', 'ltcg']
+STATUSES = ['unstarted', 'identified', 'attempted', 'near', 'matched', 'matched_hint', 'matched_asm', 'library', 'middleware', 'patched', 'ltcg']
+RANK = {'matched_asm': 0, 'matched_hint': 1, 'matched': 2}   # never set above the recorded one
 FIELDS = ['address', 'size', 'ghidra_name', 'region', 'status', 'name', 'notes', 'ltcg_suspect']
 # ltcg_suspect is filled by tools\ltcg_scan.py: whole-program signs found, joined by '+', or empty.
 
@@ -42,8 +46,8 @@ def verified_check(addr, wanted):
     if rec is None:
         return (r'no record for %s in data\verified.csv. Run python tools\verify.py SOURCE --record '
                 r'(or tools\ltcgcheck.py SOURCE --record); they set the status themselves.' % addr)
-    if wanted == 'matched' and rec['status'] != 'matched':
-        return '%s is recorded as %s; it cannot be set to plain matched.' % (addr, rec['status'])
+    if RANK.get(wanted, -1) > RANK.get(rec['status'], -1):
+        return '%s is recorded as %s; it cannot be set to %s.' % (addr, rec['status'], wanted)
     src = os.path.join(tslib.ROOT, rec['source'])
     if not os.path.exists(src):
         return 'the recorded source %s no longer exists.' % rec['source']
@@ -66,11 +70,14 @@ def main():
         m = sum(1 for r in total_saber if r['status'] == 'matched')
         mb = sum(int(r['size']) for r in total_saber if r['status'] == 'matched')
         mh = sum(1 for r in total_saber if r['status'] == 'matched_hint')
+        ma = sum(1 for r in total_saber if r['status'] == 'matched_asm')
         tb = sum(int(r['size']) for r in total_saber)
         print('\nSaber code matched: %d of %d functions, %d of %d bytes (%.1f%%)' %
               (m, len(total_saber), mb, tb, 100.0 * mb / tb if tb else 0))
         if mh:
             print('Plus %d matched_hint (tagged; not counted above)' % mh)
+        if ma:
+            print('Plus %d matched_asm (ASM_ALLOWED; not counted above)' % ma)
     elif a[0] == 'next':
         n = int(a[1]) if len(a) > 1 else 15
         mx = int(a[2]) if len(a) > 2 else 128
@@ -84,7 +91,7 @@ def main():
         if a[2] not in STATUSES:
             print('Unknown status. Use one of:', ', '.join(STATUSES)); return 2
         addr = a[1].lower().zfill(8)
-        if a[2] in ('matched', 'matched_hint'):
+        if a[2] in RANK:
             err = verified_check(addr, a[2])
             if err:
                 print('REFUSED:', err); return 1

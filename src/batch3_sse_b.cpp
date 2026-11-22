@@ -1,4 +1,4 @@
-// PENDING: matches exactly only with /arch:SSE /fp:fast (see batch3_sse.cpp).
+// Matches exactly only with /arch:SSE /fp:fast (see batch3_sse.cpp).
 // Separate file because MapRange must not be visible here (in the game it is not inlined).
 
 float __stdcall MapRange(float y0, float y1, float x0, float x1, float x);   // 00403830
