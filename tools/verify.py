@@ -18,6 +18,12 @@ NAME_PART is any piece of the compiler's decorated name that identifies the func
            instruction with 3 instructions of context (needs capstone)
 --obj      skip the build and use an existing .obj (not allowed with --record)
 
+Size rules (a function that breaks one is a failed attempt and is never recorded):
+  1. SIZE must equal the size in data\status.csv, or be smaller when the original bytes
+     from ADDRESS+SIZE to ADDRESS+status size are all int3/nop padding (at most 15 bytes).
+  2. The compiled function, without trailing int3/nop padding, must be exactly SIZE bytes
+     (it is never cut down to SIZE).
+
 Guardrails (tools\match.py):
   - sources containing __asm/_emit/naked (or noinline) without a tag are rejected
   - every failed check counts as an attempt; at 6 attempts the function is set to near
@@ -27,17 +33,17 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import tslib, matchcheck, status, match, symcheck
 
 
-def obj_function(obj_path, part, size):
-    """(data, mask) of the compiled function, cut to `size` as matchcheck does."""
+def obj_function(obj_path, part, size=None):
+    """(data, mask) of the whole compiled function without trailing int3/nop padding, as
+    matchcheck compares it (never cut to `size`; the argument is kept for old callers)."""
     obj = tslib.Obj(open(obj_path, 'rb').read())
     found, _ = obj.find_function(part)
     if found is None:
         return None, None
     sec, start, end = found
     data, mask = tslib.masked(sec, start, end)
-    if size and 0 < size < len(data):
-        data, mask = data[:size], mask[:size]
-    return data, mask
+    n = tslib.trimmed_len(data, mask)
+    return data[:n], mask[:n]
 
 
 def main():
@@ -86,7 +92,14 @@ def main():
         va = int(addr, 16)
         st, nd = matchcheck.check(obj, part, va, size, exe, quiet=True)
         res = {'match': 'EXACT MATCH', 'near': 'near: %s bytes differ' % nd,
-               'differ': 'differs: %s bytes' % nd, 'error': 'function not found in the object'}[st]
+               'differ': 'differs: %s bytes' % nd, 'size': '',
+               'error': 'function not found in the object'}[st]
+        if st == 'size':
+            ours, _ = obj_function(obj, part)
+            res = 'size: ours %d bytes, @match %d' % (len(ours), size)
+        bad_size = match.size_rule(addr, size, rows, exe)
+        if bad_size:
+            st, res = 'sizerule', bad_size
         h = hints.get(idx, [])
         if st == 'match' and h:
             res = 'MATCH WITH HINT (%s)' % '; '.join(h)
@@ -102,7 +115,7 @@ def main():
                 if clash:
                     refused.append((addr, part, clash))
                     continue
-                data, mask = obj_function(obj, part, size)
+                data, mask = obj_function(obj, part)
                 stt = match.match_status(h)
                 match.record(addr, stt, 'obj', src, part, size, match.sha256_masked(data, mask), flags, h, clv)
                 symcheck.replace(addr, pairs)
@@ -110,8 +123,8 @@ def main():
                 n_rec += 1
         else:
             failed.setdefault(addr, res)
-            if brief and st != 'error':
-                data, mask = obj_function(obj, part, size)
+            if brief and st not in ('error', 'sizerule'):
+                data, mask = obj_function(obj, part)
                 fd = match.obj_first_diff(data, mask, exe.read(va, max(size, len(data))), va) if data else None
                 if fd:
                     k, ours, theirs = fd

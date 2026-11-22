@@ -60,6 +60,8 @@ def evaluate(obj, func, va, size, exe):
         status, nd = matchcheck.check(obj, nm, va, size, exe, quiet=True)
         if status in ('match', 'near', 'differ'):
             out.append((nd, nm))
+        elif status == 'size':                  # wrong length is never a match
+            out.append((max(nd, 1), nm + ' [size differs]'))
     return out
 
 

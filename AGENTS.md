@@ -13,7 +13,7 @@ the linker fills (relocations). Verify with `tools/matchcheck.py`. Never claim a
 - exe: 11,431,936 bytes, SHA-256 78ac1602411b39ab31f22203eb45df0236c35e8b1c59e33fabc969b617953613; image base 0x400000; PE timestamp 2007-11-01 14:51 UTC; no PDB. File offset in .text = VA - 0x400000.
 - Compiler: MSVC 14.00.50727 (VS2005 SP1), cl 14.00.50727.762; linker 8.00.50727. Static CRT; SP1 libs match the exe (RTM libs match worse).
 - About one third of objects are built with /GL (LTCG). Inlining in those depends on the whole program, so per-function matching may be impossible for them. Track such functions separately.
-- Compile flags: UNKNOWN. Find them with `tools/flagsearch.py` and record the result here.
+- Compile flags (config.ini): `/c /O2 /Ob2 /Oy /GS /Gy /EHsc /MT /arch:SSE /fp:fast`. Every recorded match builds with exactly these; LTCG modules add `/GL` and link with `/LTCG /OPT:NOREF /OPT:NOICF` (tools/ltcgbuild.bat). `/arch:SSE /fp:fast` were found in batch3 (see the findings log); /O2 vs /Ox, /Ob2 and /GS are still not proven by any function.
 - Imports include d3d9, d3dx9_34, ddraw, dinput8, binkw32 (Bink DLL), ws2_32, wsock32, dbghelp, msacm32, winmm.
 - Source paths seen in strings: D:\TimeShiftPCPatch_1\ (phys3d\src\hk_engine.cpp, lib_3dpart\fmod\src\..., src.sys\ap\ap_dlalloc.cpp). Class prefixes from RTTI include m3d, vid, snd.
 
@@ -32,6 +32,19 @@ the linker fills (relocations). Verify with `tools/matchcheck.py`. Never claim a
 Known names: WinMain = FUN_004fd1f0; FUN_004fcb20 is the probable game main; FUN_007f4eb0 = operator new; FUN_00a5e730 = strchr; ___tmainCRTStartup = 0xa5f61c; entry = 0xa5f7fc.
 Three CRT functions differ from the SP1 lib by one constant each and are unexplained: __wdupenv_s_helper (0xa68202), __wdupenv_s (0xa683ff), __mbctoupper_l (0xa7d60f).
 
+## Size rule (verify.py, ltcgcheck.py in both modes, reverify.py)
+
+A match counts only when both hold; otherwise it is a failed attempt and is never recorded:
+1. The `@match` SIZE equals the size in data/status.csv, or is smaller and the original bytes from ADDR+SIZE to ADDR+status size are all 0xCC/0x90 padding (at most 15 bytes).
+2. Our compiled function, without trailing 0xCC/0x90 padding, is exactly SIZE bytes. It is never cut down to SIZE (until 2026-11-22 it was, which hid two 2-byte-short `@match` sizes).
+If status.csv's size is wrong (Ghidra sometimes sizes too short, e.g. 00635220), fix status.csv with evidence first; never shrink `@match` SIZE to fit. reverify.py reports a record that breaks the rule as SIZE MISMATCH, and prints an info line for records whose `cl` is empty or differs from the current build's cl.
+
+## LTCG build: files compiled without /GL (nogl)
+
+`tools\ltcgbuild.bat` compiles every `src\ltcg\*.cpp` with /GL. Files listed in `src\ltcg
+ogl.txt` (one path per line, relative to src\ltcg, `#` comments; this file is the only place they are named) are compiled with the project flags but without /GL and linked into the same LTCG exe. They stand for code in non-LTCG modules of the game, which the LTCG inliner cannot see or inline (e.g. `nogl
+ogl_stubs.cpp` for 00572e40). They go through the same guardrail scan as src\ltcg.
+
 ## Files outside the repo (never commit)
 
 `C:\timeshift-work\original\TimeShift.exe`, `C:\timeshift-work\libs\sp1\libcmt.lib` and `libcpmt.lib`, `C:\timeshift-work\ghidra\`, `C:\timeshift-work\build\`.
@@ -48,7 +61,7 @@ Paths are set in `config.ini`.
 7. Do not edit `data/timeshift_functions.csv` (Ghidra export). Update status only in `data/status.csv`.
 8. Keep a short note of every non-obvious finding (compiler quirks, struct layouts) in this file or in `docs/`.
 9. Only the verify tools may mark a match. `matched`/`matched_hint` need a record in `data/verified.csv`, which `verify.py --record` / `ltcgcheck.py --record` write from a fresh build (source SHA-256 + compiled-byte SHA-256). `status.py set ... matched` refuses without one.
-10. No inline assembly: `__asm`, `_emit`, `naked` (and `noinline`) are rejected unless the line carries `// ASM_ALLOWED: reason` (or `// HINT: reason`); such functions record as `matched_hint`, never `matched`.
+10. No inline assembly or placed code: `__asm`, `_asm`, `_emit`, `naked`, `__declspec(allocate)`, `#pragma section` / `code_seg` (also as `__pragma`), and long byte-array initialisers or escaped byte strings (16+ literals/escapes) are rejected unless the line carries `// ASM_ALLOWED: reason`; such functions record as `matched_asm`. `noinline` is rejected unless the line carries `// HINT: reason`; such functions record as `matched_hint`. Neither is ever plain `matched`. A tag before the first `@match` line or inside an `#include` applies to the whole file.
 11. At most 6 failed attempts per function (each verify run counts once per address, in `data/attempts.csv`); the tools then set it to `near`. Move on.
 12. Run `python tools\reverify.py` at the end of each batch; it must say "All good" before committing.
 13. The verify tools, `data/verified.csv` and the lock itself are protected by `.claude/settings.json` (deny rules + `.claude/hooks/guard_tools.py`). Only the user lifts that block.
@@ -101,7 +114,12 @@ Do not spend more than a couple of attempts on a function that looks like this.
 
 ## Status values
 
-unstarted, identified, attempted, near, matched, matched_hint, library, middleware, patched, ltcg.
+unstarted, identified, attempted, near, matched, matched_hint, matched_asm, library, middleware, patched, ltcg.
+
+- `matched`: exact match from plain source, recorded in data/verified.csv.
+- `matched_hint`: exact match that needs a `// HINT:` construct (noinline standing in for a whole-program inlining decision).
+- `matched_asm`: exact match that needs an `// ASM_ALLOWED:` construct (inline asm, code sections, raw code bytes).
+- Only `matched` counts in `status.py summary`; status.py never raises a recorded status (matched_asm < matched_hint < matched).
 
 ## Findings log
 
@@ -149,7 +167,7 @@ unstarted, identified, attempted, near, matched, matched_hint, library, middlewa
 
 ## Open questions
 
-- Exact compile flags (find with flagsearch).
+- Whether /O2 (vs /Ox), /Ob2 and /GS are right: no function so far proves them.
 - Share of Saber code built with LTCG (lower bound 38.5%, see the ltcg_scan finding).
 - How to reproduce LTCG inlining decisions without the whole program (see the LTCG pilot finding).
 - How to link Havok and FMOD for an eventual full build.

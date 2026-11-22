@@ -7,7 +7,8 @@ Usage:
 OBJFILE   the .obj the compiler produced
 FUNCTION  the function's name inside the .obj (run with the name "?" to list them)
 ADDRESS   where the function lives in the original exe, in hex (e.g. 00401040)
---size N  optional: the size Ghidra reported; warns if yours is a different length
+--size N  optional: the expected size; yours (without trailing int3/nop padding) must be
+          exactly this long, otherwise the result is SIZE DIFFERS (never cut to N)
 --find    don't give an address; search the exe for the function instead
 
 Bytes the linker would fill in later (calls and addresses) are ignored, because
@@ -39,29 +40,25 @@ def check(obj_path, func, va, size=None, exe=None, quiet=False):
         return 'error', None
     sec, start, end = found
     data, mask = tslib.masked(sec, start, end)
-    extra_tail = 0
-    if size is not None and 0 < size < len(data):
-        # Ghidra often lists a function's jump tables / cleanup code as separate
-        # functions. Compare only the part Ghidra calls this function.
-        extra_tail = len(data) - size
-        data, mask = data[:size], mask[:size]
+    # The whole compiled function counts (never cut to size); only trailing int3/nop
+    # padding is ignored. With --size, it must be exactly that long.
+    n = tslib.trimmed_len(data, mask)
+    data, mask = data[:n], mask[:n]
     exe_bytes = exe.read(va, len(data))
     diffs = tslib.compare(data, mask, exe_bytes)
     fixed = len(data) - sum(mask)
     if not quiet:
         print('Function     : %s' % func)
         print('Your size    : %d bytes (%d ignored address bytes, %d compared)' % (len(data), sum(mask), fixed))
-        if extra_tail:
-            print('Note         : your object holds %d more bytes after this function (jump table or cleanup code).' % extra_tail)
-            print('               Only the first %d bytes were compared, as Ghidra sizes this function.' % size)
-        elif size is not None and size != len(data):
+        if size is not None and size != len(data):
             print('Original size: %d bytes  <-- sizes differ by %+d' % (size, len(data) - size))
         print('Address      : 0x%08X' % va)
+    if size is not None and size != len(data):
+        if not quiet:
+            print('\nRESULT: SIZE DIFFERS (yours %d bytes, expected %d; %d compared bytes differ).'
+                  % (len(data), size, len(diffs)))
+        return 'size', len(diffs)
     if not diffs:
-        if size is not None and size != len(data) and not extra_tail:
-            if not quiet:
-                print('\nBytes agree but the length differs: check the end of the function.')
-            return 'differ', 0
         if not quiet:
             print('\nRESULT: EXACT MATCH')
         return 'match', 0

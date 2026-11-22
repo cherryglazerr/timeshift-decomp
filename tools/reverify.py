@@ -13,12 +13,17 @@ matched_hint or matched_asm in data\status.csv it reports:
   NO LONGER MATCHES  the rebuilt function differs from the original
   HINT CHANGED       the tags now give another status (matched / matched_hint /
                      matched_asm) than the recorded one
+  SIZE MISMATCH      the size rules fail: the recorded size differs from data\status.csv
+                     (unless the gap in the original is int3/nop padding of at most 15
+                     bytes), or the rebuilt function (without trailing int3/nop padding)
+                     is not exactly the recorded size
   bytes changed      still matches, but the compiled bytes' hash differs (informational)
   NO SYMBOL RECORD   no rows in data\symbols.csv for the function
   SYMBOLS CHANGED    the symbols the rebuilt function refers to (or their original
                      addresses) differ from its rows in data\symbols.csv
   SYMBOL CONFLICT    data\symbols.csv pairs one name with two addresses, or one address
                      with two names (tools\symcheck.py)
+Info lines also name records whose cl is empty or differs from the current build's cl.
 It also reports source files that fail the guardrail scan or do not build.
 It changes nothing, except with --backfill-symbols: then functions that re-verify and
 have no rows in data\symbols.csv get them from the fresh build (one-off migration).
@@ -118,21 +123,35 @@ def main():
             continue
         size = int(rec['size'])
         hints = scan.get(rec['source'], (True, {}))[1].get(idx, [])
+        sz = match.size_rule(addr, size, rows, exe)
+        if sz is None and ms[idx][2] != size:
+            sz = 'SIZE MISMATCH: recorded size %d, @match line now says %d' % (size, ms[idx][2])
+        if sz:
+            problems.append((addr, rec['source'], sz))
+            continue
         if rec['kind'] == 'obj':
             obj = built.get(rec['source'])
             if obj is None:
                 continue                      # already reported (scan or build)
             st, nd = matchcheck.check(obj, rec['symbol'], int(addr, 16), size, exe, quiet=True)
+            if st == 'size':
+                ours, _ = verify.obj_function(obj, rec['symbol'])
+                problems.append((addr, rec['source'], 'SIZE MISMATCH: compiled function is %d bytes, '
+                                 'recorded size %d' % (len(ours), size)))
+                continue
             if st != 'match':
                 problems.append((addr, rec['source'], 'NO LONGER MATCHES (%s, %s bytes differ)' % (st, nd)))
                 continue
-            data, mask = verify.obj_function(obj, rec['symbol'], size)
+            data, mask = verify.obj_function(obj, rec['symbol'])
             h = match.sha256_masked(data, mask)
             pairs = match.obj_symbol_pairs(obj, rec['symbol'], int(addr, 16), size, exe)
         else:
             if not ltcg_ok:
                 continue
             res = ltcgcheck.compare(orig_img, ours, syms, rec['symbol'], int(addr, 16), size)
+            if not res['ok'] and res['first'] and res['first'][1].startswith(('ours is longer', 'ours is shorter', 'our size')):
+                problems.append((addr, rec['source'], 'SIZE MISMATCH (ltcg: %s)' % res['first'][1]))
+                continue
             if not res['ok']:
                 why = res['error'] or 'first difference at instruction %d' % res['first'][0]
                 problems.append((addr, rec['source'], 'NO LONGER MATCHES (ltcg: %s)' % why))
@@ -159,6 +178,28 @@ def main():
             infos.append((addr, rec['source'], 'bytes changed (still matches)'))
         if not bad:
             n_ok += 1
+
+    # 3b. size rule 1 for records whose status is not matched (not re-checked above), and
+    #     the cl of every record against the cl of the build that just rebuilt it
+    in_todo = {r['address'] for r in todo}
+    bdir_obj = cfg['paths']['build_dir']
+    ltcg_cl = match.cl_version(os.path.join(bdir_obj, 'ltcg', 'ltcg.clver'))
+    for addr in sorted(recs):
+        rec = recs[addr]
+        if addr not in in_todo:
+            sz = match.size_rule(addr, int(rec['size']), rows, exe)
+            if sz:
+                problems.append((addr, rec['source'], sz))
+        if rec['kind'] == 'ltcg':
+            cur = ltcg_cl if ltcg_ok else None
+        else:
+            cur = None
+            if rec['source'] in built:
+                cur = match.cl_version(os.path.splitext(built[rec['source']])[0] + '.clver')
+        if not rec.get('cl'):
+            infos.append((addr, rec['source'], 'cl not recorded (current cl %s)' % (cur or '?')))
+        elif cur and rec['cl'] != cur:
+            infos.append((addr, rec['source'], 'recorded with cl %s, current cl %s' % (rec['cl'], cur)))
 
     # 4. symbol consistency over data/symbols.csv
     if to_backfill:

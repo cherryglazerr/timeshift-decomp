@@ -14,6 +14,11 @@ Options:
                and set the status (matched, or matched_asm / matched_hint when tagged);
                a match whose symbols conflict with data\symbols.csv (see
                tools\symcheck.py) is refused
+Size rules (both modes; breaking one is a failed attempt, never recorded):
+  1. SIZE (the @match size, or --size, or the status size) must equal the size in
+     data\status.csv, or be smaller when the original bytes from ADDRESS+SIZE to
+     ADDRESS+status size are all int3/nop padding (at most 15 bytes).
+  2. Our linked function, without trailing int3/nop padding, must be exactly SIZE bytes.
 Failed checks count as attempts in both modes (file and NAME ADDRESS, also with --exe/--map).
 
 Only map symbols with the f (function) flag are matched against NAME_PART; data symbols
@@ -200,8 +205,11 @@ def compare(orig, ours, syms, part, addr, size):
         if not same(orig, ia, addr, a_end, ours, b[k], va, b_end):
             first = (k, 'differs')
             break
-    if first is None and our_size is not None and our_size != size:
-        first = (len(a), 'ours is longer (%d bytes vs %d)' % (our_size, size))
+    # size rule 2: our function, without trailing int3/nop padding, is exactly SIZE bytes
+    if first is None and our_size is None:
+        first = (len(a), 'our size is unknown (no symbol or section end after it)')
+    elif first is None and our_size != size:
+        first = (len(a), 'ours is %s (%d bytes vs %d)' % ('longer' if our_size > size else 'shorter', our_size, size))
     return dict(ok=first is None, error=None, name=name, va=va, our_size=our_size, a=a,
                 b=[i for i in b if i.address < b_end], first=first, end=b_end,
                 hash=masked_hash(ours, b, va, b_end))
@@ -387,9 +395,13 @@ def main():
     failed, matched, refused = {}, set(), []
     index = MapIndex(syms)
     for idx, (addr, size, part, friendly) in enumerate(jobs):
-        r = compare(orig_img, ours, syms, part, addr, size)
-        report(r, addr, size, verbose, brief)
         key = '%08x' % addr
+        r = compare(orig_img, ours, syms, part, addr, size)
+        bad_size = match.size_rule(key, size, rows, orig_img.exe)
+        if bad_size:                            # size rule 1: a failed attempt, never recorded
+            r['ok'] = False
+            r['error'] = bad_size
+        report(r, addr, size, verbose, brief)
         h = hints.get(idx, [])
         if r['ok']:
             n_ok += 1

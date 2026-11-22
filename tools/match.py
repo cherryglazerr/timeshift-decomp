@@ -301,11 +301,34 @@ def obj_symbol_pairs(obj_path, part, va, size, exe):
     if found is None:
         return []
     sec, start, end = found
-    n = end - start
-    if size and 0 < size < n:
-        n = size
+    data, mask = tslib.masked(sec, start, end)
+    n = tslib.trimmed_len(data, mask)       # the whole function; never cut to size
     pairs = [] if tslib.anonymous_symbol(obj.found_name) else [(obj.found_name, va, 'self')]
     return pairs + tslib.obj_symbol_pairs(obj, start, n, sec, va, exe)
+
+
+MAX_PAD = 15
+
+
+def size_rule(address, size, rows, exe):
+    r"""Size rule 1. None when the @match SIZE is acceptable for this address, else a
+    'SIZE MISMATCH: ...' text. SIZE must equal the size in data\status.csv, or be smaller
+    when the original bytes from address+SIZE to address+status size are all int3/nop
+    padding (at most MAX_PAD bytes). (Rule 2, our compiled function being exactly SIZE
+    bytes without trailing padding, is checked by matchcheck.check / ltcgcheck.compare.)"""
+    r = next((x for x in rows if x['address'] == address), None)
+    if r is None:
+        return 'SIZE MISMATCH: %s is not in data\\status.csv' % address
+    ss = int(r['size'])
+    if size == ss:
+        return None
+    if size < ss and ss - size <= MAX_PAD:
+        gap = exe.read(int(address, 16) + size, ss - size)
+        if len(gap) == ss - size and all(b in tslib.PAD_BYTES for b in gap):
+            return None
+        return ('SIZE MISMATCH: @match size %d, data\\status.csv size %d, and the original bytes '
+                'between them are not all int3/nop padding' % (size, ss))
+    return 'SIZE MISMATCH: @match size %d, data\\status.csv size %d' % (size, ss)
 
 
 def apply_result(rows, address, status, name):

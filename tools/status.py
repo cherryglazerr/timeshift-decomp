@@ -106,10 +106,6 @@ def main():
         print('No function at', addr); return 1
     elif a[0] == 'show' and len(a) == 2:
         addr = a[1].lower().zfill(8)
-        if a[2] in ('matched', 'matched_hint'):
-            err = verified_check(addr, a[2])
-            if err:
-                print('REFUSED:', err); return 1
         for r in rows:
             if r['address'] == addr:
                 print(r); return 0

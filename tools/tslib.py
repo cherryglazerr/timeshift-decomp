@@ -205,6 +205,17 @@ def masked(sec, start, end):
 ANON_SYMBOL = re.compile(r'^(?:[.$]|\?\?_C@)|@\?[0-9A-P][0-9A-P@]*\?\?')
 
 
+PAD_BYTES = (0xCC, 0x90)          # int3 / nop alignment padding
+
+
+def trimmed_len(data, mask):
+    """Length of data without trailing int3/nop padding (address bytes are never trimmed)."""
+    n = len(data)
+    while n > 0 and not mask[n - 1] and data[n - 1] in PAD_BYTES:
+        n -= 1
+    return n
+
+
 def anonymous_symbol(name):
     return bool(ANON_SYMBOL.search(name))
 
