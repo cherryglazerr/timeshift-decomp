@@ -6,6 +6,7 @@ function,symbol,address,kind
 00403830,__real@358637bd,00d7037c,dir32
 004038b0,?MapRangeClamped@@YGMMMMMM@Z,004038b0,self
 004038b0,?MapRange@@YGMMMMMM@Z,00403830,rel32
+00404b20,?GetTarget@LinkUser@@QBEPAULinkTarget@@XZ,00404b20,self
 004133b0,?SetFlag@F@@QAEXIH@Z,004133b0,self
 00415a20,?CopyFloat@@YGXPAM0@Z,00415a20,self
 00417240,??4?$RefPtr@UResBRef@@@@QAEAAU0@ABU0@@Z,00417240,self
@@ -40,7 +41,14 @@ function,symbol,address,kind
 004b0470,?Copy@M@@QAEPAU1@PBU1@@Z,004b0470,self
 004b0470,_memcpy,00a63bc0,rel32
 004e9ce0,?CompareName@@YAHABQBDABQAUNamedEntry@@@Z,004e9ce0,self
+004f3960,??0EventA@@QAE@PAUBody@@@Z,004f3960,self
+004f3960,??_7EventA@@6B@,00d8c0cc,data
 004f8c20,_o1,004f8c20,self
+00501f90,??0HandlePair@@QAE@XZ,00501f90,self
+00501f90,?Register@RegHandle@@QAEXXZ,00402a90,branch
+00519160,?Get@ItemTable@@QBEPAULinkTarget@@H@Z,00519160,self
+0054c5d0,??0EventB@@QAE@PBUPlayer@@@Z,0054c5d0,self
+0054c5d0,??_7EventB@@6B@,00d96130,data
 00572e40,?SetHeading@HeadingCtl@@QAEXM@Z,00572e40,self
 00572e40,?RotateVec@@YAXPBUMat4@@PAUVec3@@@Z,004041f0,branch
 00572e40,?g_baseDir@@3UVec3@@A,01095f64,data
@@ -100,6 +108,8 @@ function,symbol,address,kind
 00689de0,?Reset@BlockSet@@QAEXXZ,00689de0,self
 00689de0,?g_baseDir@@3UVec3@@A,01095f64,data
 00689de0,?g_block28Default@@3UBlock28@@A,00ec8f34,data
+00754420,?FindByParam@ListView@@QBEHJ@Z,00754420,self
+00754420,__imp__SendMessageA@16,00d114b0,data
 007b1300,?IsLocal@NetAddr@@QBEHXZ,007b1300,self
 007b1300,?g_localAddr@@3UNetAddr@@B,00ebe9e4,dir32
 007b1c90,?CloseNetSocket@@YAXXZ,007b1c90,self

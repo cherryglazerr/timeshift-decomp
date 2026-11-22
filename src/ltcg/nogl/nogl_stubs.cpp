@@ -59,3 +59,27 @@ extern "C" int __stdcall __WSAFDIsSet(unsigned int s, fd_set *set)
 {
     return s + (set != 0);
 }
+
+// ---- batch 5 (src/ltcg/batch5a.cpp, batch5b.cpp, batch5c.cpp) ----
+#include "../../types/HandleEntry.h"
+#include "../../types/Pair8.h"
+#include "../../types/RegHandle.h"
+#include "../../types/ResOwner.h"
+#include "../../types/Sub320.h"
+#include "../../types/EffectNode.h"
+#include "../../types/PanelNode.h"
+#include "../../types/ListenerBase.h"
+#include "../../types/Item.h"
+
+RefHandle::~RefHandle() { h = 0; }                          // 0092eed0
+Pair8::~Pair8() { unk_00 = 0; }                             // 009c8690
+void RegHandle::Register() { h = 1; }                       // 00402a90
+void __stdcall SendToChannel(int h, int a, int b) { volatile int x = h + a + b; }   // 0095f290
+void __stdcall ResOwner::ReleaseResource(int h) { volatile int x = h; }        // 006ada00
+void Sub320::Reset() {}                                     // 004c1120
+void __stdcall DetachEffect(EffectNode *e) { e->unk_00[0] = 0; }   // 00498ff0
+void __stdcall DetachPanel(PanelNode *p) { p->unk_00[0] = 0; }     // 00504970
+void ListenerBase::Detach() { unk_00[0] = 0; }              // 006a1970
+int __stdcall CanAccept(Item *it) { return it != 0; }       // 0088b180
+void ReleaseBlock(void *p) { volatile void *x = p; }
+void ShutdownObj(void *o) { volatile void *x = o; }

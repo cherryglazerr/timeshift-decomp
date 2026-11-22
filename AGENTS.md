@@ -48,6 +48,7 @@ ogl_stubs.cpp` for 00572e40). They go through the same guardrail scan as src\ltc
 ## Files outside the repo (never commit)
 
 `C:\timeshift-work\original\TimeShift.exe`, `C:\timeshift-work\libs\sp1\libcmt.lib` and `libcpmt.lib`, `C:\timeshift-work\ghidra\`, `C:\timeshift-work\build\`.
+`C:\timeshift-work\libs\sdk\user32.lib` and `winmm.lib`: minimal import libraries for the LTCG link (the VS2005 install has only kernel32.lib), made with `lib /machine:x86 /def:user32.def` from one-line .def files (`LIBRARY user32.dll` / `EXPORTS SendMessageA@16`; `LIBRARY winmm.dll` / `EXPORTS timeGetTime@0`). src/ltcg/batch5c.cpp names them with `#pragma comment(lib, ...)`.
 Paths are set in `config.ini`.
 
 ## Rules

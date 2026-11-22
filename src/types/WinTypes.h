@@ -4,5 +4,6 @@
 // Win32 base typedefs (no Platform SDK headers in this build).
 typedef unsigned long DWORD;
 typedef long LONG;
+typedef struct HWND__ *HWND;
 
 #endif

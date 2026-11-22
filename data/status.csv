@@ -40,7 +40,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 00402490,37,FUN_00402490,saber,unstarted,,,
 004024c0,18,FUN_004024c0,saber,unstarted,,,
 004024e0,13,FUN_004024e0,saber,unstarted,,,
-004024f0,40,FUN_004024f0,saber,ltcg,,,
+004024f0,43,FUN_004024f0,saber,attempted,OwnedArray<HandleEntry>::~OwnedArray,"batch5 LTCG, 1 attempt: LTCG gave our dtor this in eax (called directly), 102 vs 43 bytes; game keeps thiscall",
 00402520,7,FUN_00402520,saber,unstarted,,,
 00402530,61,FUN_00402530,saber,unstarted,,,
 00402580,7,FUN_00402580,saber,unstarted,,,
@@ -116,7 +116,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 00404960,7,FUN_00404960,saber,unstarted,,,
 004049b0,49,FUN_004049b0,saber,unstarted,,,unaff_EDI
 00404a50,27,FUN_00404a50,saber,unstarted,,,
-00404b20,40,FUN_00404b20,saber,ltcg,,this/arg passed in eax,in_EAX
+00404b20,40,FUN_00404b20,saber,matched,LinkUser::GetTarget,this/arg passed in eax,in_EAX
 00404bc0,99,FUN_00404bc0,saber,unstarted,,,unaff_ESI+unaff_EDI
 00404ef0,7,FUN_00404ef0,saber,unstarted,,,in_EAX
 00404f50,7,FUN_00404f50,saber,unstarted,,,in_EAX
@@ -1518,7 +1518,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 004652f0,108,FUN_004652f0,saber,unstarted,,,
 004653a0,146,FUN_004653a0,saber,unstarted,,,in_EAX+align8
 00465480,135,FUN_00465480,saber,unstarted,,,in_EAX+align8
-004655c0,30,FUN_004655c0,saber,ltcg,,,
+004655c0,30,FUN_004655c0,saber,attempted,OwnedBuffer::scalar deleting destructor,"batch5 LTCG, 1 attempt: edi instead of esi; 19 vs 30 bytes",
 004655f0,219,FUN_004655f0,saber,unstarted,,,
 00465710,224,FUN_00465710,saber,unstarted,,,
 00465860,75,FUN_00465860,saber,unstarted,,,unaff_ESI+unaff_EDI
@@ -1599,7 +1599,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 00469cb0,342,FUN_00469cb0,saber,unstarted,,,align8
 00469e10,66,FUN_00469e10,saber,unstarted,,,in_EAX
 00469ea0,393,FUN_00469ea0,saber,unstarted,,,unaff_EDI
-0046a0b0,30,FUN_0046a0b0,saber,ltcg,,,in_EAX
+0046a0b0,30,FUN_0046a0b0,saber,attempted,ChannelSet::Send,"batch5 LTCG, 1 attempt: LTCG swapped registers: this in eax, index in ecx (game: this ecx, index eax)",in_EAX
 0046a110,1199,FUN_0046a110,saber,unstarted,,,
 0046a5c0,81,FUN_0046a5c0,saber,unstarted,,,unaff_ESI+unaff_EDI
 0046a650,315,FUN_0046a650,saber,unstarted,,,
@@ -2364,7 +2364,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 00498d20,112,FUN_00498d20,saber,unstarted,,,unaff_ESI
 00498d90,28,FUN_00498d90,saber,unstarted,,,
 00498ed0,44,FUN_00498ed0,saber,unstarted,,,unaff_ESI+align8
-00498f00,40,FUN_00498f00,saber,ltcg,,,
+00498f00,40,FUN_00498f00,saber,attempted,EffectNode::scalar deleting destructor,"batch5 LTCG, 1 attempt: edi instead of esi; 29 vs 40 bytes",
 00498f30,190,FUN_00498f30,saber,unstarted,,,
 00498ff0,142,FUN_00498ff0,saber,unstarted,,,
 004990a0,29,FUN_004990a0,saber,unstarted,,,
@@ -2573,7 +2573,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 004a3fb0,844,FUN_004a3fb0,saber,unstarted,,,align8
 004a4300,71,FUN_004a4300,saber,unstarted,,,unaff_ESI
 004a4350,760,FUN_004a4350,saber,unstarted,,,align8
-004a4650,30,FUN_004a4650,saber,ltcg,,,
+004a4650,30,FUN_004a4650,saber,attempted,UnitA::Shutdown,"batch5 LTCG, 1 attempt: our LTCG kept the inline ReleaseResources out of line (call), game inlines it",
 004a4830,194,FUN_004a4830,saber,unstarted,,,
 004a4920,97,FUN_004a4920,saber,unstarted,,,
 004a4a50,99,FUN_004a4a50,saber,unstarted,,,
@@ -2689,7 +2689,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 004aa050,28,FUN_004aa050,saber,unstarted,,,
 004aa080,20,FUN_004aa080,saber,unstarted,,,
 004aa0a0,20,FUN_004aa0a0,saber,unstarted,,,
-004aa170,30,FUN_004aa170,saber,ltcg,,,
+004aa170,30,FUN_004aa170,saber,attempted,UnitB::Shutdown,"batch5 LTCG, 1 attempt: as 004a4650: inline helper not inlined in our link",
 004aa190,288,FUN_004aa190,saber,unstarted,,,
 004aa2c0,72,FUN_004aa2c0,saber,unstarted,,,
 004aa3d0,112,FUN_004aa3d0,saber,unstarted,,,
@@ -3036,7 +3036,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 004bcac0,203,FUN_004bcac0,saber,unstarted,,,
 004bcb90,138,FUN_004bcb90,saber,unstarted,,,
 004bcc20,214,FUN_004bcc20,saber,unstarted,,,
-004bcd00,40,FUN_004bcd00,saber,ltcg,,,
+004bcd00,40,FUN_004bcd00,saber,attempted,VObj4dc::scalar deleting destructor,"batch5 LTCG, 1 attempt: our LTCG inlines the class dtor (73 vs 40 bytes); class layout guessed",
 004bcd50,73,FUN_004bcd50,saber,unstarted,,,in_EAX
 004bcda0,193,FUN_004bcda0,saber,unstarted,,,
 004bce80,132,FUN_004bce80,saber,unstarted,,,
@@ -3052,7 +3052,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 004bdb10,29,FUN_004bdb10,saber,unstarted,,,
 004bdb40,401,FUN_004bdb40,saber,unstarted,,,
 004bdce0,293,FUN_004bdce0,saber,unstarted,,,
-004bde10,40,FUN_004bde10,saber,ltcg,,,
+004bde10,40,FUN_004bde10,saber,attempted,VObj534::scalar deleting destructor,"batch5 LTCG, 1 attempt: as 004bcd00",
 004bde50,7,FUN_004bde50,saber,unstarted,,,in_EAX
 004bdf20,90,FUN_004bdf20,saber,unstarted,,,in_EAX
 004bdf80,750,FUN_004bdf80,saber,unstarted,,,align8
@@ -3098,7 +3098,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 004c1370,111,FUN_004c1370,saber,unstarted,,,unaff_ESI
 004c1400,234,FUN_004c1400,saber,unstarted,,,align8
 004c14f0,51,FUN_004c14f0,saber,unstarted,,,
-004c1530,40,FUN_004c1530,saber,ltcg,,,
+004c1530,40,FUN_004c1530,saber,attempted,UnitC::Shutdown,"batch5 LTCG, 1 attempt: as 004a4650: inline helper not inlined in our link",
 004c1560,72,FUN_004c1560,saber,unstarted,,,align8
 004c15b0,236,FUN_004c15b0,saber,unstarted,,,align8
 004c16b0,80,FUN_004c16b0,saber,unstarted,,,
@@ -3120,7 +3120,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 004c2090,29,FUN_004c2090,saber,unstarted,,,
 004c20b0,864,FUN_004c20b0,saber,unstarted,,,
 004c2410,367,FUN_004c2410,saber,unstarted,,,
-004c2580,40,FUN_004c2580,saber,ltcg,,,
+004c2580,40,FUN_004c2580,saber,attempted,VObj4b4::scalar deleting destructor,"batch5 LTCG, 1 attempt: as 004bcd00",
 004c25d0,73,FUN_004c25d0,saber,unstarted,,,in_EAX
 004c2620,925,FUN_004c2620,saber,unstarted,,,align8
 004c29c0,684,FUN_004c29c0,saber,unstarted,,,unaff_EDI
@@ -3165,7 +3165,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 004c5840,144,FUN_004c5840,saber,unstarted,,,
 004c58d0,462,FUN_004c58d0,saber,unstarted,,,
 004c5aa0,207,FUN_004c5aa0,saber,unstarted,,,
-004c5b70,40,FUN_004c5b70,saber,ltcg,,,
+004c5b70,40,FUN_004c5b70,saber,attempted,VObj4c4::scalar deleting destructor,"batch5 LTCG, 1 attempt: as 004bcd00",
 004c5bc0,73,FUN_004c5bc0,saber,unstarted,,,in_EAX
 004c5c50,1471,FUN_004c5c50,saber,unstarted,,,align8
 004c64e0,137,FUN_004c64e0,saber,unstarted,,,unaff_ESI
@@ -3183,7 +3183,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 004c75d0,29,FUN_004c75d0,saber,unstarted,,,
 004c75f0,1534,FUN_004c75f0,saber,unstarted,,,
 004c7c00,390,FUN_004c7c00,saber,unstarted,,,
-004c7d90,40,FUN_004c7d90,saber,ltcg,,,
+004c7d90,40,FUN_004c7d90,saber,attempted,VObj384::scalar deleting destructor,"batch5 LTCG, 1 attempt: as 004bcd00",
 004c7e30,7,FUN_004c7e30,saber,unstarted,,,in_EAX
 004c7f60,279,FUN_004c7f60,saber,unstarted,,,align8
 004c80c0,100,FUN_004c80c0,saber,unstarted,,,in_EAX
@@ -3569,7 +3569,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 004f35f0,85,FUN_004f35f0,saber,unstarted,,,in_EAX
 004f3730,76,FUN_004f3730,saber,unstarted,,,unaff_ESI+unaff_EDI
 004f3880,39,FUN_004f3880,saber,unstarted,,,in_EAX
-004f3960,40,FUN_004f3960,saber,ltcg,,this/arg passed in eax,in_EAX
+004f3960,40,FUN_004f3960,saber,matched,EventA::EventA,this/arg passed in eax,in_EAX
 004f3a10,7,FUN_004f3a10,saber,unstarted,,,in_EAX
 004f3a80,142,FUN_004f3a80,saber,unstarted,,,
 004f3b40,157,FUN_004f3b40,saber,unstarted,,,
@@ -3781,7 +3781,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 004ffd10,275,FUN_004ffd10,saber,unstarted,,,in_EAX+unaff_EDI
 004ffe30,80,FUN_004ffe30,saber,unstarted,,,in_EAX+unaff_ESI
 00500040,47,FUN_00500040,saber,unstarted,,,unaff_EDI
-00500140,30,FUN_00500140,saber,ltcg,,,in_EAX+align8
+00500140,30,FUN_00500140,saber,attempted,StatBlock::ResetCounts,"batch5 LTCG, 1 attempt: no and esp,-8 frame in our link (caller alignment); body same",in_EAX+align8
 00500170,2837,FUN_00500170,saber,unstarted,,,align8
 00500c90,157,FUN_00500c90,saber,unstarted,,,
 00500d30,157,FUN_00500d30,saber,unstarted,,,
@@ -3803,7 +3803,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 005019e0,147,FUN_005019e0,saber,unstarted,,,
 00501a80,35,FUN_00501a80,saber,unstarted,,,unaff_ESI
 00501b50,383,FUN_00501b50,saber,unstarted,,,align8
-00501f90,30,FUN_00501f90,saber,ltcg,,,unaff_ESI
+00501f90,30,FUN_00501f90,saber,matched,HandlePair::HandlePair,,unaff_ESI
 00502060,271,FUN_00502060,saber,unstarted,,,
 00502180,1525,FUN_00502180,saber,unstarted,,,
 00502790,89,FUN_00502790,saber,unstarted,,,in_EAX
@@ -3842,7 +3842,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 00504940,29,FUN_00504940,saber,unstarted,,,
 00504970,112,FUN_00504970,saber,unstarted,,,
 005049e0,107,FUN_005049e0,saber,unstarted,,,unaff_ESI+align8
-00504a50,40,FUN_00504a50,saber,ltcg,,,
+00504a50,40,FUN_00504a50,saber,attempted,PanelNode::scalar deleting destructor,"batch5 LTCG, 1 attempt: edi instead of esi; 29 vs 40 bytes",
 00504ac0,28,FUN_00504ac0,saber,unstarted,,,
 00504b00,29,FUN_00504b00,saber,near,OwnerA::Shutdown,LTCG pilot1: matches only with __declspec(noinline) on 00665c80; without it LTCG inlines the helper,
 00504b40,56,FUN_00504b40,saber,unstarted,,,unaff_EDI
@@ -3938,7 +3938,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 005093c0,51,FUN_005093c0,saber,unstarted,,,
 00509410,161,FUN_00509410,saber,unstarted,,,in_EAX
 005094c0,29,FUN_005094c0,saber,unstarted,,,
-005094e0,40,FUN_005094e0,saber,ltcg,,this in esi,unaff_ESI
+005094e0,40,FUN_005094e0,saber,attempted,Listener::Detach,"batch5 LTCG, 1 attempt: harness called it through a member pointer, so standard thiscall (game: this in esi); 54 vs 40",unaff_ESI
 00509510,165,FUN_00509510,saber,unstarted,,,
 005095c0,280,FUN_005095c0,saber,unstarted,,,
 005096e0,98,FUN_005096e0,saber,unstarted,,,
@@ -4184,7 +4184,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 00518c00,311,FUN_00518c00,saber,unstarted,,,align8
 00518d40,672,FUN_00518d40,saber,unstarted,,,align8
 00519000,328,FUN_00519000,saber,unstarted,,,align8
-00519160,30,FUN_00519160,saber,ltcg,,,in_EAX
+00519160,30,FUN_00519160,saber,matched,ItemTable::Get,,in_EAX
 00519190,70,FUN_00519190,saber,unstarted,,,in_EAX
 005191e0,25,FUN_005191e0,saber,unstarted,,,
 00519200,278,FUN_00519200,saber,unstarted,,,
@@ -4972,7 +4972,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 0054bd10,100,FUN_0054bd10,saber,unstarted,,,
 0054bd80,100,FUN_0054bd80,saber,unstarted,,,
 0054bdf0,72,FUN_0054bdf0,saber,unstarted,,,
-0054be90,30,FUN_0054be90,saber,ltcg,,,
+0054be90,30,FUN_0054be90,saber,attempted,Keyframe::Assign,"batch5 LTCG, 1 attempt: different LTCG registers (ours moves edi to edx), 48 vs 30",
 0054c000,103,FUN_0054c000,saber,unstarted,,,
 0054c070,103,FUN_0054c070,saber,unstarted,,,
 0054c0e0,99,FUN_0054c0e0,saber,unstarted,,,
@@ -4981,7 +4981,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 0054c230,100,FUN_0054c230,saber,unstarted,,,
 0054c2c0,82,FUN_0054c2c0,saber,unstarted,,,unaff_ESI+unaff_EDI
 0054c320,143,FUN_0054c320,saber,unstarted,,,
-0054c5d0,40,FUN_0054c5d0,saber,ltcg,,this/arg passed in eax,in_EAX
+0054c5d0,40,FUN_0054c5d0,saber,matched,EventB::EventB,this/arg passed in eax,in_EAX
 0054c620,7,FUN_0054c620,saber,unstarted,,,in_EAX
 0054c630,269,FUN_0054c630,saber,unstarted,,,
 0054c750,99,FUN_0054c750,saber,unstarted,,,unaff_ESI
@@ -5425,7 +5425,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 00566830,47,FUN_00566830,saber,unstarted,,,
 00566880,425,FUN_00566880,saber,unstarted,,,in_EAX+unaff_ESI+unaff_EDI+align8
 00566a30,168,FUN_00566a30,saber,unstarted,,,unaff_ESI
-00566ae0,40,FUN_00566ae0,saber,ltcg,,passes arg in eax to 00566880,
+00566ae0,40,FUN_00566ae0,saber,attempted,Inventory::TryAdd,"batch5 LTCG, 1 attempt: register order (push edi first), 42 vs 40",
 00566b10,361,FUN_00566b10,saber,unstarted,,,
 00566ce0,49,FUN_00566ce0,saber,unstarted,,,unaff_ESI
 00566d20,189,FUN_00566d20,saber,unstarted,,,unaff_EDI+align8
@@ -5683,7 +5683,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 00577a40,99,FUN_00577a40,saber,unstarted,,,
 00577ab0,100,FUN_00577ab0,saber,unstarted,,,
 00577b20,100,FUN_00577b20,saber,unstarted,,,
-00577ba0,40,FUN_00577ba0,saber,ltcg,,"args in ecx/edx, eax to callee",
+00577ba0,40,FUN_00577ba0,saber,attempted,StatePair::Assign,"batch5 LTCG, 1 attempt: different LTCG registers, 62 vs 40",
 00577c20,162,FUN_00577c20,saber,unstarted,,,in_EAX+unaff_EDI
 00577cd0,107,FUN_00577cd0,saber,unstarted,,,
 00577d40,103,FUN_00577d40,saber,unstarted,,,
@@ -5849,7 +5849,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 00585950,29,FUN_00585950,saber,unstarted,,,
 00585970,91,FUN_00585970,saber,unstarted,,,
 005859d0,68,FUN_005859d0,saber,unstarted,,,in_EAX
-00585a20,40,FUN_00585a20,saber,ltcg,,this in esi,unaff_ESI
+00585a20,40,FUN_00585a20,saber,attempted,Meter::Update,"batch5 LTCG, 1 attempt: LTCG devirtualised GetLevel (one definition in our link), 93 vs 40",unaff_ESI
 00585a50,166,FUN_00585a50,saber,unstarted,,,in_EAX
 00585b00,58,FUN_00585b00,saber,unstarted,,,unaff_ESI
 00585b70,20,FUN_00585b70,saber,unstarted,,,
@@ -7093,7 +7093,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 005ebd40,581,FUN_005ebd40,saber,unstarted,,,
 005ebf90,163,FUN_005ebf90,saber,unstarted,,,align8
 005ec040,793,FUN_005ec040,saber,unstarted,,,in_EAX
-005ec3d0,40,FUN_005ec3d0,saber,ltcg,,this/arg passed in eax,in_EAX
+005ec3d0,40,FUN_005ec3d0,saber,attempted,SmallMsg::SmallMsg,"batch5 LTCG, 1 attempt: our build drops the dead -1/0 stores the game keeps (26 vs 40 bytes)",in_EAX
 005ec4f0,1708,FUN_005ec4f0,saber,unstarted,,,align8
 005ecbd0,585,FUN_005ecbd0,saber,unstarted,,,align8
 005ece20,704,FUN_005ece20,saber,unstarted,,,
@@ -7351,7 +7351,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 00604830,81,FUN_00604830,saber,unstarted,,,unaff_ESI+unaff_EDI
 00604890,98,FUN_00604890,saber,unstarted,,,
 00604930,63,FUN_00604930,saber,unstarted,,,
-006049c0,40,FUN_006049c0,saber,ltcg,,this/arg passed in eax,in_EAX
+006049c0,40,FUN_006049c0,saber,attempted,TextMsg::TextMsg,"batch5 LTCG, 1 attempt: same stores, different order from instruction 4",in_EAX
 00604a80,299,FUN_00604a80,saber,unstarted,,,align8
 00604bd0,13,FUN_00604bd0,saber,unstarted,,,in_EAX
 00604be0,80,FUN_00604be0,saber,unstarted,,,unaff_EDI
@@ -8286,7 +8286,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 00645f40,47,FUN_00645f40,saber,unstarted,,,unaff_ESI
 00645f90,28,FUN_00645f90,saber,unstarted,,,
 00646040,7,FUN_00646040,saber,unstarted,,,
-00646060,40,FUN_00646060,saber,ltcg,,calls 007f5290 with arg in eax,
+00646060,43,FUN_00646060,saber,attempted,OwnedArray<Pair8>::~OwnedArray,"batch5 LTCG, 1 attempt: as 004024f0: this in eax in our link, 102 vs 43 bytes",
 006460f0,28,FUN_006460f0,saber,unstarted,,,
 00646130,93,FUN_00646130,saber,unstarted,,,
 006461b0,13,FUN_006461b0,saber,unstarted,,,
@@ -10056,7 +10056,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 006c6380,1042,FUN_006c6380,saber,unstarted,,,
 006c67a0,237,FUN_006c67a0,saber,unstarted,,,align8
 006c6890,208,FUN_006c6890,saber,unstarted,,,unaff_ESI
-006c69b0,40,FUN_006c69b0,saber,ltcg,,calls 007f5290 with arg in eax,
+006c69b0,40,FUN_006c69b0,saber,attempted,NameHolder::SetName,"batch5 LTCG, 1 attempt: uses ebx, 47 vs 40 bytes",
 006c6aa0,28,FUN_006c6aa0,saber,unstarted,,,
 006c6bb0,41,FUN_006c6bb0,saber,unstarted,,,unaff_ESI
 006c6be0,28,FUN_006c6be0,saber,unstarted,,,unaff_ESI
@@ -10323,7 +10323,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 006dbb40,223,FUN_006dbb40,saber,unstarted,,,unaff_EDI
 006dbc20,706,FUN_006dbc20,saber,unstarted,,,
 006dbef0,131,FUN_006dbef0,saber,unstarted,,,
-006dbfa0,40,FUN_006dbfa0,saber,ltcg,,calls 007f5290 with arg in eax,
+006dbfa0,43,FUN_006dbfa0,saber,attempted,OwnedArray<RefHandle>::~OwnedArray,"batch5 LTCG, 1 attempt: as 004024f0: this in eax in our link, 102 vs 43 bytes",
 006dc010,49,FUN_006dc010,saber,unstarted,,,
 006dc060,28,FUN_006dc060,saber,unstarted,,,
 006dc080,43,FUN_006dc080,saber,unstarted,,,
@@ -11757,7 +11757,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 00754050,597,FUN_00754050,saber,unstarted,,,align8
 007542b0,289,FUN_007542b0,saber,unstarted,,,align8
 007543e0,53,FUN_007543e0,saber,unstarted,,,
-00754420,40,FUN_00754420,saber,ltcg,,inputs in eax/edx,
+00754420,40,FUN_00754420,saber,matched,ListView::FindByParam,inputs in eax/edx,
 00754450,142,FUN_00754450,saber,unstarted,,,unaff_ESI
 007544e0,51,FUN_007544e0,saber,unstarted,,,in_EAX
 00754520,271,FUN_00754520,saber,unstarted,,,in_EAX+unaff_ESI+unaff_EDI
@@ -11984,7 +11984,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 00765cb0,126,FUN_00765cb0,saber,unstarted,,,unaff_ESI
 00765db0,129,FUN_00765db0,saber,unstarted,,,
 00765e40,237,FUN_00765e40,saber,unstarted,,,
-00765f30,40,FUN_00765f30,saber,ltcg,,"this in esi, args in ecx/edx",unaff_ESI
+00765f30,40,FUN_00765f30,saber,attempted,Opener::TryOpen,"batch5 LTCG, 1 attempt: same length; branch sense inverted (jne vs je) from instruction 1",unaff_ESI
 00765fc0,148,FUN_00765fc0,saber,unstarted,,,
 007660c0,101,FUN_007660c0,saber,unstarted,,,
 00766130,54,FUN_00766130,saber,unstarted,,,
@@ -12048,7 +12048,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 00768620,28,FUN_00768620,saber,unstarted,,,
 00768650,47,FUN_00768650,saber,unstarted,,,in_EAX
 00768690,202,FUN_00768690,saber,unstarted,,,
-00768760,40,FUN_00768760,saber,ltcg,,passes esi to 0077dff0,
+00768760,40,FUN_00768760,saber,attempted,PeerSession::Restart,"batch5 LTCG, 1 attempt: PeerTable::Reset inlined in our link, 66 vs 40",
 00768790,28,FUN_00768790,saber,unstarted,,,
 007687b0,3,FUN_007687b0,saber,unstarted,,,
 007687c0,3,FUN_007687c0,saber,unstarted,,,
@@ -12337,7 +12337,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 0077d160,312,FUN_0077d160,saber,unstarted,,,in_EAX
 0077d2f0,50,FUN_0077d2f0,saber,unstarted,,,
 0077d350,50,FUN_0077d350,saber,unstarted,,,
-0077d390,40,FUN_0077d390,saber,ltcg,,input in edx,
+0077d390,49,FUN_0077d390,saber,attempted,SeekKeyFrame,"batch5 LTCG, 1 attempt: cursor not passed in edx in our link (40 vs 49)",
 0077d3d0,54,FUN_0077d3d0,saber,unstarted,,,
 0077d490,81,FUN_0077d490,saber,unstarted,,,unaff_ESI
 0077d4f0,71,FUN_0077d4f0,saber,unstarted,,,unaff_EDI+align8
@@ -12420,7 +12420,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 00780ae0,3,FUN_00780ae0,saber,unstarted,,,
 00780af0,8,FUN_00780af0,saber,unstarted,,,
 00780b00,3,FUN_00780b00,saber,unstarted,,,
-00780b10,40,FUN_00780b10,saber,ltcg,,reads caller stack below esp,
+00780b10,40,FUN_00780b10,saber,attempted,BoundsSource::GetBounds,"batch5 LTCG, 1 attempt: cl drops the copy of the uninitialised local (7 vs 40 bytes)",
 00780b40,3,FUN_00780b40,saber,unstarted,,,
 00780b50,3,FUN_00780b50,saber,unstarted,,,
 00780b60,3,FUN_00780b60,saber,unstarted,,,
@@ -13337,7 +13337,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 007ad270,28,FUN_007ad270,saber,unstarted,,,
 007ad2a0,108,FUN_007ad2a0,saber,unstarted,,,
 007ad320,192,FUN_007ad320,saber,unstarted,,,in_EAX
-007ad3e0,40,FUN_007ad3e0,saber,ltcg,,input in edx,
+007ad3e0,40,FUN_007ad3e0,saber,attempted,Dispatcher::Dispatch,"batch5 LTCG, 1 attempt: our link takes the 5th argument on the stack, game in edx",
 007ad430,162,FUN_007ad430,saber,unstarted,,,unaff_ESI
 007ad4e0,64,FUN_007ad4e0,saber,unstarted,,,
 007ad5a0,68,FUN_007ad5a0,saber,unstarted,,,unaff_ESI+unaff_EDI
@@ -13632,7 +13632,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 007bf450,217,FUN_007bf450,saber,unstarted,,,
 007bf530,552,FUN_007bf530,saber,unstarted,,,align8
 007bf760,1059,FUN_007bf760,saber,unstarted,,,in_EAX+unaff_ESI+unaff_EDI+align8
-007bfb90,40,FUN_007bfb90,saber,ltcg,,passes arg in eax,
+007bfb90,40,FUN_007bfb90,saber,attempted,IsOwnTeam,"batch5 LTCG, 1 attempt: TeamId ctor inlined / different registers, 47 vs 40",
 007bfbc0,595,FUN_007bfbc0,saber,unstarted,,,align8
 007bfe20,82,FUN_007bfe20,saber,unstarted,,,in_EAX+align8
 007bfe80,212,FUN_007bfe80,saber,unstarted,,,unaff_EDI+unaff_EBX
@@ -16097,7 +16097,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 008561d0,62,FUN_008561d0,saber,unstarted,,,
 00856210,287,FUN_00856210,saber,unstarted,,,unaff_ESI+align16
 00856370,45,FUN_00856370,saber,unstarted,,,
-008563a0,40,FUN_008563a0,saber,ltcg,,"input in ecx, passes edi",
+008563a0,40,FUN_008563a0,saber,attempted,CheckBody,"batch5 LTCG, 1 attempt: IsInside inlined, frame 0xc vs 0x10, 93 vs 40",
 008563d0,166,FUN_008563d0,saber,unstarted,,,unaff_ESI+unaff_EDI+align16
 008564b0,346,FUN_008564b0,saber,unstarted,,,
 00856650,412,FUN_00856650,saber,unstarted,,,unaff_ESI+align16
