@@ -9145,7 +9145,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 00682650,92,FUN_00682650,saber,unstarted,,,
 006826e0,270,FUN_006826e0,saber,unstarted,,,
 006827f0,550,FUN_006827f0,saber,unstarted,,,
-00682a20,420,FUN_00682a20,saber,unstarted,,,
+00682a20,427,FUN_00682a20,saber,near,ReleaseDyingObjects,"batch5: EH and /GS cookie prolog identical; GlobalLock mode re-read wall (as 007a3b90), constant/register allocation; 3 attempts, src/batch5.cpp",
 00682c70,2329,FUN_00682c70,saber,unstarted,,,
 006835a0,861,FUN_006835a0,saber,unstarted,,,align8
 00683900,375,FUN_00683900,saber,unstarted,,,align8
@@ -12359,7 +12359,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 0077e3c0,313,FUN_0077e3c0,saber,unstarted,,,unaff_ESI
 0077e500,814,FUN_0077e500,saber,unstarted,,,unaff_EDI+align8
 0077e830,33,FUN_0077e830,saber,unstarted,,,unaff_ESI+unaff_EDI
-0077e890,546,FUN_0077e890,saber,unstarted,,,in_EAX
+0077e890,546,FUN_0077e890,saber,near,RateTable::Update,batch5 LTCG: game uses branches where our /arch:SSE build emits cmov (module built without /arch:SSE); src/ltcg/batch5d.cpp,in_EAX
 0077eac0,446,FUN_0077eac0,saber,unstarted,,,
 0077ec90,370,FUN_0077ec90,saber,unstarted,,,
 0077ee10,174,FUN_0077ee10,saber,unstarted,,,in_EAX
@@ -13066,7 +13066,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 007a0b60,163,FUN_007a0b60,saber,unstarted,,,
 007a0c40,91,FUN_007a0c40,saber,unstarted,,,in_EAX
 007a0d00,152,FUN_007a0d00,saber,unstarted,,,in_EAX
-007a0da0,301,FUN_007a0da0,saber,unstarted,,,in_EAX
+007a0da0,301,FUN_007a0da0,saber,near,MsgQueue::Find,"batch5 LTCG: 301 = 301, only the epilogue of the not-found return differs (mov eax,ebp before the pops); src/ltcg/batch5d.cpp",in_EAX
 007a0ed0,191,FUN_007a0ed0,saber,unstarted,,,
 007a0fb0,357,FUN_007a0fb0,saber,unstarted,,,
 007a1120,177,FUN_007a1120,saber,unstarted,,,in_EAX
@@ -13316,7 +13316,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 007ac350,254,FUN_007ac350,saber,unstarted,,,align8
 007ac460,205,FUN_007ac460,saber,unstarted,,,
 007ac580,1182,FUN_007ac580,saber,unstarted,,,align8
-007aca20,590,FUN_007aca20,saber,unstarted,,,
+007aca20,590,FUN_007aca20,saber,matched,DeviceCaps::SetFromCaps,,
 007acc70,35,FUN_007acc70,saber,unstarted,,,
 007acca0,114,FUN_007acca0,saber,unstarted,,,
 007acd20,80,FUN_007acd20,saber,unstarted,,,
@@ -13575,7 +13575,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 007bbd50,372,FUN_007bbd50,saber,unstarted,,,align8
 007bbed0,131,FUN_007bbed0,saber,unstarted,,,
 007bbf60,33,FUN_007bbf60,saber,unstarted,,,
-007bbf90,333,FUN_007bbf90,saber,unstarted,,,
+007bbf90,333,FUN_007bbf90,saber,matched,InputDevice::SetupKeyRemap,,
 007bc0e0,83,FUN_007bc0e0,saber,unstarted,,,
 007bc140,261,FUN_007bc140,saber,unstarted,,,
 007bc250,978,FUN_007bc250,saber,unstarted,,,
@@ -13692,7 +13692,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 007c3800,34,FUN_007c3800,saber,unstarted,,,
 007c3830,32,FUN_007c3830,saber,unstarted,,,
 007c3850,279,FUN_007c3850,saber,unstarted,,,align16
-007c3970,531,FUN_007c3970,saber,unstarted,,,
+007c3970,531,FUN_007c3970,saber,matched,FlushShaderConstants,,
 007c3b90,139,FUN_007c3b90,saber,unstarted,,,
 007c3c20,153,FUN_007c3c20,saber,unstarted,,,
 007c3cc0,48,FUN_007c3cc0,saber,unstarted,,,
@@ -13887,7 +13887,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 007cd040,168,FUN_007cd040,saber,unstarted,,,
 007cd0f0,344,FUN_007cd0f0,saber,unstarted,,,unaff_ESI+align8
 007cd250,788,FUN_007cd250,saber,unstarted,,,align8
-007cd570,466,FUN_007cd570,saber,unstarted,,,in_EAX
+007cd570,466,FUN_007cd570,saber,near,PoseState::operator=,"batch5 LTCG: compiler-generated assignment; our LTCG inlines it into every caller, nothing to compare; src/ltcg/batch5d.cpp",in_EAX
 007cd750,3,FUN_007cd750,saber,unstarted,,,
 007cd760,10,FUN_007cd760,saber,unstarted,,,
 007cd770,177,FUN_007cd770,saber,unstarted,,,
@@ -20710,7 +20710,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 00970f90,45,FUN_00970f90,saber,unstarted,,,
 00970fc0,182,FUN_00970fc0,saber,unstarted,,,
 00971080,309,FUN_00971080,saber,unstarted,,,
-00971280,309,FUN_00971280,saber,unstarted,,,
+00971280,309,FUN_00971280,saber,near,GetVertexDataSize,"batch5: 307 vs 309, register choice at entry (geometry in eax, game edx; null return reuses eax); 6 attempts, see src/batch5.cpp",
 009713c0,101,FUN_009713c0,saber,unstarted,,,
 00971430,153,FUN_00971430,saber,unstarted,,,
 009714e0,10,FUN_009714e0,saber,unstarted,,,
@@ -21356,7 +21356,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 00996720,24,FUN_00996720,saber,unstarted,,,
 00996740,19,FUN_00996740,saber,unstarted,,,
 00996760,119,FUN_00996760,saber,unstarted,,,
-009967e0,334,FUN_009967e0,saber,unstarted,,,
+009967e0,334,FUN_009967e0,saber,near,BindingIter::Next,"batch5: register allocation only (ebx and constant 10 in bl vs immediates, mask pointer reload); 4 attempts, src/batch5.cpp",
 00996930,89,FUN_00996930,saber,unstarted,,,
 00996a70,69,FUN_00996a70,saber,unstarted,,,
 00996ac0,102,FUN_00996ac0,saber,unstarted,,,
@@ -21637,7 +21637,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 009addd0,56,FUN_009addd0,saber,unstarted,,,
 009ade10,197,FUN_009ade10,saber,unstarted,,,
 009adf00,355,FUN_009adf00,saber,unstarted,,,
-009ae070,430,FUN_009ae070,saber,unstarted,,,
+009ae070,437,FUN_009ae070,saber,near,AdjGraph::Gather,"batch5: 434 vs 437, register naming only (group/n in edx/ecx swapped, k in edx not ebp); 4 attempts, src/batch5.cpp",
 009ae230,310,FUN_009ae230,saber,unstarted,,,
 009ae370,123,FUN_009ae370,saber,unstarted,,,
 009ae3f0,139,FUN_009ae3f0,saber,unstarted,,,unaff_EDI

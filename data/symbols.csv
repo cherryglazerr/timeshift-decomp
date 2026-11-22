@@ -110,11 +110,15 @@ function,symbol,address,kind
 00689de0,?g_block28Default@@3UBlock28@@A,00ec8f34,data
 00754420,?FindByParam@ListView@@QBEHJ@Z,00754420,self
 00754420,__imp__SendMessageA@16,00d114b0,data
+007aca20,?SetFromCaps@DeviceCaps@@QAEX_K@Z,007aca20,self
 007b1300,?IsLocal@NetAddr@@QBEHXZ,007b1300,self
 007b1300,?g_localAddr@@3UNetAddr@@B,00ebe9e4,dir32
 007b1c90,?CloseNetSocket@@YAXXZ,007b1c90,self
 007b1c90,?GetNetSocket@@YAPAUNetSocket@@XZ,007b1150,rel32
 007b1c90,_closesocket@4,00a95e74,rel32
+007bbf90,?SetupKeyRemap@InputDevice@@QAEXI@Z,007bbf90,self
+007c3970,?FlushShaderConstants@@YAXXZ,007c3970,self
+007c3970,?g_renderer@@3PAUShaderRenderer@@A,0107f838,dir32
 007c8c00,?Set01000000@Stamped@@QAEXPAUStampArg@@@Z,007c8c00,self
 007c8c00,?g_game@@3PAUGameGlobals@@A,01095cb8,dir32
 007c8e20,?Clear80000000@Stamped@@QAEXPAUStampArg@@@Z,007c8e20,self

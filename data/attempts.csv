@@ -38,20 +38,25 @@ address,attempts,last_result
 0062fdb0,1,"size: ours 123 bytes, @match 226"
 00631dd0,6,ltcg: first difference at instruction 0
 0067ec90,4,ltcg: first difference at instruction 4
+00682a20,3,"size: ours 417 bytes, @match 427"
 00689de0,3,ltcg: first difference at instruction 0
 0075e410,3,ltcg: first difference at instruction 0
 00765f30,1,ltcg: first difference at instruction 1
 00768390,3,near: 2 bytes differ
 00768760,1,ltcg: first difference at instruction 0
 0077d390,1,ltcg: first difference at instruction 0
+0077e890,3,ltcg: first difference at instruction 0
 00780b10,1,ltcg: first difference at instruction 1
 007a0a10,5,ltcg: first difference at instruction 0
+007a0da0,5,ltcg: first difference at instruction 59
 007a3b90,5,"size: ours 127 bytes, @match 125"
 007ad3e0,1,ltcg: first difference at instruction 0
 007b2b70,2,ltcg: first difference at instruction 0
 007ba520,5,ltcg: first difference at instruction 0
 007ba630,2,ltcg: first difference at instruction 0
 007bfb90,1,ltcg: first difference at instruction 0
+007c3970,2,"size: ours 559 bytes, @match 531"
+007cd570,4,NOT IN MAP (inlined or removed by the linker?)
 007e4f60,3,differs: 3 bytes
 00850d40,7,ltcg: first difference at instruction 50
 008563a0,1,ltcg: first difference at instruction 0
@@ -62,3 +67,6 @@ address,attempts,last_result
 009605d0,2,function not found in the object
 00962b80,2,"size: ours 174 bytes, @match 162"
 0096f740,1,differs: 30 bytes
+00971280,6,"size: ours 313 bytes, @match 309"
+009967e0,4,"size: ours 335 bytes, @match 334"
+009ae070,4,"size: ours 421 bytes, @match 437"

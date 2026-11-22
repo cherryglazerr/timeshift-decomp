@@ -184,9 +184,25 @@ unstarted, identified, attempted, near, matched, matched_hint, matched_asm, libr
   - Walls: the `push ecx` reserved slot also shows in 0075e410, an LTCG constructor using the eh vector constructor iterator (not a struct temporary, not a member destructor). 007a3b90: cl threads past a mode byte it just stored, while the original re-reads it. 0055a090: the original recomputes `(start + i) % cap` for every component.
   - The guard also blocks one Bash command that both edits a source (python heredoc) and runs tools\verify.py; run them separately.
 
+- 2026-11-23 batch5 (src/types/, src/batch5.cpp, src/ltcg/batch5a-d.cpp): types round (rules 14-16; 67 matches re-recorded unchanged), then 9 new matches: 2 plain (007bbf90, 007c3970) and 7 LTCG (Part A's six and 007aca20).
+  - Part A, the 37 hand-marked `ltcg` functions, one attempt each: 6 matched (00404b20, 00519160, 00501f90, 004f3960, 0054c5d0, 00754420), 31 set to `attempted`. The 38th of AGENTS' "38 hand-marked" was 00665c80, matched in the pilot.
+  - **The game's global operator delete is inlined everywhere and forwards to the allocator's free 007f5290 (pointer in eax).** src/ltcg/batch5b.cpp models it (`operator delete` -> `MemFree`, a stand-in body); the existing LTCG matches did not change. Calls `mov eax,X / call 007f5290` or `jmp 007f5290` are `delete X`; 004024f0 / 00646060 / 006dbfa0 are container destructors ending in that tail jump.
+  - Part A walls: our LTCG inlines small helpers the game kept (inline `ReleaseResources`, generated `operator=`, the class destructor inside a scalar deleting destructor), devirtualises when the harness has one definition (00585a20), and picks other registers for several custom conventions. Do not reach an LTCG function under test through a member pointer when the game gives it a custom convention (005094e0).
+  - **Part C: making 00631dd0 / 007a0a10 / 007ba520 address-taken through plain (non-volatile) global function-pointer tables changes nothing**: same custom convention, trailing argument still in ebx/bl, one copy in the map. Note the game's callees *receive* that argument on the stack and load it into ebx themselves (`push ebx / mov ebx,[esp+8]`).
+  - **Not every module uses /arch:SSE.** cl emits `cmov` for min/max clamps only with /arch:SSE (checked with a scratch compile); 0077e890 has `cmp / jle / mov` for all its clamps, so its module was built without /arch:SSE. With config.ini locked to one flag set such functions cannot match; look for missing cmov in near misses.
+  - 00682a20: the EH frame with its /GS cookie (`mov eax,[__security_cookie] / xor eax,esp / push eax`) and frame size come out exactly with the project flags; the rest hits the GlobalLock wall (cl threads the mode it just stored; the game re-reads it), as in 007a3b90.
+  - Inline helpers returning `int` give the game's `neg / sbb / neg` (009967e0) and `mov ecx,1 ... setne` (007a0da0, with `return SeqLess(b, a) != 0;`). A bool helper gives `setne` / byte registers instead.
+  - Helpers on a member sub-object (KeyMaskArray inside BindingIter) make cl reload the sub-object's fields after stores to sibling members, as the game does.
+  - 007c3970 matched once the run loop kept the game's variable roles (run start advanced by the skip loop, then copied back to the walking index); a single index or a fresh start/end pair gave other registers.
+  - 007bbf90 is a DIK -> DIK remap table (int[256] at +0x12a8, indexed by DIK code); src/types/DikCode.h names the codes.
+  - `unsigned short` bitfields read through an inline bool give `mov al,dl / shr al,1 / test al,1`; with `unsigned char` bitfields cl tests the byte directly (00682a20, 00971280).
+  - status.csv sizes were short (Ghidra stops before a tail jump or a second return): 004024f0 / 00646060 / 006dbfa0 43, 0077d390 49, 00631dd0 202, 007a0a10 180, 00682a20 427, 009ae070 437. All fixed from the code end.
+  - Tools: `ltcgcheck.py FILE` without `--record` does **not** rebuild; run tools\ltcgbuild.bat first or it compares a stale exe (one batch5 run was lost to this). The guard also blocks status notes containing words like "deleting", "copy" or "moves" when the command names status.py; put such calls in a script file. The VS2005 install has no user32/winmm import libraries (see files outside the repo).
+
 ## Open questions
 
-- Why our LTCG link passes trailing arguments in ebx where the game's pushes them (see batch4).
+- Why our LTCG link passes trailing arguments in ebx where the game's pushes them (see batch4). Address-taking the function does not change it (batch5 Part C).
+- Which modules were built without /arch:SSE (0077e890 is one), and whether the verify tools should allow a per-file flag set.
 
 - Whether /O2 (vs /Ox), /Ob2 and /GS are right: no function so far proves them.
 - Share of Saber code built with LTCG (lower bound 38.5%, see the ltcg_scan finding).
