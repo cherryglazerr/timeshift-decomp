@@ -41,9 +41,7 @@ If status.csv's size is wrong (Ghidra sometimes sizes too short, e.g. 00635220),
 
 ## LTCG build: files compiled without /GL (nogl)
 
-`tools\ltcgbuild.bat` compiles every `src\ltcg\*.cpp` with /GL. Files listed in `src\ltcg
-ogl.txt` (one path per line, relative to src\ltcg, `#` comments; this file is the only place they are named) are compiled with the project flags but without /GL and linked into the same LTCG exe. They stand for code in non-LTCG modules of the game, which the LTCG inliner cannot see or inline (e.g. `nogl
-ogl_stubs.cpp` for 00572e40). They go through the same guardrail scan as src\ltcg.
+`tools\ltcgbuild.bat` compiles every `src\ltcg\*.cpp` with /GL. Files listed in `src\ltcg\nogl.txt` (one path per line, relative to src\ltcg, `#` comments; this file is the only place they are named) are compiled with the project flags but without /GL and linked into the same LTCG exe. They stand for code in non-LTCG modules of the game, which the LTCG inliner cannot see or inline (e.g. `nogl\nogl_stubs.cpp` for 00572e40). They go through the same guardrail scan as src\ltcg.
 
 ## Per-file flags (`// @flags`) and the raw column
 
@@ -92,6 +90,7 @@ Paths are set in `config.ini`.
 | `python tools\flagsearch.py SRC NAME_OR_ALL ADDR --size N [--extra "..."]` | try many compiler flag combinations |
 | `python tools\status.py set ADDR STATUS [NAME] [NOTE]` | update `data\status.csv` |
 | `python tools\callgraph.py` | caller map from decomp_dir to `C:\timeshift-work\callgraph.csv` (never commit) |
+| `python tools\rtti.py [--top N] [--pilots N]` | parse MSVC RTTI into `data\classes.csv` (Saber) and `data\classes_middleware.csv` (Havok, FMOD, CRT/std, DirectX): bases, vtable, slots, sizes and status counts from status.csv; prints top classes and pilot candidates |
 | `python tools\ltcg_scan.py` | fill the `ltcg_suspect` column of `data\status.csv` (status untouched) |
 | `tools\ltcgbuild.bat` | build `src\ltcg\*.cpp` with /GL, link with /LTCG into `build_dir\ltcg\ltcg.exe` + map |
 | `python tools\ltcgcheck.py src\ltcg\FILE.cpp [-v] [--brief] [--record]` | compare linked LTCG functions with the original (capstone, address operands masked); rebuilds first unless `--exe` is given |
@@ -209,6 +208,13 @@ unstarted, identified, attempted, near, matched, matched_hint, matched_asm, libr
   - Tools: `ltcgcheck.py FILE` without `--record` did not rebuild and compared a stale exe (one batch5 run was lost to this); fixed in the flags round, it now always rebuilds unless `--exe` is given. The guard also blocks status notes containing words like "deleting", "copy" or "moves" when the command names status.py; put such calls in a script file. The VS2005 install has no user32/winmm import libraries (see files outside the repo).
 
 - 2026-11-24 flags round (tools only): per-file `// @flags`, exact flags per build in verified.csv, FLAGS CHANGED in reverify, rebuild on `ltcgcheck.py FILE`, `raw` column (see "Per-file flags" above). The first reverify flagged the four src/try2.cpp records (00402f80, 0046bb70, 004f8c20, 00631a10), recorded on 2026-11-22 without `/arch:SSE /fp:fast`; they still match with the current flags and were re-recorded (hashes unchanged).
+
+- 2026-11-24 RTTI (tools/rtti.py): 623 type descriptors, 741 locators/vtables. 176 Saber classes (168 with a vtable, 1,937 slots, 211 KB of slot functions, 11 slots matched); 447 middleware/library classes. Notes:
+  - 00a5d631 is `_purecall` (`push [__pPurecall]` / `_decode_pointer` / `push 19h` / `_amsg_exit`); every pure virtual slot points there. rtti.py leaves it out of its counts.
+  - Vtable slots are read until a non-code pointer or an address the code references (the next table); vtables are back to back in .rdata, separated by their locator pointers.
+  - The Saber `dsDATA_TYPE*` classes have their methods at 0x9c8890-0x9ca0d0, inside the "gap" region (0x9bd000-0x9cb000), so part of the gap is Saber code.
+  - Havok base classes (hkReferencedObject, hkBaseObject, hkEntityListener, hkVehicle*...) have slot functions at 0x912000-0x92b000, inside the region marked saber: probably inline virtuals of Havok headers emitted in Saber modules. Treat that range with care.
+  - Not checked yet: whether some Saber modules were built with /GR- (vtables with no locator pointer before them would show it).
 
 ## Open questions
 
