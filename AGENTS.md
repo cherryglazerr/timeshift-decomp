@@ -45,6 +45,15 @@ If status.csv's size is wrong (Ghidra sometimes sizes too short, e.g. 00635220),
 ogl.txt` (one path per line, relative to src\ltcg, `#` comments; this file is the only place they are named) are compiled with the project flags but without /GL and linked into the same LTCG exe. They stand for code in non-LTCG modules of the game, which the LTCG inliner cannot see or inline (e.g. `nogl
 ogl_stubs.cpp` for 00572e40). They go through the same guardrail scan as src\ltcg.
 
+## Per-file flags (`// @flags`) and the raw column
+
+- A source may carry one `// @flags FLAGS` line before its first `@match` (not in an `#include`). FLAGS may only use `/arch:SSE /arch:SSE2`, `/fp:precise /fp:fast /fp:strict`, `/O1 /O2 /Ox /Os /Ot`, `/Ob0 /Ob1 /Ob2`, `/Oi /Oi-`, `/Oy /Oy-`, `/GS /GS-`, `/Gy /Gy-`, `/GF /GF-`. Anything else, a second line, a line after the first `@match`, or an empty line is a scan violation.
+- The declared set replaces every allowed flag in config.ini for that file; the rest (`/c /EHsc /MT`) stays. So `// @flags /O2 /Ob2 /Oy /GS /Gy` builds without `/arch:SSE /fp:fast` (the way to try modules like 0077e890's).
+- build.bat and ltcgbuild.bat compile each file with its own set (tools\cfg.py SOURCE resolves it) and write the exact cl flags to `NAME.flags` next to the object (`build_dir\ltcg\NAME.flags`, `nogl_NAME.flags` for nogl files; /GL included). The verify tools record that string in verified.csv (LTCG adds ` | link /LTCG /OPT:NOREF /OPT:NOICF`). reverify.py reports FLAGS CHANGED when a rebuild's flags differ from the record.
+- The LTCG link accepts objects with mixed flag sets (scratch test: `/O1 /fp:precise` with `/O2 /arch:SSE /fp:fast`, both /GL; no error or warning).
+- `ltcgcheck.py FILE` always rebuilds first unless `--exe` is given (single-function mode `NAME ADDR` does not rebuild).
+- The scan counts raw-offset constructs per function: `char pad...[` arrays, `(char *)X + N` casts with an offset, and `*(T *)(...)` dereferences (comments ignored; counted like tags: in the function's segment, or file-wide before the first `@match` or in an include). `--record` writes `yes`/`no` to the `raw` column of verified.csv; reverify.py prints the number of raw records as an info line. It changes no status. Records made before 2026-11-24 have an empty `raw` until re-recorded; src/ltcg/batch5b.cpp's MemFree stand-in (`(char *)p + i`, before the first `@match`) makes every function in that file raw.
+
 ## Files outside the repo (never commit)
 
 `C:\timeshift-work\original\TimeShift.exe`, `C:\timeshift-work\libs\sp1\libcmt.lib` and `libcpmt.lib`, `C:\timeshift-work\ghidra\`, `C:\timeshift-work\build\`.
@@ -85,7 +94,7 @@ Paths are set in `config.ini`.
 | `python tools\callgraph.py` | caller map from decomp_dir to `C:\timeshift-work\callgraph.csv` (never commit) |
 | `python tools\ltcg_scan.py` | fill the `ltcg_suspect` column of `data\status.csv` (status untouched) |
 | `tools\ltcgbuild.bat` | build `src\ltcg\*.cpp` with /GL, link with /LTCG into `build_dir\ltcg\ltcg.exe` + map |
-| `python tools\ltcgcheck.py src\ltcg\FILE.cpp [-v] [--brief] [--record]` | compare linked LTCG functions with the original (capstone, address operands masked); `--record` rebuilds first |
+| `python tools\ltcgcheck.py src\ltcg\FILE.cpp [-v] [--brief] [--record]` | compare linked LTCG functions with the original (capstone, address operands masked); rebuilds first unless `--exe` is given |
 
 Ghidra output is exported to `decomp_dir` (config.ini, outside the repo, NEVER commit it: it is derived from the game). One file per function, `00463880.txt`.
 
@@ -197,12 +206,14 @@ unstarted, identified, attempted, near, matched, matched_hint, matched_asm, libr
   - 007bbf90 is a DIK -> DIK remap table (int[256] at +0x12a8, indexed by DIK code); src/types/DikCode.h names the codes.
   - `unsigned short` bitfields read through an inline bool give `mov al,dl / shr al,1 / test al,1`; with `unsigned char` bitfields cl tests the byte directly (00682a20, 00971280).
   - status.csv sizes were short (Ghidra stops before a tail jump or a second return): 004024f0 / 00646060 / 006dbfa0 43, 0077d390 49, 00631dd0 202, 007a0a10 180, 00682a20 427, 009ae070 437. All fixed from the code end.
-  - Tools: `ltcgcheck.py FILE` without `--record` does **not** rebuild; run tools\ltcgbuild.bat first or it compares a stale exe (one batch5 run was lost to this). The guard also blocks status notes containing words like "deleting", "copy" or "moves" when the command names status.py; put such calls in a script file. The VS2005 install has no user32/winmm import libraries (see files outside the repo).
+  - Tools: `ltcgcheck.py FILE` without `--record` did not rebuild and compared a stale exe (one batch5 run was lost to this); fixed in the flags round, it now always rebuilds unless `--exe` is given. The guard also blocks status notes containing words like "deleting", "copy" or "moves" when the command names status.py; put such calls in a script file. The VS2005 install has no user32/winmm import libraries (see files outside the repo).
+
+- 2026-11-24 flags round (tools only): per-file `// @flags`, exact flags per build in verified.csv, FLAGS CHANGED in reverify, rebuild on `ltcgcheck.py FILE`, `raw` column (see "Per-file flags" above). The first reverify flagged the four src/try2.cpp records (00402f80, 0046bb70, 004f8c20, 00631a10), recorded on 2026-11-22 without `/arch:SSE /fp:fast`; they still match with the current flags and were re-recorded (hashes unchanged).
 
 ## Open questions
 
 - Why our LTCG link passes trailing arguments in ebx where the game's pushes them (see batch4). Address-taking the function does not change it (batch5 Part C).
-- Which modules were built without /arch:SSE (0077e890 is one), and whether the verify tools should allow a per-file flag set.
+- Which modules were built without /arch:SSE (0077e890 is one). The tools now allow a per-file flag set (`// @flags`, see above); no function has used it yet.
 
 - Whether /O2 (vs /Ox), /Ob2 and /GS are right: no function so far proves them.
 - Share of Saber code built with LTCG (lower bound 38.5%, see the ltcg_scan finding).

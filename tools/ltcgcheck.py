@@ -1,16 +1,19 @@
 r"""Compare functions in the linked LTCG pilot exe with the original, instruction by instruction.
 
 Usage:
-  python tools\ltcgcheck.py src\ltcg\FILE.cpp            check every @match line in the file
+  python tools\ltcgcheck.py src\ltcg\FILE.cpp            rebuild (tools\ltcgbuild.bat), then check
+                                                         every @match line in the file
   python tools\ltcgcheck.py NAME_PART ADDRESS [--size N]  check one function
 Options:
-  --exe PATH   linked exe   (default: build_dir\ltcg\ltcg.exe, made by tools\ltcgbuild.bat)
+  --exe PATH   linked exe   (default: build_dir\ltcg\ltcg.exe, made by tools\ltcgbuild.bat);
+               with --exe, file mode does not rebuild
   --map PATH   its map file (default: build_dir\ltcg\ltcg.map)
   -v           print both listings side by side
   --brief      only the result lines, and for each mismatch the first differing
                instruction with 3 instructions of context
   --record     rebuild with tools\ltcgbuild.bat, then for every match write
-               data\verified.csv (with the flags and cl version) and data\symbols.csv
+               data\verified.csv (with the file's exact flags, the cl version and
+               raw = yes/no, see tools\match.py) and data\symbols.csv
                and set the status (matched, or matched_asm / matched_hint when tagged);
                a match whose symbols conflict with data\symbols.csv (see
                tools\symcheck.py) is refused
@@ -302,8 +305,18 @@ def report(r, addr, size, verbose=False, brief=False):
             print('    %-58s | %s' % (l[:58], rr))
 
 
-def ltcg_flags(cfg):
-    return cfg['compiler']['flags'] + ' /GL | link /LTCG /OPT:NOREF /OPT:NOICF'
+LINK_FLAGS = ' | link /LTCG /OPT:NOREF /OPT:NOICF'
+
+
+def ltcg_flags(cfg, src):
+    """The exact flags the last tools\\ltcgbuild.bat compiled src with (from the NAME.flags
+    file it writes per object; nogl_NAME.flags for a file listed in nogl.txt), plus the
+    link flags; None when the build left no flags file for src."""
+    bdir = os.path.join(cfg['paths']['build_dir'], 'ltcg')
+    name = os.path.splitext(os.path.basename(src))[0]
+    nogl = os.path.normcase(os.path.abspath(src)) in {os.path.normcase(p) for p in nogl_sources()}
+    f = match.flags_used(os.path.join(bdir, ('nogl_' if nogl else '') + name + '.flags'))
+    return f + LINK_FLAGS if f else None
 
 
 NOGL_LIST = os.path.join(tslib.ROOT, 'src', 'ltcg', 'nogl.txt')
@@ -358,7 +371,9 @@ def main():
         return 2
     if not scan_all_ltcg():
         return 3
-    if rec and not build():
+    file_mode = a[0].lower().endswith('.cpp')
+    # file mode always compares a fresh build, unless an exe is named with --exe
+    if (rec or (file_mode and '--exe' not in a)) and not build():
         print('tools\\ltcgbuild.bat failed; run it to see the messages.')
         return 1
     bdir = os.path.join(cfg['paths']['build_dir'], 'ltcg')
@@ -372,10 +387,15 @@ def main():
     orig_img = Image(cfg['paths']['exe'], original=True)
     ours = Image(exe)
     syms = read_map(mp)
-    src, hints = None, {}
-    if a[0].lower().endswith('.cpp'):
+    src, hints, raws, flags = None, {}, {}, None
+    if file_mode:
         src = a[0]
         _, hints = match.scan_source(src, quiet=True)
+        raws = match.raw_counts(src)
+        flags = ltcg_flags(cfg, src)
+        if rec and not flags:
+            print('The LTCG build left no flags file for %s; cannot record the flags.' % src)
+            return 1
         jobs = [(int(ad, 16), sz, part, fr) for _, ad, sz, part, fr in match.marks(src)]
     else:
         if rec:
@@ -417,7 +437,9 @@ def main():
                     refused.append((key, part, clash))
                     continue
                 stt = match.match_status(h)
-                match.record(key, stt, 'ltcg', src, part, size, r['hash'], ltcg_flags(cfg), h, clv)
+                match.record(key, stt, 'ltcg', src, part, size, r['hash'], flags, h, clv, raws.get(idx, 0))
+                if raws.get(idx):
+                    print('    raw-offset constructs: %d (recorded raw=yes)' % raws[idx])
                 symcheck.replace(key, pairs)
                 match.apply_result(rows, key, stt, friendly or part)
                 n_rec += 1

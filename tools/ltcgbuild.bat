@@ -1,8 +1,12 @@
 @echo off
 rem Whole-program (LTCG) pilot build.
-rem Compiles every src\ltcg\*.cpp with the project flags plus /GL (and the files listed in
-rem src\ltcg\nogl.txt with the project flags only), generates a stub main,
-rem and links everything with /LTCG into %TS_BUILD%\ltcg\ltcg.exe with a map file.
+rem Compiles every src\ltcg\*.cpp with its flags plus /GL (and the files listed in
+rem src\ltcg\nogl.txt with their flags only), generates a stub main (config.ini flags plus
+rem /GL), and links everything with /LTCG into %TS_BUILD%\ltcg\ltcg.exe with a map file.
+rem A file's flags are config.ini [compiler] flags, or its own set when it has a
+rem // @flags line (tools\cfg.py, tools\match.py). The exact cl flags of each object are
+rem written to %TS_BUILD%\ltcg\NAME.flags (nogl files: nogl_NAME.flags), read by
+rem tools\ltcgcheck.py and tools\reverify.py.
 rem
 rem Each src\ltcg\NAME.cpp must define   void LTCG_ROOTS_NAME();
 rem which references the file's top-level functions the way the game does (for example
@@ -15,7 +19,7 @@ for /f "usebackq tokens=1,* delims==" %%a in (`python "%~dp0cfg.py"`) do set "%%
 set "SRCDIR=%~dp0..\src\ltcg"
 set "OUT=%TS_BUILD%\ltcg"
 if not exist "%OUT%" mkdir "%OUT%"
-del /q "%OUT%\*.obj" "%OUT%\ltcg.exe" "%OUT%\ltcg.map" "%OUT%\ltcg.clver" 2>nul
+del /q "%OUT%\*.obj" "%OUT%\*.flags" "%OUT%\ltcg.exe" "%OUT%\ltcg.map" "%OUT%\ltcg.clver" 2>nul
 rem cl and link are called by full path, after tools\vcenv.bat has checked their versions.
 call "%~dp0vcenv.bat"
 if errorlevel 1 exit /b 1
@@ -39,12 +43,23 @@ for %%f in ("%SRCDIR%\*.cpp") do >> "%STUB%" echo     LTCG_ROOTS_%%~nf^(^);
 >> "%STUB%" echo     return 0;
 >> "%STUB%" echo }
 
-rem ---- compile with /GL ----
-for %%f in ("%SRCDIR%\*.cpp" "%STUB%") do (
-  "!TS_CL!" /nologo %TS_FLAGS% /GL %TS_INCLUDES% /Fo"%OUT%\%%~nf.obj" "%%~ff"
+rem ---- compile with /GL, each file with its own flags ----
+for %%f in ("%SRCDIR%\*.cpp") do (
+  set "F_TS_FLAGS="
+  set "F_TS_FLAGERR="
+  for /f "usebackq tokens=1,* delims==" %%a in (`python "%~dp0cfg.py" "%%~ff"`) do set "F_%%a=%%b"
+  if defined F_TS_FLAGERR (
+    echo %%~nxf has an invalid // @flags line; run python tools\ltcgcheck.py on it to see why.
+    exit /b 1
+  )
+  "!TS_CL!" /nologo !F_TS_FLAGS! /GL %TS_INCLUDES% /Fo"%OUT%\%%~nf.obj" "%%~ff"
   if errorlevel 1 exit /b 1
+  > "%OUT%\%%~nf.flags" echo !F_TS_FLAGS! /GL
   set "OBJS=!OBJS! "%OUT%\%%~nf.obj""
 )
+"%TS_CL%" /nologo %TS_FLAGS% /GL %TS_INCLUDES% /Fo"%OUT%\ltcg_stub_main.obj" "%STUB%"
+if errorlevel 1 exit /b 1
+set "OBJS=!OBJS! "%OUT%\ltcg_stub_main.obj""
 
 rem ---- compile the files listed in src\ltcg\nogl.txt WITHOUT /GL ----
 rem nogl.txt is the only place that names such files (one path per line, relative to src\ltcg;
@@ -56,13 +71,23 @@ if exist "%NOGL%" (
       echo src\ltcg\nogl.txt lists a missing file: %%l
       exit /b 1
     )
-    "!TS_CL!" /nologo %TS_FLAGS% %TS_INCLUDES% /Fo"%OUT%\nogl_%%~nl.obj" "%SRCDIR%\%%l"
+    set "F_TS_FLAGS="
+    set "F_TS_FLAGERR="
+    for /f "usebackq tokens=1,* delims==" %%a in (`python "%~dp0cfg.py" "%SRCDIR%\%%l"`) do set "F_%%a=%%b"
+    if defined F_TS_FLAGERR (
+      echo %%l has an invalid // @flags line; run python tools\ltcgcheck.py on it to see why.
+      exit /b 1
+    )
+    "!TS_CL!" /nologo !F_TS_FLAGS! %TS_INCLUDES% /Fo"%OUT%\nogl_%%~nl.obj" "%SRCDIR%\%%l"
     if errorlevel 1 exit /b 1
+    > "%OUT%\nogl_%%~nl.flags" echo !F_TS_FLAGS!
     set "OBJS=!OBJS! "%OUT%\nogl_%%~nl.obj""
   )
 )
 
 rem ---- link with LTCG ----
+rem Objects compiled with different flag sets go into the same link; if link rejects
+rem the mix it fails here and the build stops (no workaround).
 "%TS_LINK%" /nologo /LTCG /MAP:"%OUT%\ltcg.map" /OPT:NOREF /OPT:NOICF /INCREMENTAL:NO /SUBSYSTEM:CONSOLE /OUT:"%OUT%\ltcg.exe" %OBJS%
 if errorlevel 1 exit /b 1
 rem The compiler banner, read by tools\ltcgcheck.py --record for data\verified.csv.

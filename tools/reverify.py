@@ -19,13 +19,16 @@ matched_hint or matched_asm in data\status.csv it reports:
                      is not exactly the recorded size, or (for every record, independent
                      of data\status.csv) the original bytes after address+size up to the
                      next 16-byte boundary are not all int3/nop padding
+  FLAGS CHANGED      the flags the source was just rebuilt with (config.ini, or its own
+                     // @flags line) differ from the flags in its record
   bytes changed      still matches, but the compiled bytes' hash differs (informational)
   NO SYMBOL RECORD   no rows in data\symbols.csv for the function
   SYMBOLS CHANGED    the symbols the rebuilt function refers to (or their original
                      addresses) differ from its rows in data\symbols.csv
   SYMBOL CONFLICT    data\symbols.csv pairs one name with two addresses, or one address
                      with two names (tools\symcheck.py)
-Info lines also name records whose cl is empty or differs from the current build's cl.
+Info lines also name records whose cl is empty or differs from the current build's cl,
+and give the number of records with raw=yes (raw-offset constructs; no status change).
 It also reports source files that fail the guardrail scan or do not build.
 It changes nothing, except with --backfill-symbols: then functions that re-verify and
 have no rows in data\symbols.csv get them from the fresh build (one-off migration).
@@ -133,6 +136,17 @@ def main():
         if sz:
             problems.append((addr, rec['source'], sz))
             continue
+        # the flags the file was just rebuilt with (config.ini, or its own // @flags line)
+        if rec['kind'] == 'obj':
+            have_build = rec['source'] in built
+            now = match.flags_used(os.path.splitext(built[rec['source']])[0] + '.flags') if have_build else None
+        else:
+            have_build = ltcg_ok
+            now = ltcgcheck.ltcg_flags(cfg, src) if ltcg_ok else None
+        if have_build and now != ' '.join(rec.get('flags', '').split()):
+            problems.append((addr, rec['source'], 'FLAGS CHANGED: recorded "%s", rebuilt with "%s"'
+                             % (rec.get('flags', ''), now or '(no flags file)')))
+            bad = True
         if rec['kind'] == 'obj':
             obj = built.get(rec['source'])
             if obj is None:
@@ -219,6 +233,11 @@ def main():
         problems.append(('-', 'data/symbols.csv', 'SYMBOL CONFLICT: ' + t))
     for a in stale:
         infos.append((a, 'data/symbols.csv', 'stale rows (no record in data/verified.csv; ignored)'))
+
+    n_raw = sum(1 for r in recs.values() if r.get('raw') == 'yes')
+    n_noraw = sum(1 for r in recs.values() if r.get('raw') not in ('yes', 'no'))
+    infos.append(('-', 'data/verified.csv', '%d raw record(s) (raw=yes: raw-offset constructs)%s'
+                  % (n_raw, '; %d record(s) predate the raw column' % n_noraw if n_noraw else '')))
 
     print('Re-verified %d of %d matched/matched_hint/matched_asm functions.' % (n_ok, len(todo)))
     for a, s, m in infos:

@@ -11,7 +11,9 @@ NAME_PART is any piece of the compiler's decorated name that identifies the func
 --record   for every exact match, write data\verified.csv (source and byte hashes) and
            data\symbols.csv (symbols referenced, with their original addresses), and set
            the status to matched (or, for a tagged function, matched_asm / matched_hint; see
-           tools\match.py). The record holds the flags and the cl version of the build.
+           tools\match.py). The record holds the exact flags of the build (config.ini, or
+           the file's own  // @flags  line), the cl version, and raw = yes/no (raw-offset
+           constructs in the function, see tools\match.py; this changes no status).
            A match whose symbols conflict with data\symbols.csv (one name, two addresses, or
            one address, two names; see tools\symcheck.py) is refused and not recorded.
 --brief    print only the result table, and for each mismatch the first differing
@@ -81,7 +83,12 @@ def main():
         return 2
     exe = tslib.original_exe(cfg)
     rows = status.load()
-    flags = cfg['compiler']['flags']
+    flags = match.flags_used(os.path.splitext(obj)[0] + '.flags')
+    if rec and not flags:
+        print('\nThe build left no flags file (%s); cannot record the flags.'
+              % (os.path.splitext(obj)[0] + '.flags'))
+        return 1
+    raws = match.raw_counts(src)
     ok = n_hint = n_rec = 0
     refused = []                # (address, name part, conflict texts): matched but not recorded
     failed = {}                # address -> result text (one attempt per address per run)
@@ -117,7 +124,10 @@ def main():
                     continue
                 data, mask = obj_function(obj, part)
                 stt = match.match_status(h)
-                match.record(addr, stt, 'obj', src, part, size, match.sha256_masked(data, mask), flags, h, clv)
+                match.record(addr, stt, 'obj', src, part, size, match.sha256_masked(data, mask), flags, h, clv,
+                             raws.get(idx, 0))
+                if raws.get(idx):
+                    print('%-10s       raw-offset constructs: %d (recorded raw=yes)' % (addr, raws[idx]))
                 symcheck.replace(addr, pairs)
                 match.apply_result(rows, addr, stt, friendly or part)
                 n_rec += 1

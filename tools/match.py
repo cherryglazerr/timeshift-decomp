@@ -17,10 +17,25 @@ string literals are read for the byte-string check):
   more hex/octal escapes                allowed only when the line where the initialiser or
                                         string starts is tagged  // ASM_ALLOWED: reason
   noinline                              allowed only on a line tagged  // HINT: reason
+  // @flags FLAGS                       at most one such line, before the first @match line,
+                                        in the source file itself (not in an #include); FLAGS
+                                        holds one or more of ALLOWED_FLAGS and nothing else
 A function whose segment (from its @match line to the next @match line) holds a tagged
 line, or any function in a file with a tagged line before its first @match line or in an
 #include (local "..." or <...> found in include_dirs), gets a tagged status: matched_asm
 when any of its tags is ASM_ALLOWED, else matched_hint; never plain matched.
+
+Per-file flags (file_flags): a valid  // @flags FLAGS  line replaces every ALLOWED_FLAGS
+member of config.ini [compiler] flags for that file; the other config flags (/c /EHsc /MT)
+stay. So  // @flags /O2 /Ob2 /Oy /GS /Gy  builds without /arch:SSE and /fp:fast.
+
+Raw-offset constructs (raw_counts), counted per function and written to the raw column of
+data\verified.csv (yes/no); they change no status:
+  char pad...[      arrays named pad
+  (char *)X + N     char-pointer casts with an offset added or subtracted
+  *(T *)(...)       dereference of a cast to a parenthesised expression
+Counted like tags: in the function's segment, or file-wide before the first @match line or
+in an #include.
 """
 import csv, datetime, hashlib, os, re, struct, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -29,7 +44,7 @@ import tslib
 VERIFIED = os.path.join(tslib.ROOT, 'data', 'verified.csv')
 ATTEMPTS = os.path.join(tslib.ROOT, 'data', 'attempts.csv')
 VFIELDS = ['address', 'status', 'kind', 'source', 'symbol', 'size', 'source_sha256',
-           'bytes_sha256', 'flags', 'cl', 'hint', 'date']
+           'bytes_sha256', 'flags', 'cl', 'hint', 'date', 'raw']
 MATCHED = ('matched', 'matched_hint', 'matched_asm')
 AFIELDS = ['address', 'attempts', 'last_result']
 ATTEMPT_CAP = 6
@@ -46,6 +61,19 @@ BYTE_ARRAY_MIN = 16
 LITERALS = re.compile(r'"(?:\\.|[^"\\\n])*"|\'(?:\\.|[^\'\\\n])+\'')
 ESCAPE = re.compile(r'\\(?:x[0-9a-fA-F]+|[0-7]{1,3})')
 INT_OR_CHAR = re.compile(r"^[-+]?\s*(?:0[xX][0-9a-fA-F]+|\d+)[uUlLiI0-9]*$|^'[^']*'$")
+FLAGS_LINE = re.compile(r'^\s*//\s*@flags\b(.*)$')
+ALLOWED_FLAGS = ('/arch:SSE', '/arch:SSE2', '/fp:precise', '/fp:fast', '/fp:strict',
+                 '/O1', '/O2', '/Ox', '/Os', '/Ot', '/Ob0', '/Ob1', '/Ob2', '/Oi', '/Oi-',
+                 '/Oy', '/Oy-', '/GS', '/GS-', '/Gy', '/Gy-', '/GF', '/GF-')
+RAW_PATTERNS = (
+    ('char pad[', re.compile(r'\bchar\s+pad\w*\s*\[')),
+    ('(char *) + offset', re.compile(
+        r'\(\s*(?:const\s+)?(?:unsigned\s+|signed\s+)?char\s*(?:const\s*)?\*\s*\)\s*'
+        r'(?:\w+(?:\s*(?:->|\.)\s*\w+)*|\([^()]*\))\s*\)?\s*(?:\+(?![+=])|-(?![-=>]))\s*\w')),
+    ('*(T *)(...)', re.compile(
+        r'\*\s*\(\s*(?:(?:const|volatile|unsigned|signed|struct|class)\s+)*[A-Za-z_][\w:<>, ]*?'
+        r'\s*\*+\s*(?:const\s*)?\)\s*\(')),
+)
 BYTE_TYPE = re.compile(r'\b(?:char|BYTE|UCHAR|CHAR|INT8|UINT8|uint8_t|int8_t|__int8)\b')
 
 
@@ -155,7 +183,107 @@ def marks(path):
     return out
 
 
-def _scan_file(path, seen):
+def _resolve_include(path, inc):
+    """Path of the file an #include match names, or None when it is not found locally:
+    "..." looks next to the file first, then in include_dirs; <...> only in include_dirs."""
+    name = inc.group(2)
+    cands = [os.path.join(os.path.dirname(path), name)] if inc.group(1) == '"' else []
+    cfg = tslib.load_config()
+    cands += [os.path.join(d.strip(), name) for d in cfg['paths'].get('include_dirs', '').split(';') if d.strip()]
+    for c in cands:
+        if os.path.exists(c):
+            return c
+    return None
+
+
+def flag_lines(path):
+    """[(line number, [tokens])] for every  // @flags  line of one file."""
+    out = []
+    with open(path, errors='replace') as f:
+        for ln, line in enumerate(f, 1):
+            m = FLAGS_LINE.match(line)
+            if m:
+                out.append((ln, m.group(1).split()))
+    return out
+
+
+def _flag_violations(path, top):
+    """[(path, line, word, text)] for misplaced or invalid  // @flags  lines."""
+    fl = flag_lines(path)
+    if not top:
+        return [(path, ln, '@flags in an #include', '// @flags ' + ' '.join(t)) for ln, t in fl]
+    ms = marks(path)
+    viol = []
+    for k, (ln, toks) in enumerate(fl):
+        txt = '// @flags ' + ' '.join(toks)
+        if k > 0:
+            viol.append((path, ln, 'second @flags line', txt))
+        if ms and ln > ms[0][0]:
+            viol.append((path, ln, '@flags after the first @match', txt))
+        if not toks:
+            viol.append((path, ln, '@flags without flags', txt))
+        for t in toks:
+            if t not in ALLOWED_FLAGS:
+                viol.append((path, ln, 'flag not allowed: ' + t, txt))
+    return viol
+
+
+def flag_errors(path):
+    """Texts of the @flags violations of a source file (empty when its flags are valid)."""
+    return ['%s:%d %s' % (os.path.relpath(f, tslib.ROOT), ln, w)
+            for f, ln, w, _ in _flag_violations(os.path.abspath(path), True)]
+
+
+def file_flags(path, default):
+    """The cl flags for one source file: `default` (config.ini [compiler] flags) when it has
+    no @flags line, else the default flags that are not in ALLOWED_FLAGS followed by the
+    declared ones. Assumes a valid @flags line (see flag_errors)."""
+    fl = flag_lines(path)
+    if not fl:
+        return default
+    keep = [t for t in default.split() if t not in ALLOWED_FLAGS]
+    return ' '.join(keep + fl[0][1])
+
+
+def _raw_hits(path, seen):
+    """[(line, kind)] raw-offset constructs in one file (code only); hits inside local
+    includes are returned with line 0 (file-wide)."""
+    path = os.path.abspath(path)
+    if path in seen:
+        return []
+    seen.add(path)
+    with open(path, errors='replace') as f:
+        raw = f.read()
+    text = '\n'.join(_code_lines(raw))
+    hits = []
+    for kind, pat in RAW_PATTERNS:
+        for m in pat.finditer(text):
+            hits.append((text.count('\n', 0, m.start()) + 1, kind))
+    code = text.split('\n')
+    for k, rl in enumerate(raw.split('\n')):
+        inc = INCLUDE.match(rl)
+        if inc and k < len(code) and code[k].strip():
+            c = _resolve_include(path, inc)
+            if c:
+                hits += [(0, kd) for _, kd in _raw_hits(c, seen)]
+    return hits
+
+
+def raw_counts(path):
+    """{@match index: number of raw-offset constructs} for a source file."""
+    ms = marks(path)
+    counts = {i: 0 for i in range(len(ms))}
+    for ln, _kind in _raw_hits(path, set()):
+        if ln == 0 or not ms or ln < ms[0][0]:
+            targets = range(len(ms))
+        else:
+            targets = [max(i for i, m in enumerate(ms) if m[0] <= ln)]
+        for i in targets:
+            counts[i] += 1
+    return counts
+
+
+def _scan_file(path, seen, top=True):
     """Return (violations, tags) for one file and its local includes.
     tags: [(line, kind, reason, file)] for tagged forbidden lines."""
     path = os.path.abspath(path)
@@ -166,7 +294,7 @@ def _scan_file(path, seen):
         raw = f.read()
     raw_lines = raw.split('\n')
     code = _code_lines(raw)
-    viol, tags = [], []
+    viol, tags = _flag_violations(path, top), []
     for k, line in enumerate(code):
         rl = raw_lines[k] if k < len(raw_lines) else ''
         for words, tag, kind in ((ASM_WORDS, ASM_TAG, 'asm'), (SEG_WORDS, ASM_TAG, 'asm'),
@@ -181,18 +309,12 @@ def _scan_file(path, seen):
                 viol.append((path, k + 1, m.group(1), rl.strip()))
         inc = INCLUDE.match(rl)
         if inc and line.strip():                # not inside a comment
-            # "..." looks next to the file first, then in include_dirs; <...> only in include_dirs
-            name = inc.group(2)
-            cands = [os.path.join(os.path.dirname(path), name)] if inc.group(1) == '"' else []
-            cfg = tslib.load_config()
-            cands += [os.path.join(d.strip(), name) for d in cfg['paths'].get('include_dirs', '').split(';') if d.strip()]
-            for c in cands:
-                if os.path.exists(c):
-                    v2, t2 = _scan_file(c, seen)
-                    viol += v2
-                    # a tag inside an include applies to the whole including file
-                    tags += [(0, kd, r, f) for _, kd, r, f in t2]
-                    break
+            c = _resolve_include(path, inc)
+            if c:
+                v2, t2 = _scan_file(c, seen, top=False)
+                viol += v2
+                # a tag inside an include applies to the whole including file
+                tags += [(0, kd, r, f) for _, kd, r, f in t2]
     for ln, what in _byte_arrays(raw):
         rl = raw_lines[ln - 1] if ln - 1 < len(raw_lines) else ''
         t = ASM_TAG.search(rl)
@@ -214,7 +336,8 @@ def scan_source(path, quiet=False):
         print('Inline assembly, code placed by section and raw code bytes are not a match. If one is')
         print('genuinely in the original source, tag the line with  // ASM_ALLOWED: reason  (or, for')
         print('noinline,  // HINT: reason ); the function is then recorded as matched_asm (or')
-        print('matched_hint), never as matched.')
+        print('matched_hint), never as matched. A // @flags line may appear once, before the first')
+        print('@match line, with only these flags: ' + ' '.join(ALLOWED_FLAGS))
     ms = marks(path)
     hints = {i: [] for i in range(len(ms))}
     me = os.path.abspath(path)
@@ -277,15 +400,27 @@ def cl_version(banner_path):
     return m.group(1) if m else None
 
 
-def record(address, status, kind, source, symbol, size, bytes_sha, flags, hint, cl):
-    """Write (or replace) the verification record for one address."""
+def flags_used(flags_path):
+    """The exact cl flags a build wrote next to its output (build.bat: NAME.flags beside
+    NAME.obj; ltcgbuild.bat: NAME.flags per object in build_dir\\ltcg), or None if missing."""
+    try:
+        with open(flags_path, errors='replace') as f:
+            t = ' '.join(f.read().split())
+    except OSError:
+        return None
+    return t or None
+
+
+def record(address, status, kind, source, symbol, size, bytes_sha, flags, hint, cl, raw):
+    """Write (or replace) the verification record for one address. raw: the number of
+    raw-offset constructs in the function (written as yes/no)."""
     assert status in MATCHED
     assert cl, 'the cl version is required'
     recs = load_verified()
     recs[address] = dict(address=address, status=status, kind=kind, source=relsrc(source),
                          symbol=symbol, size=str(size), source_sha256=sha256_file(source),
                          bytes_sha256=bytes_sha, flags=flags, cl=cl, hint=' | '.join(hint),
-                         date=datetime.date.today().isoformat())
+                         date=datetime.date.today().isoformat(), raw='yes' if raw else 'no')
     with open(VERIFIED, 'w', newline='') as f:
         w = csv.DictWriter(f, VFIELDS, restval='')
         w.writeheader()
