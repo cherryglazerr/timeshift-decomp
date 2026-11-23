@@ -34,9 +34,10 @@ Three CRT functions differ from the SP1 lib by one constant each and are unexpla
 
 ## Size rule (verify.py, ltcgcheck.py in both modes, reverify.py)
 
-A match counts only when both hold; otherwise it is a failed attempt and is never recorded:
+A match counts only when all three hold; otherwise it is a failed attempt and is never recorded:
 1. The `@match` SIZE equals the size in data/status.csv, or is smaller and the original bytes from ADDR+SIZE to ADDR+status size are all 0xCC/0x90 padding (at most 15 bytes).
 2. Our compiled function, without trailing 0xCC/0x90 padding, is exactly SIZE bytes. It is never cut down to SIZE (until 2026-11-22 it was, which hid two 2-byte-short `@match` sizes).
+3. Tail rule: the original bytes from ADDR+SIZE to the next 16-byte boundary are 0xCC/0x90 padding, and the last instruction of the original range is a terminator (`ret`, `ret imm16`, `jmp`, `int3`) or a `call` followed by padding. The instruction check applies even when the range ends exactly on a 16-byte boundary.
 If status.csv's size is wrong (Ghidra sometimes sizes too short, e.g. 00635220), fix status.csv with evidence first; never shrink `@match` SIZE to fit. reverify.py reports a record that breaks the rule as SIZE MISMATCH, and prints an info line for records whose `cl` is empty or differs from the current build's cl.
 
 ## LTCG build: files compiled without /GL (nogl)
@@ -50,7 +51,8 @@ If status.csv's size is wrong (Ghidra sometimes sizes too short, e.g. 00635220),
 - build.bat and ltcgbuild.bat compile each file with its own set (tools\cfg.py SOURCE resolves it) and write the exact cl flags to `NAME.flags` next to the object (`build_dir\ltcg\NAME.flags`, `nogl_NAME.flags` for nogl files; /GL included). The verify tools record that string in verified.csv (LTCG adds ` | link /LTCG /OPT:NOREF /OPT:NOICF`). reverify.py reports FLAGS CHANGED when a rebuild's flags differ from the record.
 - The LTCG link accepts objects with mixed flag sets (scratch test: `/O1 /fp:precise` with `/O2 /arch:SSE /fp:fast`, both /GL; no error or warning).
 - `ltcgcheck.py FILE` always rebuilds first unless `--exe` is given (single-function mode `NAME ADDR` does not rebuild).
-- The scan counts raw-offset constructs per function: `char pad...[` arrays, `(char *)X + N` casts with an offset, and `*(T *)(...)` dereferences (comments ignored; counted like tags: in the function's segment, or file-wide before the first `@match` or in an include). `--record` writes `yes`/`no` to the `raw` column of verified.csv; reverify.py prints the number of raw records as an info line. It changes no status. Records made before 2026-11-24 have an empty `raw` until re-recorded; src/ltcg/batch5b.cpp's MemFree stand-in (`(char *)p + i`, before the first `@match`) makes every function in that file raw.
+- The scan counts raw-offset constructs per function: `char pad...[` arrays, `(char *)X + N` casts with an offset, and `*(T *)(...)` dereferences (comments ignored; counted only inside the function's own segment, from its `@match` line to the next one; code before the first `@match` and included headers do not count). `--record` writes `yes`/`no` to the `raw` column of verified.csv; reverify.py prints the number of raw records as an info line. It changes no status. Records made before 2026-11-24 have an empty `raw` until re-recorded. Until the 2026-11-24 tools round, constructs before the first `@match` or in includes counted for every function in the file (src/ltcg/batch5b.cpp's MemFree stand-in made all its functions raw); they no longer do.
+- `@match` lines: a line counts only when, after leading whitespace, it starts with `//` followed by `@match`. A `@match` token anywhere else is ignored, so a parked line such as `// (near, parked) @match ...` is no longer checked.
 
 ## Files outside the repo (never commit)
 
@@ -70,7 +72,7 @@ Paths are set in `config.ini`.
 8. Keep a short note of every non-obvious finding (compiler quirks, struct layouts) in this file or in `docs/`.
 9. Only the verify tools may mark a match. `matched`/`matched_hint` need a record in `data/verified.csv`, which `verify.py --record` / `ltcgcheck.py --record` write from a fresh build (source SHA-256 + compiled-byte SHA-256). `status.py set ... matched` refuses without one.
 10. No inline assembly or placed code: `__asm`, `_asm`, `_emit`, `naked`, `__declspec(allocate)`, `#pragma section` / `code_seg` (also as `__pragma`), and long byte-array initialisers or escaped byte strings (16+ literals/escapes) are rejected unless the line carries `// ASM_ALLOWED: reason`; such functions record as `matched_asm`. `noinline` is rejected unless the line carries `// HINT: reason`; such functions record as `matched_hint`. Neither is ever plain `matched`. A tag before the first `@match` line or inside an `#include` applies to the whole file.
-11. At most 6 failed attempts per function (each verify run counts once per address, in `data/attempts.csv`); the tools then set it to `near`. Move on.
+11. At most 6 failed attempts per function (each verify run counts once per address, in `data/attempts.csv`); the tools then set it to `near`. Move on. A failed run counts only when the function's own source segment (its `@match` line to the next `@match` line, CRLF normalised) differs from the segment at its last counted attempt (`src_hash` column), so re-running unchanged source never counts. This holds in verify.py and in both ltcgcheck.py modes; in `NAME ADDR` mode the segment for ADDR is looked up in src\ltcg\*.cpp and the nogl.txt files.
 12. Run `python tools\reverify.py` at the end of each batch; it must say "All good" before committing.
 13. The verify tools, `data/verified.csv` and the lock itself are protected by `.claude/settings.json` (deny rules + `.claude/hooks/guard_tools.py`). Only the user lifts that block.
 14. Typed members only, never fixed offsets: code reaches data through declared struct members, never through casts such as `*(int *)((char *)this + 0x28)`.
@@ -239,6 +241,8 @@ unstarted, identified, attempted, near, matched, matched_hint, matched_asm, libr
   - Tools: to park a failing line, remove the `@match` token (the regex matches anywhere in the line); parked lines widen the previous segment, so a later tag can spill into it. Check recorded functions with the re-verify tool, not a file run of the LTCG checker: a file run counts an attempt for every unrecorded failing line in it (batch5a/5b lines were counted this way in batch6 and batch7).
   - status.csv size short again: 00780670 is 49 bytes (tail jmp), not 46.
   - Walls: KeyOff 007beb90 (game loads the stream into eax, ours esi; same size); GAMESPY constructor 0077f7b0 (no `and esp,-8` frame in our link); txmTEXTURE constructor (game passes this on the stack); 00763ff0 (game passes path in ecx).
+
+- 2026-11-24 tools round: attempts count only when the function's source segment changed (`src_hash` in data/attempts.csv); `@match` only at the start of a `//` comment line; tail rule (last original instruction is a terminator); raw counted only inside a function's own segment; reverify prints a table of flag sets by address range. data/attempts.csv cleaned: 34 rows inflated by repeated or mistaken runs set to 1 (every one had at least one real attempt): the 7 unrecorded batch5a and 13 unrecorded batch5b functions (Part A attempts, then counted again by later file runs), the 9 BUFFER_FMOD functions of the run after the failed sed, the 4 GAMESPY functions and vf09 00764540 of the parked-line mistake. Statuses were not changed. All 127 records pass the tail rule and keep every `@match` line.
 
 ## Open questions
 

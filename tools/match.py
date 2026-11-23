@@ -34,8 +34,21 @@ data\verified.csv (yes/no); they change no status:
   char pad...[      arrays named pad
   (char *)X + N     char-pointer casts with an offset added or subtracted
   *(T *)(...)       dereference of a cast to a parenthesised expression
-Counted like tags: in the function's segment, or file-wide before the first @match line or
-in an #include.
+Counted only inside the function's own segment (its @match line up to the next @match line);
+code before the first @match line and included headers are not counted.
+
+@match lines: a line is an @match line only when, after leading whitespace, it starts with
+// followed by @match (marks()). A @match token anywhere else (in code, inside another comment,
+after other text) is ignored.
+
+Attempts (bump_attempt): data\attempts.csv keeps, per address, the SHA-256 of the function's own
+source segment (segment_hashes(); CRLF normalised) at its last counted attempt. A failed check
+counts only when that hash differs, so re-running on unchanged source never counts.
+
+Tail rule (tail_rule): the original bytes after address+SIZE up to the next 16-byte boundary
+are int3/nop padding, and the last instruction of the original range is a terminator (ret,
+ret imm16, jmp, int3) or a call followed by padding; checked even when the range ends exactly
+on a 16-byte boundary.
 """
 import csv, datetime, hashlib, os, re, struct, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -46,14 +59,14 @@ ATTEMPTS = os.path.join(tslib.ROOT, 'data', 'attempts.csv')
 VFIELDS = ['address', 'status', 'kind', 'source', 'symbol', 'size', 'source_sha256',
            'bytes_sha256', 'flags', 'cl', 'hint', 'date', 'raw']
 MATCHED = ('matched', 'matched_hint', 'matched_asm')
-AFIELDS = ['address', 'attempts', 'last_result']
+AFIELDS = ['address', 'attempts', 'last_result', 'src_hash']
 ATTEMPT_CAP = 6
 
 ASM_WORDS = re.compile(r'\b(__asm|_asm|__emit|_emit|naked)\b')
 HINT_WORDS = re.compile(r'\b(noinline)\b')
 ASM_TAG = re.compile(r'//\s*ASM_ALLOWED:\s*(\S.*)$')
 HINT_TAG = re.compile(r'//\s*HINT:\s*(\S.*)$')
-MATCH_LINE = re.compile(r'@match\s+([0-9a-fA-F]+)\s+(\d+)\s+(\S+)(?:[ \t]+([^\s]+))?')
+MATCH_LINE = re.compile(r'^\s*//\s*@match\s+([0-9a-fA-F]+)\s+(\d+)\s+(\S+)(?:[ \t]+([^\s]+))?')
 SEG_WORDS = re.compile(r'(__declspec\s*\([^)]*\ballocate\b|#\s*pragma\s+(?:section|code_seg)\b'
                        r'|__pragma\s*\(\s*(?:section|code_seg)\b)')
 INCLUDE = re.compile(r'^\s*#\s*include\s*([<"])([^">]+)[">]')
@@ -172,15 +185,57 @@ def _byte_arrays(raw):
     return out
 
 
+def _source_lines(path):
+    """Lines of a source file, CRLF normalised, split on LF only (so line numbers agree
+    between marks(), segment_hashes() and raw_counts())."""
+    with open(path, 'rb') as f:
+        data = f.read().replace(b'\r\n', b'\n')
+    return data.decode('latin-1').split('\n')
+
+
 def marks(path):
-    """[(line number, address, size, name_part, friendly)] for every @match line."""
+    """[(line number, address, size, name_part, friendly)] for every @match line: a line that,
+    after leading whitespace, starts with // followed by @match. A @match token anywhere
+    else is ignored."""
     out = []
-    with open(path, errors='replace') as f:
-        for ln, line in enumerate(f, 1):
-            m = MATCH_LINE.search(line)
-            if m:
-                out.append((ln, m.group(1).lower().zfill(8), int(m.group(2)), m.group(3), m.group(4) or ''))
+    for ln, line in enumerate(_source_lines(path), 1):
+        m = MATCH_LINE.match(line)
+        if m:
+            out.append((ln, m.group(1).lower().zfill(8), int(m.group(2)), m.group(3), m.group(4) or ''))
     return out
+
+
+NO_SEGMENT = hashlib.sha256(b'').hexdigest()      # segment hash when no source segment is known
+
+
+def segment_hashes(path):
+    """{address: SHA-256} of each function's own source segment: from its @match line up to
+    (not including) the next @match line, or to the end of the file; CRLF normalised. An
+    address with several @match lines in the file hashes its segments joined in file order."""
+    lines = _source_lines(path)
+    ms = marks(path)
+    segs = {}
+    for k, m in enumerate(ms):
+        lo = m[0] - 1
+        hi = ms[k + 1][0] - 1 if k + 1 < len(ms) else len(lines)
+        segs.setdefault(m[1], []).append('\n'.join(lines[lo:hi]))
+    return {a: hashlib.sha256('\n\x00\n'.join(t).encode('latin-1')).hexdigest()
+            for a, t in segs.items()}
+
+
+def segment_hash_for(address, paths):
+    """Segment hash of `address` over several source files (one file's hash, or a hash of the
+    per-file hashes in the order of `paths`); NO_SEGMENT when no file has an @match line
+    for it."""
+    parts = []
+    for p in paths:
+        if os.path.isfile(p):
+            h = segment_hashes(p).get(address)
+            if h:
+                parts.append(h)
+    if not parts:
+        return NO_SEGMENT
+    return parts[0] if len(parts) == 1 else hashlib.sha256(' '.join(parts).encode()).hexdigest()
 
 
 def _resolve_include(path, inc):
@@ -245,41 +300,26 @@ def file_flags(path, default):
     return ' '.join(keep + fl[0][1])
 
 
-def _raw_hits(path, seen):
-    """[(line, kind)] raw-offset constructs in one file (code only); hits inside local
-    includes are returned with line 0 (file-wide)."""
-    path = os.path.abspath(path)
-    if path in seen:
-        return []
-    seen.add(path)
-    with open(path, errors='replace') as f:
-        raw = f.read()
-    text = '\n'.join(_code_lines(raw))
+def _raw_hits(path):
+    """[(line, kind)] raw-offset constructs in one file (code only; includes are not read)."""
+    text = '\n'.join(_code_lines('\n'.join(_source_lines(path))))
     hits = []
     for kind, pat in RAW_PATTERNS:
         for m in pat.finditer(text):
             hits.append((text.count('\n', 0, m.start()) + 1, kind))
-    code = text.split('\n')
-    for k, rl in enumerate(raw.split('\n')):
-        inc = INCLUDE.match(rl)
-        if inc and k < len(code) and code[k].strip():
-            c = _resolve_include(path, inc)
-            if c:
-                hits += [(0, kd) for _, kd in _raw_hits(c, seen)]
     return hits
 
 
 def raw_counts(path):
-    """{@match index: number of raw-offset constructs} for a source file."""
+    """{@match index: number of raw-offset constructs} for a source file, counted only inside
+    each function's own segment (its @match line up to the next @match line); code before
+    the first @match line and included headers are not counted."""
     ms = marks(path)
     counts = {i: 0 for i in range(len(ms))}
-    for ln, _kind in _raw_hits(path, set()):
-        if ln == 0 or not ms or ln < ms[0][0]:
-            targets = range(len(ms))
-        else:
-            targets = [max(i for i, m in enumerate(ms) if m[0] <= ln)]
-        for i in targets:
-            counts[i] += 1
+    for ln, _kind in _raw_hits(path):
+        if not ms or ln < ms[0][0]:
+            continue
+        counts[max(i for i, m in enumerate(ms) if m[0] <= ln)] += 1
     return counts
 
 
@@ -470,19 +510,46 @@ def size_rule(address, size, rows, exe):
     return 'SIZE MISMATCH: @match size %d, data\\status.csv size %d' % (size, ss)
 
 
+TERMINATORS = ('ret', 'jmp', 'int3')          # capstone mnemonics; ret covers ret imm16
+
+
 def tail_rule(address, size, exe):
-    r"""Tail rule, independent of data\status.csv. None when the original bytes from
-    address+SIZE up to the next 16-byte boundary are all int3/nop padding (or address+SIZE
-    is already on a boundary), else a 'SIZE MISMATCH: ...' text."""
-    end = int(address, 16) + size
+    r"""Tail rule, independent of data\status.csv. None when
+      1. the original bytes from address+SIZE up to the next 16-byte boundary are all
+         int3/nop padding (none to check when address+SIZE is on a boundary), and
+      2. the original range address..address+SIZE decodes to whole instructions and its last
+         instruction is a terminator (ret, ret imm16, jmp, int3), or a call followed by
+         padding (the byte at address+SIZE is int3/nop); this holds even when address+SIZE
+         is on a 16-byte boundary;
+    else a 'SIZE MISMATCH: ...' text."""
+    va = int(address, 16)
+    end = va + size
     n = -end % 16
-    if n == 0:
+    if n:
+        tail = exe.read(end, n)
+        if len(tail) != n or not all(b in tslib.PAD_BYTES for b in tail):
+            return ('SIZE MISMATCH: the original bytes from %08x (%s+%d) to the next 16-byte boundary '
+                    'are not all int3/nop padding: %s' % (end, address, size, tail.hex(' ') or 'unreadable'))
+    md = decoder()
+    if md is None:
+        return 'SIZE MISMATCH: the tail rule needs capstone (pip install capstone)'
+    code = exe.read(va, size)
+    insns = list(md.disasm(code, va)) if len(code) == size else []
+    if not insns or insns[-1].address + insns[-1].size != end:
+        return ('SIZE MISMATCH: the original range %s+%d does not decode to whole instructions '
+                'ending at %08x' % (address, size, end))
+    last = insns[-1]
+    if last.mnemonic in TERMINATORS:
         return None
-    tail = exe.read(end, n)
-    if len(tail) == n and all(b in tslib.PAD_BYTES for b in tail):
-        return None
-    return ('SIZE MISMATCH: the original bytes from %08x (%s+%d) to the next 16-byte boundary '
-            'are not all int3/nop padding: %s' % (end, address, size, tail.hex(' ') or 'unreadable'))
+    if last.mnemonic == 'call':
+        nxt = exe.read(end, 1)
+        if len(nxt) == 1 and nxt[0] in tslib.PAD_BYTES:
+            return None
+        return ('SIZE MISMATCH: the original range %s+%d ends with a call (%s) not followed by '
+                'int3/nop padding' % (address, size, last.op_str))
+    return ('SIZE MISMATCH: the last instruction of the original range %s+%d is not a terminator '
+            '(ret/jmp/int3, or a call followed by padding): %08x %s %s'
+            % (address, size, last.address, last.mnemonic, last.op_str))
 
 
 def apply_result(rows, address, status, name):
@@ -505,19 +572,25 @@ def _load_attempts():
         return {r['address']: r for r in csv.DictReader(f)}
 
 
-def bump_attempt(rows, address, result):
-    """Count one failed attempt (once per run per address). At the cap, mark the function
-    near with a note. Returns the new count."""
+def bump_attempt(rows, address, result, src_hash):
+    """Count one failed attempt (once per run per address), but only when src_hash (the
+    SHA-256 of the function's own source segment, see segment_hashes) differs from the hash
+    stored at the last counted attempt for this address: re-running on unchanged source
+    never counts. At the cap, mark the function near with a note.
+    Returns (count, counted): the attempt count after this call and whether it counted."""
     cur = next((r for r in rows if r['address'] == address), None)
     if cur is not None and cur['status'] in MATCHED + ('ltcg', 'library', 'middleware', 'patched'):
-        return 0
+        return 0, False
     att = _load_attempts()
-    a = att.get(address, dict(address=address, attempts='0', last_result=''))
+    a = att.get(address, dict(address=address, attempts='0', last_result='', src_hash=''))
+    if a.get('src_hash') and a['src_hash'] == src_hash:
+        return int(a['attempts']), False
     a['attempts'] = str(int(a['attempts']) + 1)
     a['last_result'] = result[:160]
+    a['src_hash'] = src_hash
     att[address] = a
     with open(ATTEMPTS, 'w', newline='') as f:
-        w = csv.DictWriter(f, AFIELDS)
+        w = csv.DictWriter(f, AFIELDS, restval='')
         w.writeheader()
         for k in sorted(att):
             w.writerow(att[k])
@@ -526,7 +599,7 @@ def bump_attempt(rows, address, result):
         cur['status'] = 'near'
         note = 'attempt cap (%d) reached: %s' % (ATTEMPT_CAP, result[:120])
         cur['notes'] = (cur['notes'] + '; ' + note) if cur.get('notes') else note
-    return n
+    return n, True
 
 
 def attempts_of(address):

@@ -29,6 +29,10 @@ matched_hint or matched_asm in data\status.csv it reports:
                      with two names (tools\symcheck.py)
 Info lines also name records whose cl is empty or differs from the current build's cl,
 and give the number of records with raw=yes (raw-offset constructs; no status change).
+An info table lists the recorded flag sets by address range (neighbouring records with the
+same compile flags merged, /GL and the LTCG link flags left out), so odd flag sets stand out.
+The size rules include the tail rule (tools\match.py tail_rule): the original range must end
+with ret / ret imm16 / jmp / int3, or a call followed by padding.
 It also reports source files that fail the guardrail scan or do not build.
 It changes nothing, except with --backfill-symbols: then functions that re-verify and
 have no rows in data\symbols.csv get them from the fresh build (one-off migration).
@@ -37,6 +41,40 @@ Exit code 0 = all good, 1 = problems found.
 import os, subprocess, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import tslib, status, match, matchcheck, verify, symcheck
+
+
+def compile_flags(rec):
+    """The recorded cl flags of a record without /GL and the LTCG link flags, so that plain
+    and LTCG records built with the same flag set compare equal."""
+    cl = rec.get('flags', '').split('|')[0]
+    return ' '.join(t for t in cl.split() if t != '/GL') or '(none recorded)'
+
+
+def print_flag_table(recs):
+    """Info table: the recorded flag sets by address range, neighbouring records (in address
+    order) with the same compile flags merged. Ranges whose set differs from the most common
+    one are marked with *."""
+    runs = []                                 # [first, last, n, n_obj, n_ltcg, flags]
+    for addr in sorted(recs):
+        rec, f = recs[addr], compile_flags(recs[addr])
+        if not runs or runs[-1][5] != f:
+            runs.append([addr, addr, 0, 0, 0, f])
+        r = runs[-1]
+        r[1] = addr
+        r[2] += 1
+        r[3 if rec.get('kind') == 'obj' else 4] += 1
+    if not runs:
+        return
+    count = {}
+    for r in runs:
+        count[r[5]] = count.get(r[5], 0) + r[2]
+    common = max(count, key=count.get)
+    print('  info     flag sets by address range (records in address order, neighbours with the same')
+    print('           compile flags merged; /GL and the LTCG link flags left out; * = not the most common set)')
+    print('           %-19s %5s %5s %5s  %s' % ('range', 'recs', 'obj', 'ltcg', 'flags'))
+    for first, last, n, n_obj, n_ltcg, f in runs:
+        print('         %s %-19s %5d %5d %5d  %s' % ('*' if f != common else ' ', '%s-%s' % (first, last),
+                                                    n, n_obj, n_ltcg, f))
 
 
 def main():
@@ -240,6 +278,7 @@ def main():
                   % (n_raw, '; %d record(s) predate the raw column' % n_noraw if n_noraw else '')))
 
     print('Re-verified %d of %d matched/matched_hint/matched_asm functions.' % (n_ok, len(todo)))
+    print_flag_table(recs)
     for a, s, m in infos:
         print('  info     %-9s %-24s %s' % (a, s, m))
     for a, s, m in problems:

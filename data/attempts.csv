@@ -1,72 +1,117 @@
-address,attempts,last_result
-00403810,3,"size: ours 39 bytes, @match 32"
-00403e00,1,"size: ours 175 bytes, @match 167"
-00403eb0,1,"size: ours 153 bytes, @match 145"
-004041f0,3,near: 5 bytes differ
-00417240,3,"size: ours 104 bytes, @match 102"
-004215f0,4,ltcg: first difference at instruction 0
-004274c0,4,ltcg: first difference at instruction 2
-00444320,1,ltcg: first difference at instruction 6
-00447cb0,4,ltcg: first difference at instruction 45
-00447de0,4,ltcg: first difference at instruction 2
-00472f60,1,ltcg: first difference at instruction 3
-00477bf0,3,ltcg: first difference at instruction 0
-0047c430,2,"size: ours 106 bytes, @match 104"
-004830d0,3,ltcg: first difference at instruction 0
-00483c30,3,ltcg: first difference at instruction 0
-0048b780,3,ltcg: first difference at instruction 0
-0048b7e0,3,ltcg: first difference at instruction 0
-0048d2d0,3,"size: ours 109 bytes, @match 110"
-00504b00,4,ltcg: first difference at instruction 4
-0054be90,1,ltcg: first difference at instruction 0
-0055a090,4,"size: ours 131 bytes, @match 169"
-00566ae0,1,ltcg: first difference at instruction 1
-00572e40,1,ltcg: first difference at instruction 0
-00577ba0,1,ltcg: first difference at instruction 0
-00585a20,1,ltcg: first difference at instruction 0
-00589fa0,5,ltcg: first difference at instruction 34
-005adca0,2,ltcg: first difference at instruction 52
-005c8880,3,"size: ours 30 bytes, @match 40"
-005c88b0,3,"size: ours 30 bytes, @match 40"
-00607960,2,ltcg: first difference at instruction 15
-00613ac0,3,ltcg: first difference at instruction 24
-0061d6b0,4,ltcg: first difference at instruction 58
-0061fb80,1,ltcg: first difference at instruction 16
-00620850,4,differs: 9 bytes
-0062aa20,1,"size: ours 127 bytes, @match 124"
-0062bc00,1,ltcg: first difference at instruction 1
-0062fdb0,1,"size: ours 123 bytes, @match 226"
-00631dd0,6,ltcg: first difference at instruction 0
-0067ec90,4,ltcg: first difference at instruction 4
-00682a20,3,"size: ours 417 bytes, @match 427"
-00689de0,3,ltcg: first difference at instruction 0
-0075e410,3,ltcg: first difference at instruction 0
-00765f30,1,ltcg: first difference at instruction 1
-00768390,3,near: 2 bytes differ
-00768760,1,ltcg: first difference at instruction 0
-0077d390,1,ltcg: first difference at instruction 0
-0077e890,3,ltcg: first difference at instruction 0
-00780b10,1,ltcg: first difference at instruction 1
-007a0a10,5,ltcg: first difference at instruction 0
-007a0da0,5,ltcg: first difference at instruction 59
-007a3b90,5,"size: ours 127 bytes, @match 125"
-007ad3e0,1,ltcg: first difference at instruction 0
-007b2b70,2,ltcg: first difference at instruction 0
-007ba520,5,ltcg: first difference at instruction 0
-007ba630,2,ltcg: first difference at instruction 0
-007bfb90,1,ltcg: first difference at instruction 0
-007c3970,2,"size: ours 559 bytes, @match 531"
-007cd570,4,NOT IN MAP (inlined or removed by the linker?)
-007e4f60,3,differs: 3 bytes
-00850d40,7,ltcg: first difference at instruction 50
-008563a0,1,ltcg: first difference at instruction 0
-0087f7f0,3,ltcg: first difference at instruction 1
-00910120,1,differs: 9 bytes
-009335f0,1,differs: 33 bytes
-00949300,1,differs: 6 bytes
-009605d0,2,function not found in the object
-00962b80,2,"size: ours 174 bytes, @match 162"
-0096f740,1,differs: 30 bytes
-00971280,6,"size: ours 313 bytes, @match 309"
-009967e0,4,"size: ours 335 bytes, @match 334"
-009ae070,4,"size: ours 421 bytes, @match 437"
+address,attempts,last_result,src_hash
+004024f0,1,ltcg: first difference at instruction 2,
+00403810,3,"size: ours 39 bytes, @match 32",
+00403e00,1,"size: ours 175 bytes, @match 167",
+00403eb0,1,"size: ours 153 bytes, @match 145",
+004041f0,3,near: 5 bytes differ,
+00417240,3,"size: ours 104 bytes, @match 102",
+004215f0,4,ltcg: first difference at instruction 0,
+004274c0,4,ltcg: first difference at instruction 2,
+00444320,1,ltcg: first difference at instruction 6,
+00447cb0,4,ltcg: first difference at instruction 45,
+00447de0,4,ltcg: first difference at instruction 2,
+004655c0,1,ltcg: first difference at instruction 0,
+0046a0b0,1,ltcg: first difference at instruction 0,
+00472f60,1,ltcg: first difference at instruction 3,
+00477bf0,3,ltcg: first difference at instruction 0,
+0047c430,2,"size: ours 106 bytes, @match 104",
+004830d0,3,ltcg: first difference at instruction 0,
+00483c30,3,ltcg: first difference at instruction 0,
+0048b780,3,ltcg: first difference at instruction 0,
+0048b7e0,3,ltcg: first difference at instruction 0,
+0048d2d0,3,"size: ours 109 bytes, @match 110",
+00498f00,1,ltcg: first difference at instruction 0,
+004a4650,1,ltcg: first difference at instruction 2,
+004aa170,1,ltcg: first difference at instruction 2,
+004bcd00,1,ltcg: first difference at instruction 0,
+004bde10,1,ltcg: first difference at instruction 0,
+004c1530,1,ltcg: first difference at instruction 2,
+004c2580,1,ltcg: first difference at instruction 0,
+004c5b70,1,ltcg: first difference at instruction 0,
+004c7d90,1,ltcg: first difference at instruction 0,
+00500140,1,ltcg: first difference at instruction 0,
+00504a50,1,ltcg: first difference at instruction 0,
+00504b00,4,ltcg: first difference at instruction 4,
+005094e0,1,ltcg: first difference at instruction 0,
+0054be90,1,ltcg: first difference at instruction 0,
+0055a090,4,"size: ours 131 bytes, @match 169",
+00566ae0,1,ltcg: first difference at instruction 1,
+00572e40,1,ltcg: first difference at instruction 0,
+00577ba0,1,ltcg: first difference at instruction 0,
+00585a20,1,ltcg: first difference at instruction 0,
+00589fa0,5,ltcg: first difference at instruction 34,
+005adca0,2,ltcg: first difference at instruction 52,
+005c8880,3,"size: ours 30 bytes, @match 40",
+005c88b0,3,"size: ours 30 bytes, @match 40",
+005ec3d0,1,ltcg: first difference at instruction 0,
+006049c0,1,ltcg: first difference at instruction 4,
+00607960,2,ltcg: first difference at instruction 15,
+00613ac0,3,ltcg: first difference at instruction 24,
+0061d6b0,4,ltcg: first difference at instruction 58,
+0061fb80,1,ltcg: first difference at instruction 16,
+00620850,4,differs: 9 bytes,
+0062aa20,1,"size: ours 127 bytes, @match 124",
+0062bc00,1,ltcg: first difference at instruction 1,
+0062fdb0,1,"size: ours 123 bytes, @match 226",
+00631dd0,6,ltcg: first difference at instruction 0,
+00646060,1,ltcg: first difference at instruction 2,
+0067ec90,4,ltcg: first difference at instruction 4,
+00682a20,3,"size: ours 417 bytes, @match 427",
+00689de0,3,ltcg: first difference at instruction 0,
+006c69b0,1,ltcg: first difference at instruction 0,
+006dbfa0,1,ltcg: first difference at instruction 2,
+0075e410,3,ltcg: first difference at instruction 0,
+00763240,2,ltcg: first difference at instruction 2,
+00763270,2,ltcg: first difference at instruction 0,
+00763300,5,ltcg: first difference at instruction 4,
+007633e0,2,ltcg: first difference at instruction 29,
+00763550,2,"size: ours 243 bytes, @match 236",
+00763ff0,1,ltcg: first difference at instruction 0,
+00764540,1,ltcg: first difference at instruction 11,
+00765f30,1,ltcg: first difference at instruction 1,
+00768390,3,near: 2 bytes differ,
+00768760,1,ltcg: first difference at instruction 0,
+0077d390,1,ltcg: first difference at instruction 0,
+0077e890,3,ltcg: first difference at instruction 0,
+0077f7b0,1,ltcg: first difference at instruction 0,
+0077f860,1,"5 symbols match '??1GAMESPY_TRANSPORT@net@@': 004057d0 ??1GAMESPY_TRANSPORT@net@@UAE@XZ, 00423960 __unwindfunclet$??1GAMESPY_TRANSPORT@net@@UAE@XZ$0, 00423968 _",
+0077fd30,4,"size: ours 58 bytes, @match 54",
+0077fdc0,1,ltcg: first difference at instruction 8,
+007805e0,2,"size: ours 41 bytes, @match 43",
+00780630,1,near: 2 bytes differ,
+00780670,1,SIZE MISMATCH: the original bytes from 0078069e (00780670+46) to the next 16-byte boundary are not all int3/nop padding: 4b 07,
+007806b0,1,ltcg: first difference at instruction 0,
+00780b10,1,ltcg: first difference at instruction 1,
+007a0a10,5,ltcg: first difference at instruction 0,
+007a0da0,5,ltcg: first difference at instruction 59,
+007a3b90,5,"size: ours 127 bytes, @match 125",
+007ad3e0,1,ltcg: first difference at instruction 0,
+007b2b70,2,ltcg: first difference at instruction 0,
+007ba520,5,ltcg: first difference at instruction 0,
+007ba630,2,ltcg: first difference at instruction 0,
+007bdd10,1,near: 1 bytes differ,
+007be310,1,"size: ours 119 bytes, @match 120",
+007be390,1,near: 1 bytes differ,
+007be430,1,near: 1 bytes differ,
+007be4b0,1,near: 1 bytes differ,
+007be520,1,differs: 13 bytes,
+007be590,1,differs: 13 bytes,
+007be9e0,1,"size: ours 97 bytes, @match 100",
+007beab0,1,ltcg: first difference at instruction 27,
+007beb90,1,ltcg: first difference at instruction 24,
+007bfb90,1,ltcg: first difference at instruction 0,
+007c3970,2,"size: ours 559 bytes, @match 531",
+007cd570,4,NOT IN MAP (inlined or removed by the linker?),
+007e4f60,3,differs: 3 bytes,
+00850d40,7,ltcg: first difference at instruction 50,
+008563a0,1,ltcg: first difference at instruction 0,
+0087f7f0,3,ltcg: first difference at instruction 1,
+00910120,1,differs: 9 bytes,
+009335f0,1,differs: 33 bytes,
+00949300,1,differs: 6 bytes,
+009605d0,2,function not found in the object,
+00962b80,2,"size: ours 174 bytes, @match 162",
+0096f740,1,differs: 30 bytes,
+00971280,6,"size: ours 313 bytes, @match 309",
+009967e0,4,"size: ours 335 bytes, @match 334",
+009ae070,4,"size: ours 421 bytes, @match 437",

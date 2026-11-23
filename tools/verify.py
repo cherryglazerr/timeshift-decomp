@@ -2,8 +2,9 @@ r"""Build a source file and check every function marked with @match against the 
 
 Usage:  python tools\verify.py src\file.cpp [--record] [--brief] [--obj PATH]
 
-Mark each function in the source with a comment line anywhere in the file:
+Mark each function in the source with a line that starts (after whitespace) with // @match:
     // @match ADDRESS SIZE NAME_PART [FriendlyName]
+A @match token anywhere else in a line is ignored.
 e.g.   // @match 00449d90 20 Set@C@@ C::SetPtrField
 NAME_PART is any piece of the compiler's decorated name that identifies the function
 (run  python tools\matchcheck.py OBJ ?  to list the decorated names).
@@ -28,7 +29,11 @@ Size rules (a function that breaks one is a failed attempt and is never recorded
 
 Guardrails (tools\match.py):
   - sources containing __asm/_emit/naked (or noinline) without a tag are rejected
-  - every failed check counts as an attempt; at 6 attempts the function is set to near
+  - a failed check counts as an attempt only when the function's own source segment (its
+    @match line to the next @match line, CRLF normalised) differs from the segment at its
+    last counted attempt (hash in data\attempts.csv); at 6 attempts the function is set to near
+  - tail rule: the original range must end with ret / ret imm16 / jmp / int3, or a call
+    followed by padding (also when it ends exactly on a 16-byte boundary)
 """
 import os, re, subprocess, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -141,11 +146,17 @@ def main():
                     details.append('%s %s: first difference at instruction %d   (original | ours)' % (addr, part, k))
                     details += match.context_diff(theirs, ours, k, 3, a_base=va)
     # attempts: once per address per run, only for addresses not matched by any variant
-    capped = []
+    # (counted only when the function's own source segment changed since its last counted attempt)
+    capped, unchanged = [], []
+    segs = match.segment_hashes(src)
     for addr, res in failed.items():
         if addr in matched_addrs:
             continue
-        n = match.bump_attempt(rows, addr, res)
+        n, counted = match.bump_attempt(rows, addr, res, segs.get(addr, match.NO_SEGMENT))
+        if not counted:
+            if n:
+                unchanged.append(addr)
+            continue
         if n >= match.ATTEMPT_CAP:
             capped.append((addr, n))
     status.save(rows)
@@ -153,6 +164,9 @@ def main():
         print()
         for l in details:
             print(l)
+    if unchanged:
+        print('\nNot counted as attempts (source segment unchanged since the last counted attempt): %s'
+              % ', '.join(unchanged))
     for addr, n in capped:
         print('\nATTEMPT CAP: %s has %d failed attempts (cap %d); status set to near. Move on.' % (addr, n, match.ATTEMPT_CAP))
     for addr, part, clash in refused:

@@ -22,7 +22,12 @@ Size rules (both modes; breaking one is a failed attempt, never recorded):
      data\status.csv, or be smaller when the original bytes from ADDRESS+SIZE to
      ADDRESS+status size are all int3/nop padding (at most 15 bytes).
   2. Our linked function, without trailing int3/nop padding, must be exactly SIZE bytes.
-Failed checks count as attempts in both modes (file and NAME ADDRESS, also with --exe/--map).
+  3. Tail rule: the original range must end with ret / ret imm16 / jmp / int3, or a call
+     followed by padding (also when it ends exactly on a 16-byte boundary).
+Failed checks count as attempts in both modes (file and NAME ADDRESS, also with --exe/--map),
+but only when the function's own source segment (its @match line to the next @match line,
+CRLF normalised; in NAME ADDRESS mode the segment for ADDRESS in src\ltcg\*.cpp and the
+nogl.txt files) differs from the one at its last counted attempt (hash in data\attempts.csv).
 
 Only map symbols with the f (function) flag are matched against NAME_PART; data symbols
 are still used to name address operands for data\symbols.csv.
@@ -31,7 +36,8 @@ Guardrails (tools\match.py): every src\ltcg\*.cpp and every file listed in src\l
 (compiled without /GL, see tools\ltcgbuild.bat) is scanned for forbidden constructs without
 a tag; failed checks count as attempts (cap 6, then near).
 
-@match lines have the same form as for verify.py:
+@match lines have the same form as for verify.py (the line starts, after whitespace, with
+// @match; a @match token anywhere else is ignored):
     // @match ADDRESS SIZE NAME_PART [FriendlyName]
 NAME_PART is a piece of the decorated name as it appears in the map file.
 
@@ -445,11 +451,30 @@ def main():
                 n_rec += 1
         else:
             failed.setdefault(key, r['error'] or 'ltcg: first difference at instruction %d' % r['first'][0])
-    capped = []
-    for key, res in failed.items():             # file mode and single-function mode alike
-        if key not in matched and match.bump_attempt(rows, key, res) >= match.ATTEMPT_CAP:
+    # file mode and single-function mode alike; counted only when the function's own source
+    # segment changed since its last counted attempt (single-function mode: the segment for
+    # that address in src\ltcg\*.cpp and the nogl.txt files)
+    capped, unchanged = [], []
+    if file_mode:
+        segs = match.segment_hashes(src)
+        seg_of = lambda key: segs.get(key, match.NO_SEGMENT)
+    else:
+        d = os.path.join(tslib.ROOT, 'src', 'ltcg')
+        paths = [os.path.join(d, f) for f in sorted(os.listdir(d)) if f.endswith('.cpp')] + nogl_sources()
+        seg_of = lambda key: match.segment_hash_for(key, paths)
+    for key, res in failed.items():
+        if key in matched:
+            continue
+        n, counted = match.bump_attempt(rows, key, res, seg_of(key))
+        if not counted:
+            if n:
+                unchanged.append(key)
+        elif n >= match.ATTEMPT_CAP:
             capped.append(key)
     status.save(rows)
+    if unchanged:
+        print('\nNot counted as attempts (source segment unchanged since the last counted attempt): %s'
+              % ', '.join(unchanged))
     for key in capped:
         print('\nATTEMPT CAP: %s reached %d failed attempts; status set to near. Move on.' % (key, match.ATTEMPT_CAP))
     for key, part, clash in refused:
