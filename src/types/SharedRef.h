@@ -6,6 +6,13 @@
 // Counted reference to a SharedRep; the block is freed with the last reference.
 struct SharedRef {
     SharedRep *rep;
+    ~SharedRef()
+    {
+        SharedRep *r = rep;                     // loaded once (txmTEXTURE::~txmTEXTURE)
+        if (--r->refs == 0)
+            delete r;
+    }
+    const char *CStr() const { return rep->text; }
     void Release()
     {
         if (--rep->refs == 0)

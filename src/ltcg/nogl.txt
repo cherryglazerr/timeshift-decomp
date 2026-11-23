@@ -2,3 +2,5 @@
 # One path per line, relative to src\ltcg. This file is the only place such files are named.
 # They stand for code that lives in non-LTCG modules of the game, so LTCG must not inline it.
 nogl\nogl_stubs.cpp
+nogl\txm_stubs.cpp
+..\txm_texture.cpp

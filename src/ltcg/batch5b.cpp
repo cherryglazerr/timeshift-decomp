@@ -27,17 +27,28 @@ struct FreeBlock;
 extern FreeBlock *volatile g_freeList;
 void ReleaseBlock(void *p);                     // nogl_stubs.cpp
 
+// Stand-in rules (the game's free, 007f5290, is reached with the pointer in eax and is
+// known not to throw): p is used only before any other work, so LTCG passes it in eax
+// (a stand-in that kept p across calls got edi); it calls nothing outside the LTCG
+// build, so LTCG can prove it does not throw (otherwise callers with EH frames store an
+// extra -1 state before freeing); and it is big enough not to be inlined.
+void *volatile g_lastFreed;
+volatile int g_freeStats[16];
+
 void MemFree(void *p)                           // 007f5290
 {
     if (p == 0)
         return;
-    for (int i = 0; i < 8; i++) {
-        if (g_freeList == 0)
-            break;
-        ReleaseBlock(g_freeList);
-        ReleaseBlock((char *)p + i);
+    g_lastFreed = p;
+    for (int i = 0; i < 16; i++) {
+        g_freeStats[i] += i;
+        if (g_freeStats[i] > 1000)
+            g_freeStats[i] -= 1000;
+        g_freeStats[(i + 1) & 15] ^= g_freeStats[i];
+        g_freeStats[(i + 5) & 15] += g_freeStats[(i + 3) & 15];
+        if (g_freeStats[i] == 7)
+            g_freeStats[i] = g_freeStats[(i + 9) & 15] * 3;
     }
-    ReleaseBlock(p);
 }
 
 void operator delete(void *p)

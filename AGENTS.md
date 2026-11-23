@@ -216,6 +216,15 @@ unstarted, identified, attempted, near, matched, matched_hint, matched_asm, libr
   - Havok base classes (hkReferencedObject, hkBaseObject, hkEntityListener, hkVehicle*...) have slot functions at 0x912000-0x92b000, inside the region marked saber: probably inline virtuals of Havok headers emitted in Saber modules. Treat that range with care.
   - Not checked yet: whether some Saber modules were built with /GR- (vtables with no locator pointer before them would show it).
 
+- 2026-11-24 batch6, class pilot txmTEXTURE (vtable 00db5554; src/types/txmTEXTURE.h, src/txm_texture.cpp, src/ltcg/txm_texture_gl.cpp): 22 of 32 class functions matched (20 of 24 virtual slots, the destructor and the scalar deleting destructor). src/txm_texture.cpp is built plain and is also listed in src/ltcg/nogl.txt (`..\txm_texture.cpp`), so that the LTCG link has the whole vtable. Notes:
+  - **/GS shadows pointer parameters**: in a function with a /GS buffer, cl copies pointer arguments to registers or slots below the buffer at entry. An original that loads its arguments first thing (vf06 00763300, vf09 00764540) has pointer parameters; declared as `int`, they are loaded lazily and nothing matches.
+  - Flag words: separate `or [m],X` / `and [m],~Y` instructions come from inline `Set(mask)` / `Clear(mask)` members (txmFLAGS). Bitfield stores or `|=`/`&=` written inline are merged into load/and/or/store. The reads (`shr / test al,1`) come from `bool IsX() const { return (bits >> N) & 1; }`.
+  - **MemFree stand-in (batch5b.cpp) rules**: the game passes the pointer to 007f5290 in eax and its LTCG knows the free never throws. A stand-in that keeps `p` across calls gets edi. A stand-in that calls nogl code is not provably nothrow, so callers with an EH frame store an extra `-1` state before freeing a temporary (Create 007633e0). The stand-in now uses `p` only first, calls nothing outside /GL, and is big enough not to be inlined. batch5b's own 13 `@match` lines were never recorded (failed Part A attempts), so a 0-of-13 there is not a regression.
+  - LTCG gave a varargs /GL stand-in (StrFormat 009ca6f0) a register argument; keep stand-ins of other modules in nogl files even when varargs.
+  - A refcounted string destructor matched as `SharedRep *r = rep; if (--r->refs == 0) delete r;` (load before the vptr store); SharedRef got this as its destructor. SharedRef and RegHandle (00402a90, the empty-string init) are probably both dsTSTRING<char>; merge them before the constructor 007630e0.
+  - Workflow: `ltcgcheck.py FILE` counts an attempt for every failing `@match` line, so park the lines you are not working on.
+  - Walls: vf09's descriptor (txmDESC) zeroes +0x1c..+0x2c with a second zero register (int, unsigned, pointer and nested-ctor variants give one register; float gives xorps, or fldz without /arch:SSE). 007641b0 inlines 00763ff0 in 4 of 6 calls (LTCG inlining budget), which blocks vf08.
+
 ## Open questions
 
 - Why our LTCG link passes trailing arguments in ebx where the game's pushes them (see batch4). Address-taking the function does not change it (batch5 Part C).
