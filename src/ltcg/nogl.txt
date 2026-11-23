@@ -4,3 +4,6 @@
 nogl\nogl_stubs.cpp
 nogl\txm_stubs.cpp
 ..\txm_texture.cpp
+nogl\net_gamespy_stubs.cpp
+..\net_gamespy_transport.cpp
+nogl\snd_stubs.cpp

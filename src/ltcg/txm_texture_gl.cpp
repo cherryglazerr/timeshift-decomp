@@ -11,6 +11,8 @@ int __fastcall IsBlockFormat(int format);                                       
 SharedRef StrFormat(const char *fmt, ...);                                       // 009ca6f0
 int __fastcall ReadTextureFile(const char *dir, const char *path, const char *ext, char *out, int z);  // 00992d90
 int __fastcall ParseTextureDesc(const char *text, txmDESC *d);                    // 0099c890
+int __fastcall FileExists(const char *path);                                      // 0099e110
+extern short g_textureCount;                                                      // 01033a78
 
 // ---------------------------------------------------------------------------
 // 00763240 / 00763270: the destructor releases the name; the scalar deleting
@@ -81,7 +83,7 @@ int txmTEXTURE::vf06(const char *dir, const char *ext, char *out)
     return 1;
 }
 
-// @match 00764540 202 ?vf09@txmTEXTURE@@ txmTEXTURE::vf09
+// near (not matched): 00764540 202 ?vf09@txmTEXTURE@@ txmTEXTURE::vf09
 int txmTEXTURE::vf09(const char *dir, const char *ext)
 {
     txmDESC d;
@@ -97,15 +99,91 @@ int txmTEXTURE::vf09(const char *dir, const char *ext)
 // The LTCG link needs the whole vtable.
 
 int txmTEXTURE::vf07(int) { return 0; }
-int txmTEXTURE::vf08(int, int) { return 0; }
+
+// ---------------------------------------------------------------------------
+// Part C (batch7): one attempt each.
+
+// Name hash: 007a88d0, another module (the game passes the string in eax); stand-in in
+// nogl/txm_stubs.cpp.
+int HashName(const SharedRef *s);
+
+// near (not matched): 007630e0 337 ??0txmTEXTURE@@QAE@PBDUtxmFLAGS@@@Z txmTEXTURE::txmTEXTURE
+txmTEXTURE::txmTEXTURE(const char *n, txmFLAGS f) : name(n)
+{
+    flags = f;
+    unk_24 = 0;
+    width = 0;
+    height = 0;
+    mips = -1;
+    unk_0d = 0;
+    if (flags.bits & TXM_BIT16)
+        mips = 1;
+    format = -1;
+    unk_10 = 0;
+    unk_1c = 0;
+    nameHash = HashName(&name);
+    unk_28 = -1;
+    unk_2c = 0;
+    unk_30 = 0;
+    unk_24 = 0;
+    id = g_textureCount++;
+    image = 0;
+}
+
+// near (not matched): 00763ff0 34 ?TryLoad@@ TryLoad
+// Loads the image for one file if it exists (called by LoadCube for the last two faces;
+// the game inlined it into the first four).
+static txmIMAGE *TryLoad(const char *path, txmTEXTURE *t, int keep, int b)
+{
+    if (!FileExists(path))
+        return 0;
+    return t->LoadImage(keep, b);
+}
+
+// near (not matched): 00763810 138 ?vf08@txmTEXTURE@@ txmTEXTURE::vf08
+int txmTEXTURE::vf08(const char *path, int b)
+{
+    txmIMAGE *img;
+    if (flags.FromFile()) {
+        img = LoadCube(path, flags.IsLoaded());
+        if (img == 0)
+            return 0;
+    } else {
+        bool keep = flags.IsLoaded();
+        if (!FileExists(path))
+            return 0;
+        img = LoadImage(keep, b);
+        if (img == 0)
+            return 0;
+    }
+    if (SetImage(img, 0)) {
+        img->Release();
+        return 1;
+    }
+    img->Release();
+    return 0;
+}
 
 // ---------------------------------------------------------------------------
 // Harness.
 
 txmTEXTURE *volatile g_txmTex;
 
+txmIMAGE *(*volatile g_txmTryLoad)(const char *, txmTEXTURE *, int, int) = TryLoad;
+const char *volatile g_txmName;
+txmFLAGS g_txmFlags;
+
+static txmTEXTURE *MakeTexture()
+{
+    return new txmTEXTURE(g_txmName, g_txmFlags);
+}
+
+txmTEXTURE *(*volatile g_makeTexture)() = MakeTexture;
+
 void LTCG_ROOTS_txm_texture_gl()
 {
+    g_txmTex = g_makeTexture();
+    g_txmTryLoad(g_txmName, g_txmTex, 0, 0);
     delete g_txmTex;                            // virtual: the scalar deleting destructor
     g_txmTex->txmTEXTURE::~txmTEXTURE();        // the destructor itself (as derived classes call it)
 }

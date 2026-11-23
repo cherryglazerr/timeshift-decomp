@@ -28,7 +28,7 @@ int IndexOwner::AddEmpty()
 // @match 0092fdc0 40 ??0Tracker@@ Tracker::Tracker
 Tracker::Tracker()
 {
-    handle.h = 0;
+    handle.rep = 0;
     handle.Register();
     unk_0c = 0;
     unk_10 = 0;

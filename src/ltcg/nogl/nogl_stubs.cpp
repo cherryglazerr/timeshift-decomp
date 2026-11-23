@@ -73,7 +73,7 @@ extern "C" int __stdcall __WSAFDIsSet(unsigned int s, fd_set *set)
 
 RefHandle::~RefHandle() { h = 0; }                          // 0092eed0
 Pair8::~Pair8() { unk_00 = 0; }                             // 009c8690
-void RegHandle::Register() { h = 1; }                       // 00402a90
+void RegHandle::Register() { rep = 0; }                       // 00402a90
 void __stdcall SendToChannel(int h, int a, int b) { volatile int x = h + a + b; }   // 0095f290
 void __stdcall ResOwner::ReleaseResource(int h) { volatile int x = h; }        // 006ada00
 void Sub320::Reset() {}                                     // 004c1120

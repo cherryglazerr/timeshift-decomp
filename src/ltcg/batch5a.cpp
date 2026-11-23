@@ -83,9 +83,9 @@ void ResList::Clear()
 // @match 00501f90 30 ??0HandlePair@@ HandlePair::HandlePair
 HandlePair::HandlePair()
 {
-    a.h = 0;
+    a.rep = 0;
     a.Register();
-    b.h = 0;
+    b.rep = 0;
     b.Register();
 }
 

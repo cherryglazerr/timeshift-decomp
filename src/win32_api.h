@@ -12,6 +12,7 @@
 extern "C" __declspec(dllimport) int __stdcall QueryPerformanceCounter(LARGE_INTEGER *count);  // 0xd11310
 extern "C" __declspec(dllimport) DWORD __stdcall timeGetTime(void);                            // 0xd11544
 extern "C" __declspec(dllimport) unsigned long __stdcall GetTickCount();
+extern "C" __declspec(dllimport) DWORD __stdcall GetCurrentThreadId(void);                     // 0xd11154
 extern "C" __declspec(dllimport) void __stdcall InitializeCriticalSection(CRITICAL_SECTION *cs);
 extern "C" __declspec(dllimport) void __stdcall EnterCriticalSection(CRITICAL_SECTION *cs);
 extern "C" __declspec(dllimport) void __stdcall LeaveCriticalSection(CRITICAL_SECTION *cs);
@@ -20,10 +21,13 @@ extern "C" __declspec(dllimport) LONG __stdcall InterlockedDecrement(volatile LO
 extern "C" __declspec(dllimport) long __stdcall SendMessageA(HWND h, unsigned int msg, unsigned int w, long l);  // 0xd114b0
 
 // ws2_32, called through the linker's jump thunks (call rel32, so no dllimport):
-// 00a95e74 closesocket, 00a95e98 recvfrom, 00a95ebc select, 00a95eb0 __WSAFDIsSet
+// 00a95e74 closesocket, 00a95e98 recvfrom, 00a95ebc select, 00a95eb0 __WSAFDIsSet,
+// 00a95e56 htonl (ordinal 8), 00a95e5c ntohl (ordinal 14)
 extern "C" int __stdcall closesocket(int s);
 extern "C" int __stdcall recvfrom(int s, char *buf, int len, int flags, sockaddr *from, int *fromlen);
 extern "C" int __stdcall select(int n, fd_set *r, fd_set *w, fd_set *e, const timeval *t);
 extern "C" int __stdcall __WSAFDIsSet(unsigned int s, fd_set *set);
+extern "C" unsigned long __stdcall htonl(unsigned long v);
+extern "C" unsigned long __stdcall ntohl(unsigned long v);
 
 #endif

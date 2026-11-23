@@ -223,7 +223,22 @@ unstarted, identified, attempted, near, matched, matched_hint, matched_asm, libr
   - LTCG gave a varargs /GL stand-in (StrFormat 009ca6f0) a register argument; keep stand-ins of other modules in nogl files even when varargs.
   - A refcounted string destructor matched as `SharedRep *r = rep; if (--r->refs == 0) delete r;` (load before the vptr store); SharedRef got this as its destructor. SharedRef and RegHandle (00402a90, the empty-string init) are probably both dsTSTRING<char>; merge them before the constructor 007630e0.
   - Workflow: `ltcgcheck.py FILE` counts an attempt for every failing `@match` line, so park the lines you are not working on.
-  - Walls: vf09's descriptor (txmDESC) zeroes +0x1c..+0x2c with a second zero register (int, unsigned, pointer and nested-ctor variants give one register; float gives xorps, or fldz without /arch:SSE). 007641b0 inlines 00763ff0 in 4 of 6 calls (LTCG inlining budget), which blocks vf08.
+  - Walls (batch6): vf09's descriptor (txmDESC) zeroes +0x1c..+0x2c with a second zero register (int, unsigned, pointer and nested-ctor variants give one register; float gives xorps, or fldz without /arch:SSE). 007641b0 inlines 00763ff0 in 4 of 6 calls (LTCG inlining budget), which blocks vf08.
+
+- 2026-11-24 batch7, classes net::GAMESPY_TRANSPORT (src/net_gamespy_transport.cpp, src/ltcg/net_gamespy_transport_gl.cpp) and snd::BUFFER_FMOD (src/ltcg/snd_buffer_fmod_gl.cpp), plus txmTEXTURE part C. 29 new matches: GAMESPY 15 (11 plain slots; base TRANSPORT's slot 17 and deleting destructor; GAMESPY's deleting destructor and destructor as matched_hint), BUFFER_FMOD 14 (all reconstructed slots but KeyOff, plus both destructors). Part C: 0 of 3 attempted. Notes:
+  - **Method names from strings**: BUFFER_FMOD's thread check logs `__FUNCTION__` ("snd::BUFFER_FMOD::Term" ...), so every slot's real name is in the exe. Look for such strings before naming slots vfNN.
+  - Range checks `test eax,eax / jl` then `cmp eax,N / jae` come from `i < 0 || i >= sizeof(a) / sizeof(a[0])` (the size_t count makes only the second test unsigned); `i >= 32` merges both into one unsigned compare.
+  - `*out = NetAddr();` (value-initialised temporary) zeroes through `xor eax,eax`; member-wise `= 0` stores immediates. A field-by-field copy addresses the enclosing element (`add eax,ecx` + offsets); a struct copy addresses the member (`lea`).
+  - Flag words: an inline `bool IsX() const { return (flags & 1) != 0; }` gives `test byte ptr [m],1` and keeps later shift accessors reloading the word; testing `flags & 1` inline lets cl reuse one load. Writes are `flags |= mask` (one `or` for two bits).
+  - bool results: `return f() ? false : true;` (or an if/return true/return false helper) gives `test eax,eax / sete al`; `f() == 0`, `!f()` and `r == 0` give `neg / sbb / add eax,1`.
+  - The game keeps OwnedArray's methods out of line everywhere (004024f0, 00646060, 006dbfa0, 00780670, 007806b0); the small LTCG link inlines them. Explicit specialisations with `__declspec(noinline)` + `// HINT:` inside the dependent @match segments (a tagged redeclaration per dependent function) keep the tag local.
+  - LTCG folds an argument that is constant at the only call site (RemoveFront(1)); a second harness caller keeps the parameter, but then it arrives in ebx (the ebx wall).
+  - **String type**: RegHandle is the base (pointer, Register = 00402a90, no destructor: Tracker 0092fdc0 and HandlePair 00501f90 have no unwind code) and SharedRef derives from it (destructor, CStr, constructors). Merging them into one type with a destructor gave Tracker/HandlePair EH funclets.
+  - NetAddr is `{unsigned int ip; unsigned short port;}` under `#pragma pack(2)` (6 bytes). ws2_32 ordinals: 00a95e56 htonl (8), 00a95e5c ntohl (14).
+  - The GameSpy GT2 SDK sits inside the "saber" region (at least the 007dxxxx routines GAMESPY_TRANSPORT calls); treat it as middleware. Its routines take arguments in esi/edi/eax, so the slots that call them were not attempted.
+  - Tools: to park a failing line, remove the `@match` token (the regex matches anywhere in the line); parked lines widen the previous segment, so a later tag can spill into it. Check recorded functions with the re-verify tool, not a file run of the LTCG checker: a file run counts an attempt for every unrecorded failing line in it (batch5a/5b lines were counted this way in batch6 and batch7).
+  - status.csv size short again: 00780670 is 49 bytes (tail jmp), not 46.
+  - Walls: KeyOff 007beb90 (game loads the stream into eax, ours esi; same size); GAMESPY constructor 0077f7b0 (no `and esp,-8` frame in our link); txmTEXTURE constructor (game passes this on the stack); 00763ff0 (game passes path in ecx).
 
 ## Open questions
 

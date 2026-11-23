@@ -197,7 +197,7 @@ extern const NetAddr g_localAddr;               // 00ebe9e4
 // @match 007b1300 157 ?IsLocal@NetAddr@@ NetAddr::IsLocal
 int NetAddr::IsLocal() const
 {
-    return memcmp(b, g_localAddr.b, 6) == 0;
+    return memcmp(this, &g_localAddr, 6) == 0;
 }
 
 // ---------------------------------------------------------------------------

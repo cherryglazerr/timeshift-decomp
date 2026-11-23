@@ -19,7 +19,7 @@ public:
     virtual int Create(int width, int height, int mips, int format);       // 007633e0
     virtual int vf06(const char *dir, const char *ext, char *out);         // 00763300
     virtual int vf07(int a);                                                // 00763660
-    virtual int vf08(int a, int b);                                         // 00763810
+    virtual int vf08(const char *path, int b);                              // 00763810
     virtual int vf09(const char *dir, const char *ext);                    // 00764540
     virtual void Unload();                                                  // 007638a0
     virtual int vf11(int a);                                                // 007638d0
@@ -35,6 +35,9 @@ public:
     virtual void vf21();                                                    // 00762e70
     virtual int vf22();                                                     // 00762e80
     virtual void vf23();                                                    // 00762e90
+
+    txmIMAGE *LoadImage(int keep, int b);                                   // 00764020
+    txmIMAGE *LoadCube(const char *path, int keep);                         // 007641b0
 
     SharedRef name;                             // +0x04
     short width;                                // +0x08

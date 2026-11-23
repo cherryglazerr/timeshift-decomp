@@ -2,6 +2,7 @@
 // (listed in src/ltcg/nogl.txt). Not part of any comparison.
 #include "../../types/SharedRef.h"
 #include "../../types/txmIMAGE.h"
+#include "../../types/txmTEXTURE.h"
 #include "../../types/txmDESC.h"
 
 static txmIMAGE s_txmImage;
@@ -39,3 +40,9 @@ int __fastcall ParseTextureDesc(const char *text, txmDESC *d)              // 00
     d->unk_00 = text[0];
     return d->unk_04;
 }
+
+short g_textureCount;                                                     // 01033a78
+int __fastcall FileExists(const char *path) { return path[0]; }          // 0099e110
+txmIMAGE *txmTEXTURE::LoadImage(int keep, int b) { return keep + b ? image : 0; }   // 00764020
+txmIMAGE *txmTEXTURE::LoadCube(const char *path, int keep) { return path[0] && keep ? image : 0; }  // 007641b0
+int HashName(const SharedRef *s) { return s->rep->length; }              // 007a88d0
