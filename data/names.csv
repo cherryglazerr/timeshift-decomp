@@ -1,0 +1,518 @@
+address,region,status,name,kind,agree,conflicts,confidence,strings,note
+00438a40,saber,unstarted,Transport,script,1,,medium,"Transport(nameActor : string = """")",
+00438bd0,saber,unstarted,StartUse,script,1,,medium,"StartUse(nameActor : string = """")",
+00438d40,saber,unstarted,DisableInput,script,1,,medium,DisableInput(disable : bool = true),
+00438e90,saber,unstarted,DisableMove,script,1,,medium,DisableMove(disable : bool = true),
+00439040,saber,unstarted,DisableTC,script,1,,medium,"DisableTC(mode : string, disable : bool = true)",
+004391b0,saber,unstarted,SetTCEnergy,script,1,,medium,SetTCEnergy(percent : float),
+004393b0,saber,unstarted,SetTCRate,script,1,,medium,SetTCRate(rate : float),
+00439540,saber,unstarted,SetHealthRate,script,1,,medium,"SetHealthRate(speedScale : float, timeScale : float)",
+004396a0,saber,unstarted,SetTStopLength,script,1,,medium,SetTStopLength(percent : float),
+00439800,saber,unstarted,EnableTCRecharge,script,1,,medium,EnableTCRecharge(is : bool),
+00439950,saber,unstarted,DisableWpnChange,script,1,,medium,DisableWpnChange(disable : bool = true),
+00439aa0,saber,unstarted,Kill,script,1,,medium,Kill(useEff  : bool = true),
+00439c20,saber,unstarted,SelectWpn,script,1,,medium,"SelectWpn(slot : int, playanim : bool = true)",
+00439dc0,saber,unstarted,SelectHolster,script,1,,medium,"SelectHolster(select : bool = true, playanim : bool = true)",
+00439f60,saber,unstarted,ClearGrenades,script,1,,medium,"ClearGrenades(clutch : bool = true, bole : bool = true)",
+0043a140,saber,unstarted,SetupWeapon,script,1,,medium,"SetupWeapon(first : int, second : int, third : int)",
+0043a320,saber,unstarted,DoRotateView,script,1,,medium,"DoRotateView(tgt : string, time : float)",
+0043a490,saber,unstarted,SetDeathFallHeight,script,1,,medium,SetDeathFallHeight(height : float),
+0043a6a0,saber,unstarted,ShakeCamera,script,1,,medium,"ShakeCamera(tGrow : float, max : float, tReduce : float, scale : float = 1)",
+0043a8b0,saber,unstarted,StartTControl,script,1,,medium,"StartTControl(mode : string, effect : bool = false)",
+0043aa50,saber,unstarted,StopTControl,script,1,,medium,StopTControl(mode : string),
+0043abe0,saber,unstarted,ShowSAMMsg,script,1,,medium,ShowSAMMsg(msg : string),
+0043ad70,saber,unstarted,ShowSAMHint,script,1,,medium,ShowSAMHint(hint : string),
+0043af00,saber,unstarted,ShowSAMStatus,script,1,,medium,ShowSAMStatus(status : string),
+0043b1d0,saber,unstarted,DisableHealthRegen,script,1,,medium,DisableHealthRegen(disable : bool = true),
+0043b350,saber,unstarted,ShowDeathEffect,script,1,,medium,"ShowDeathEffect(show : bool = true, glass : bool = false)",
+0043b550,saber,unstarted,FailMission,script,1,,medium,"FailMission(strHint : string = """", showeffect : bool = true, isRed : bool = false)",
+0043b6e0,saber,unstarted,SetReverseAvailThreshold,script,1,,medium,SetReverseAvailThreshold(time : float = 0),
+0043b810,saber,unstarted,InBike,script,1,,medium,InBike() : bool,
+0043b980,saber,unstarted,SetGOD,script,1,,medium,SetGOD(enable : bool = true),
+0043bad0,saber,unstarted,SetFLY,script,1,,medium,SetFLY(enable : bool = true),
+0043bc10,saber,unstarted,StartMotionBlur,script,1,,medium,StartMotionBlur(coef : float = 1),
+00464320,saber,unstarted,aiINFANTRY_DESC::PrepareDecalData,qualified,1,,medium,"aiINFANTRY_DESC::PrepareDecalData %s %.3f ms, total %.3f
+",
+004647a0,saber,unstarted,aiINF_BLOODMARK::PrepareCdtInfo,qualified,1,,medium,"aiINF_BLOODMARK::PrepareCdtInfo %s %f ms
+",
+004712d0,saber,unstarted,QGFadeIn,script,1,,medium,QGFadeIn(),
+00471380,saber,unstarted,QGFadeOut,script,1,,medium,QGFadeOut(),
+004714f0,saber,unstarted,SetLaser,script,1,,medium,SetLaser(on : bool),
+00471680,saber,unstarted,TurretKeepShooting,script,1,,medium,TurretKeepShooting(on : bool),
+004717f0,saber,unstarted,SetWpnByPlayer,script,1,,medium,"SetWpnByPlayer(typeHld : string = """")",
+00471980,saber,unstarted,SetEmotion,script,1,,medium,"SetEmotion(name : string = """")",
+00471a60,saber,unstarted,EndEmotion,script,1,,medium,EndEmotion(),
+004766c0,saber,unstarted,ShootBegin,script,1,,medium,ShootBegin(idxAttack : int = 0),
+00476810,saber,unstarted,ShootEnd,script,1,,medium,ShootEnd(idxAttack : int = 0),
+00492470,saber,unstarted,Enable,script,1,,medium,Enable(enable : bool = true),
+00498590,saber,unstarted,Enable,script,1,,medium,Enable(enable : bool = true),
+0049fc40,saber,unstarted,ShowFlare,script,1,,medium,ShowFlare(nameObj : string),
+0049fdd0,saber,unstarted,HideFlare,script,1,,medium,HideFlare(nameObj : string),
+004a2480,saber,unstarted,Trigger,script,1,,medium,Trigger(),
+004a4eb0,saber,unstarted,Enable,script,1,,medium,Enable(enable : bool),
+004a70c0,saber,unstarted,Play,script,1,,medium,"Play(movie : string = """")",
+004b0050,saber,unstarted,Play,script,1,,medium,"Play(name : string = """")",
+004b1980,saber,unstarted,Play,script,1,,medium,"Play(movie : string = """")",
+004b2ba0,saber,unstarted,SetTarget,script,1,,medium,"SetTarget(nameActor : string = """")",
+004b2dc0,saber,unstarted,ShootBegin,script,1,,medium,ShootBegin(idxAttack : int = 0),
+004b2f10,saber,unstarted,ShootEnd,script,1,,medium,ShootEnd(idxAttack : int = 0),
+004b3060,saber,unstarted,ShootOnce,script,1,,medium,ShootOnce(idxAttack : int = 0),
+004b9ce0,saber,unstarted,SetPrediction,script,1,,medium,SetPrediction(pred : float),
+004c1370,saber,unstarted,ShowLaser,script,1,,medium,ShowLaser(isShow : bool),
+004cb6d0,saber,unstarted,SetTarget,script,1,,medium,"SetTarget(nameActor : string = """")",
+004cb8f0,saber,unstarted,ShootBegin,script,1,,medium,ShootBegin(maxSimulShoot : int = 0),
+004cb9b0,saber,unstarted,ShootEnd,script,1,,medium,ShootEnd(),
+00501250,saber,unstarted,ObjectiveComplete,script,1,,medium,ObjectiveComplete(id : string),
+005013d0,saber,unstarted,ObjectiveFailed,script,1,,medium,ObjectiveFailed(id : string),
+00501550,saber,unstarted,ObjectiveRemove,script,1,,medium,ObjectiveRemove(id : string),
+00501770,saber,unstarted,ObjectiveAdd,script,1,,medium,"ObjectiveAdd(id : string, parentId : string = """", isRev : bool = true)",
+00507760,vcall_thunk,,CheckModelCode,script,1,,medium,CheckModelCode(id : string) : bool,virtual slot +0x118 (slot 70) of the registering class
+00507770,vcall_thunk,,GetUnlockedLength,script,1,,medium,GetUnlockedLength(type : string) : int,virtual slot +0x11c (slot 71) of the registering class
+00507780,vcall_thunk,,GetContentInfo,script,1,,medium,"GetContentInfo(type : string, id : int, info : string = """") : string",virtual slot +0x120 (slot 72) of the registering class
+00507790,vcall_thunk,,AddModelCode,script,1,,medium,AddModelCode(id : string),virtual slot +0x114 (slot 69) of the registering class
+0051a120,saber,unstarted,StartRoute,script,1,,medium,"StartRoute(nameActor : string = """", isCycle : bool = false, isResumePath : bool = false)",
+0051a3d0,saber,unstarted,SetTarget,script,1,,medium,"SetTarget(nameActor : string = """",  idxTurret : int = 0)",
+0051a550,saber,unstarted,EndTarget,script,1,,medium,EndTarget(idxTurret : int = 0),
+0051a6d0,saber,unstarted,ShootBegin,script,1,,medium,"ShootBegin(idxTurret : int = 0, idxAttack : int = 0)",
+0051a870,saber,unstarted,ShootEnd,script,1,,medium,"ShootEnd(idxTurret : int = 0, idxAttack : int = 0)",
+0051aa10,saber,unstarted,ShootOnce,script,1,,medium,"ShootOnce(idxTurret : int = 0, idxAttack : int = 0)",
+0051fd80,saber,unstarted,LayMines,script,1,,medium,LayMines(numMines : int = -1),
+0052fe90,saber,unstarted,AddAttractor,script,1,,medium,"AddAttractor(target : string, radius : float)",
+00530030,saber,unstarted,RemoveAttractor,script,1,,medium,RemoveAttractor(target : string),
+00530190,saber,unstarted,ForceRockets,script,1,,medium,ForceRockets(time : float = 0.0),
+00530320,saber,unstarted,EnableRotors,script,1,,medium,"EnableRotors(enable : bool, instant : bool = true)",
+005350d0,saber,unstarted,Scale,script,1,,medium,"Scale(scale : float, time : float)",
+00537c70,saber,unstarted,EnableFloating,script,1,,medium,EnableFloating(enable : bool),
+00537db0,saber,unstarted,SetRegenerationSpeed,script,1,,medium,SetRegenerationSpeed(speed : float),
+00537f00,saber,unstarted,SetHealth,script,1,,medium,SetHealth(health : float),
+0058a650,saber,unstarted,SetMode,script,1,,medium,SetMode(mode : string),
+00593d30,saber,unstarted,ClearMsg,script,1,,medium,ClearMsg(),
+00593f00,saber,unstarted,ShowEntInfo,script,1,,medium,"ShowEntInfo(msg : string, actor : object)",
+00594010,saber,unstarted,HideEntInfo,script,1,,medium,HideEntInfo(),
+00594140,saber,unstarted,AnimateCamera,script,1,,medium,AnimateCamera(frames : float),
+0059e7b0,vcall_thunk,,FillProfilesList,script,1,,medium,FillProfilesList(el : object),virtual slot +0x22c (slot 139) of the registering class
+0059e7d0,vcall_thunk,,ObjectiveRemove,script,1,,medium,ObjectiveRemove(id : string),virtual slot +0x24c (slot 147) of the registering class
+0059e7f0,vcall_thunk,,GetVersion,script,1,,medium,GetVersion(bool =false) : string,virtual slot +0x26c (slot 155) of the registering class
+0059e800,vcall_thunk,,ShowGamePlayHint,script,1,,medium,ShowGamePlayHint(strId : string),virtual slot +0x27c (slot 159) of the registering class
+0059e810,vcall_thunk,,SetMouseSens,script,1,,medium,"SetMouseSens(sens : float, param1 : float, param2 : float, isSave : bool)",virtual slot +0x28c (slot 163) of the registering class
+0059e820,vcall_thunk,,MngProfiles,script,1,,medium,"MngProfiles(id : string, name : string, currentName : string = """") : string",virtual slot +0x230 (slot 140) of the registering class
+0059e830,vcall_thunk,,ShowErrorMsg,script,1,,medium,ShowErrorMsg(id : string),virtual slot +0x240 (slot 144) of the registering class
+0059e840,vcall_thunk,,ObjectiveFailed,script,1,,medium,ObjectiveFailed(id : string),virtual slot +0x250 (slot 148) of the registering class
+0059e850,vcall_thunk,,GetHUDFrame,script,1,,medium,GetHUDFrame : object,virtual slot +0x260 (slot 152) of the registering class
+0059e860,vcall_thunk,,GetGameInfo,script,1,,medium,"GetGameInfo(data : string, param : string ="""") : string",virtual slot +0x270 (slot 156) of the registering class
+0059e870,vcall_thunk,,ShowTimer,script,1,,medium,"ShowTimer(timer : object, str : string)",virtual slot +0x280 (slot 160) of the registering class
+0059e880,vcall_thunk,,SetInvertMouse,script,1,,medium,"SetInvertMouse(invert : bool, save : bool = false)",virtual slot +0x234 (slot 141) of the registering class
+0059e890,vcall_thunk,,ShowTimeHint,script,1,,medium,"ShowTimeHint(id : string, strid : string = """")",virtual slot +0x244 (slot 145) of the registering class
+0059e8a0,vcall_thunk,,ObjectiveComplete,script,1,,medium,ObjectiveComplete(id : string),virtual slot +0x254 (slot 149) of the registering class
+0059e8b0,vcall_thunk,,ShowCredits,script,1,,medium,ShowCredits(show : bool = true),virtual slot +0x264 (slot 153) of the registering class
+0059e8c0,vcall_thunk,,SelectController,script,1,,medium,"SelectController(ctrlr : string, def : bool = false)",virtual slot +0x274 (slot 157) of the registering class
+0059e8f0,vcall_thunk,,ObjectiveAdd,script,1,,medium,"ObjectiveAdd(id : string, parentId : string = """", isRev : bool = true)",virtual slot +0x248 (slot 146) of the registering class
+0059e900,vcall_thunk,,SetRadarDist,script,1,,medium,"SetRadarDist(dist : float, visRange : float = 1)",virtual slot +0x258 (slot 150) of the registering class
+0059e910,vcall_thunk,,IsFirstRun,script,1,,medium,IsFirstRun() : bool,virtual slot +0x268 (slot 154) of the registering class
+0059e920,vcall_thunk,,PlayFMV,script,1,,medium,"PlayFMV(name : string, canStop : bool = false) : bool",virtual slot +0x278 (slot 158) of the registering class
+0059e930,vcall_thunk,,ApplyVideo,script,1,,medium,"ApplyVideo(elem : object, type : string, def : string = """", val : string = """")",virtual slot +0x288 (slot 162) of the registering class
+005bffd0,vcall_thunk,,InitVal,script,1,,medium,"InitVal(control : string = """")",virtual slot +0xc8 (slot 50) of the registering class
+005bffe0,vcall_thunk,,ChangeServerControl,script,1,,medium,ChangeServerControl(restartMap : bool = false),virtual slot +0xd8 (slot 54) of the registering class
+005c0000,vcall_thunk,,CheckConnection,script,1,,medium,"CheckConnection(plr1 : int, plr2 : int, type : string = ""PLAYERS"") : string",virtual slot +0xdc (slot 55) of the registering class
+005c0010,vcall_thunk,,CheckPlayerCount,script,1,,medium,"CheckPlayerCount(plr1 : int, plr2 : float, plrMin : int = 2) : string",virtual slot +0xd0 (slot 52) of the registering class
+005c0020,vcall_thunk,,GetPlayerHint,script,1,,medium,GetPlayerHint : string,virtual slot +0xe0 (slot 56) of the registering class
+005c0030,vcall_thunk,,GetPlayerWarning,script,1,,medium,"GetPlayerWarning(plr1 : int, plr2 : int) : string",virtual slot +0xd4 (slot 53) of the registering class
+005c0040,vcall_thunk,,GetCurName,script,1,,medium,GetCurName(ctrl : string) : string,virtual slot +0xe4 (slot 57) of the registering class
+005c1db0,vcall_thunk,,CheckUnlock,script,1,,medium,"CheckUnlock(elemName : string, cmdName : string ="""", unlock : int = -1) : bool",virtual slot +0xc8 (slot 50) of the registering class
+005c1dc0,vcall_thunk,,HidePic,script,1,,medium,HidePic(name : string),virtual slot +0xd8 (slot 54) of the registering class
+005c1dd0,vcall_thunk,,AddPic,script,1,,medium,"AddPic(texName : string, fileName : string, desc : string = """")",virtual slot +0xcc (slot 51) of the registering class
+005c1de0,vcall_thunk,,FillElems,script,1,,medium,FillElems(mask : string),virtual slot +0xdc (slot 55) of the registering class
+005c1df0,vcall_thunk,,SelectionChanged,script,1,,medium,"SelectionChanged(newElem : string = """", oldElem : string = """")",virtual slot +0xe0 (slot 56) of the registering class
+005c1e00,vcall_thunk,,ShowPic,script,1,,medium,"ShowPic(name : string, elemName : string)",virtual slot +0xd4 (slot 53) of the registering class
+005c59b0,vcall_thunk,,CreateServer,script,1,,medium,CreateServer(cmd : string) : bool,virtual slot +0xc8 (slot 50) of the registering class
+005c59c0,vcall_thunk,,AcceptMap,script,1,,medium,AcceptMap(),virtual slot +0xd8 (slot 54) of the registering class
+005c59d0,vcall_thunk,,GetDescription,script,1,,medium,GetDescription(mapName : string) : string,virtual slot +0xe8 (slot 58) of the registering class
+005c59e0,vcall_thunk,,CheckMaxPlayers,script,1,,medium,CheckMaxPlayers(): bool,virtual slot +0xf8 (slot 62) of the registering class
+005c59f0,vcall_thunk,,InitVal,script,1,,medium,InitVal(standardOnly = false),virtual slot +0xcc (slot 51) of the registering class
+005c5a00,vcall_thunk,,LoadMaps,script,1,,medium,LoadMaps(),virtual slot +0xdc (slot 55) of the registering class
+005c5a10,vcall_thunk,,ModifierCheck,script,1,,medium,ModifierCheck() : string,virtual slot +0xec (slot 59) of the registering class
+005c5a20,vcall_thunk,,AcceptValues,script,1,,medium,AcceptValues() : bool,virtual slot +0xd0 (slot 52) of the registering class
+005c5a30,vcall_thunk,,LoadModifiers,script,1,,medium,LoadModifiers(standardOnly : bool = false),virtual slot +0xe0 (slot 56) of the registering class
+005c5a40,vcall_thunk,,ChangeServerControl,script,1,,medium,ChangeServerControl(),virtual slot +0xf0 (slot 60) of the registering class
+005c5a50,vcall_thunk,,AcceptModifier,script,1,,medium,AcceptModifier(),virtual slot +0xd4 (slot 53) of the registering class
+005c5a60,vcall_thunk,,MapSelected,script,1,,medium,MapSelected(),virtual slot +0xe4 (slot 57) of the registering class
+005c5a70,vcall_thunk,,GetCreateGameMode,script,1,,medium,GetCreateGameMode(): string,virtual slot +0xf4 (slot 61) of the registering class
+005c6f70,vcall_thunk,,InitVal,script,1,,medium,"InitVal(part : string, default : string = """")",virtual slot +0xc8 (slot 50) of the registering class
+005c6f80,vcall_thunk,,IsStandard,script,1,,medium,"IsStandard(name : string, recalc : string = """") : bool",virtual slot +0xd8 (slot 54) of the registering class
+005c6f90,vcall_thunk,,GetCurName,script,1,,medium,GetCurName(name : string) : string,virtual slot +0xe8 (slot 58) of the registering class
+005c6fa0,vcall_thunk,,AcceptVal,script,1,,medium,"AcceptVal(part : string, mode : string ="""", name = """", cmp : string = """") : bool",virtual slot +0xcc (slot 51) of the registering class
+005c6fb0,vcall_thunk,,NeedToShow,script,1,,medium,"NeedToShow(item : string, section : string = """", add : string = """") : bool",virtual slot +0xdc (slot 55) of the registering class
+005c6fc0,vcall_thunk,,ShowDesc,script,1,,medium,ShowDesc(modName : string),virtual slot +0xec (slot 59) of the registering class
+005c6fd0,vcall_thunk,,FillList,script,1,,medium,FillList(type : string),virtual slot +0xd0 (slot 52) of the registering class
+005c6fe0,vcall_thunk,,CheckInput,script,1,,medium,"CheckInput(action : string, input : string, startText : string) : bool",virtual slot +0xe0 (slot 56) of the registering class
+005c6ff0,vcall_thunk,,ManipulateList,script,1,,medium,"ManipulateList(type : string, action : string, name : string = """") : bool",virtual slot +0xd4 (slot 53) of the registering class
+005c7000,vcall_thunk,,CheckSelected,script,1,,medium,"CheckSelected(name : string, value : string = """") : string",virtual slot +0xe4 (slot 57) of the registering class
+005d01a0,vcall_thunk,,Init,script,1,,medium,Init(id : string),virtual slot +0xc8 (slot 50) of the registering class
+005d01b0,vcall_thunk,,JoinGame,script,1,,medium,"JoinGame(job : string, id : string, password : string = """") : bool",virtual slot +0xd8 (slot 54) of the registering class
+005d01c0,vcall_thunk,,GetLastError,script,1,,medium,GetLastError() : string,virtual slot +0xe8 (slot 58) of the registering class
+005d01d0,vcall_thunk,,TryUpdate,script,1,,medium,TryUpdate() : string,virtual slot +0xf8 (slot 62) of the registering class
+005d01e0,vcall_thunk,,BrowserIsIdle,script,1,,medium,BrowserIsIdle() : bool,virtual slot +0x108 (slot 66) of the registering class
+005d01f0,vcall_thunk,,QueryUpdateServerFinished,script,1,,medium,"QueryUpdateServerFinished(mode: string, id : string): bool",virtual slot +0x118 (slot 70) of the registering class
+005d0200,vcall_thunk,,FillServerList,script,1,,medium,"FillServerList(elem : string, order : int = 0, update : string = """", makeRequest : bool = false) : bool",virtual slot +0xcc (slot 51) of the registering class
+005d0230,vcall_thunk,,KillBrowser,script,1,,medium,KillBrowser(),virtual slot +0xfc (slot 63) of the registering class
+005d0250,vcall_thunk,,StartQuickBrowsing,script,1,,medium,"StartQuickBrowsing(elem : string, queryType : string = ""newSearch"", tryNext : string = """") : bool",virtual slot +0xd0 (slot 52) of the registering class
+005d0270,vcall_thunk,,CheckAccess,script,1,,medium,"CheckAccess(param : string, serverid : string) : string",virtual slot +0xf0 (slot 60) of the registering class
+005d0280,vcall_thunk,,FillModifiers,script,1,,medium,"FillModifiers(mode : string, id : string, elem : string) : bool",virtual slot +0x100 (slot 64) of the registering class
+005d0290,vcall_thunk,,PreCreateGame,script,1,,medium,PreCreateGame(mode: string),virtual slot +0x110 (slot 68) of the registering class
+005d02a0,vcall_thunk,,GetServerInfo,script,1,,medium,"GetServerInfo(mode : string,id : string, job : string, type : string = """") : string",virtual slot +0xd4 (slot 53) of the registering class
+005d02b0,vcall_thunk,,TryJoin,script,1,,medium,"TryJoin(version : string, id : string, job : string ="""") : string",virtual slot +0xe4 (slot 57) of the registering class
+005d02c0,vcall_thunk,,CheckUpdates,script,1,,medium,CheckUpdates(info : string) : string,virtual slot +0xf4 (slot 61) of the registering class
+005d02d0,vcall_thunk,,CheckConnection,script,1,,medium,CheckConnection(type : string),virtual slot +0x104 (slot 65) of the registering class
+005d02e0,vcall_thunk,,QueryUpdateServer,script,1,,medium,"QueryUpdateServer(mode: string, id : string)",virtual slot +0x114 (slot 69) of the registering class
+005d1730,vcall_thunk,,OrderMap,script,1,,medium,OrderMap(dir : int),virtual slot +0xd8 (slot 54) of the registering class
+005d1750,vcall_thunk,,GetMapTexture,script,1,,medium,GetMapTexture(id : string) : string,virtual slot +0xdc (slot 55) of the registering class
+005d1760,vcall_thunk,,SetList,script,1,,medium,SetList(left : bool),virtual slot +0xd0 (slot 52) of the registering class
+005d1770,vcall_thunk,,MoveMap,script,1,,medium,"MoveMap(all : string = """")",virtual slot +0xd4 (slot 53) of the registering class
+005d2da0,vcall_thunk,,PreCreateGame,script,1,,medium,PreCreateGame(mode: string),virtual slot +0xd8 (slot 54) of the registering class
+005d2dc0,vcall_thunk,,FillMaps,script,1,,medium,FillMaps(name : string),virtual slot +0xd0 (slot 52) of the registering class
+005d2dd0,vcall_thunk,,FillModifiers,script,1,,medium,"FillModifiers(mode : string, name : string) : string ",virtual slot +0xd4 (slot 53) of the registering class
+005d3c30,vcall_thunk,,FillList,script,1,,medium,FillList(type : string),virtual slot +0xc8 (slot 50) of the registering class
+005d3c40,vcall_thunk,,ManipulateList,script,1,,medium,"ManipulateList(action : string, name : string = """") : bool",virtual slot +0xcc (slot 51) of the registering class
+005d3c50,vcall_thunk,,IsStandard,script,1,,medium,"IsStandard(name : string, recalc : string = """") : bool",virtual slot +0xd0 (slot 52) of the registering class
+005d54a0,vcall_thunk,,InitVal,script,1,,medium,InitVal(),virtual slot +0xc8 (slot 50) of the registering class
+005d54b0,vcall_thunk,,SkinChange,script,1,,medium,"SkinChange(elemName : string, skin : int, color : int)",virtual slot +0xcc (slot 51) of the registering class
+005d5720,vcall_thunk,,PreCreateGame,script,1,,medium,PreCreateGame(mode: string),virtual slot +0xc8 (slot 50) of the registering class
+005d68b0,vcall_thunk,,FillList,script,1,,medium,FillList(type : string),virtual slot +0xc8 (slot 50) of the registering class
+005d68c0,vcall_thunk,,ManipulatePlayer,script,1,,medium,"ManipulatePlayer(plrId : string, action : string, name : string = """") : bool",virtual slot +0xcc (slot 51) of the registering class
+005d74c0,vcall_thunk,,GetServerInfo,script,1,,medium,"GetServerInfo(id : string, job : string, type : string = """") : string",virtual slot +0xc8 (slot 50) of the registering class
+005d74d0,vcall_thunk,,FillModifiers,script,1,,medium,"FillModifiers(id : string, elem : string) : bool",virtual slot +0xcc (slot 51) of the registering class
+005d8690,vcall_thunk,,Init,script,1,,medium,Init(id : string) : bool,virtual slot +0xc8 (slot 50) of the registering class
+005d86a0,vcall_thunk,,FillModifiers,script,1,,medium,"FillModifiers(id : string, elem : string) : bool",virtual slot +0xcc (slot 51) of the registering class
+005de0b0,vcall_thunk,,InitVal,script,1,,medium,"InitVal(group : string = ""0"")",virtual slot +0xc8 (slot 50) of the registering class
+005de0c0,vcall_thunk,,RemoveModifier,script,1,,medium,RemoveModifier(name : string),virtual slot +0xd8 (slot 54) of the registering class
+005de0d0,vcall_thunk,,SaveModifier,script,1,,medium,"SaveModifier(mode : string ="""", name = """", cmp : string = """") : bool",virtual slot +0xe8 (slot 58) of the registering class
+005de0e0,vcall_thunk,,GetCurName,script,1,,medium,GetCurName(maxlen : int) : string,virtual slot +0xf8 (slot 62) of the registering class
+005de0f0,vcall_thunk,,AcceptVal,script,1,,medium,AcceptVal(bApply : bool = false),virtual slot +0xcc (slot 51) of the registering class
+005de100,vcall_thunk,,AcceptModifier,script,1,,medium,AcceptModifier(),virtual slot +0xdc (slot 55) of the registering class
+005de110,vcall_thunk,,LoadAllModifiers,script,1,,medium,LoadAllModifiers(type : string),virtual slot +0xec (slot 59) of the registering class
+005de120,vcall_thunk,,IsStandard,script,1,,medium,"IsStandard(name : string, recalc : string = """") : bool",virtual slot +0xfc (slot 63) of the registering class
+005de130,vcall_thunk,,SetDedicatedPassword,script,1,,medium,SetDedicatedPassword(pass : string),virtual slot +0xd0 (slot 52) of the registering class
+005de140,vcall_thunk,,InitModifiers,script,1,,medium,InitModifiers(ctrlName : string),virtual slot +0xe0 (slot 56) of the registering class
+005de150,vcall_thunk,,LoadModifiers,script,1,,medium,"LoadModifiers(idx : string, reason : string ="""")",virtual slot +0xf0 (slot 60) of the registering class
+005de160,vcall_thunk,,TestGameMode,script,1,,medium,TestGameMode(name: string),virtual slot +0x100 (slot 64) of the registering class
+005de170,vcall_thunk,,DeleteAll,script,1,,medium,DeleteAll(),virtual slot +0xd4 (slot 53) of the registering class
+005de180,vcall_thunk,,ManipulateModifier,script,1,,medium,"ManipulateModifier(ctrlName : string , action : string, name : string = """") : bool",virtual slot +0xe4 (slot 57) of the registering class
+005de190,vcall_thunk,,CheckInput,script,1,,medium,"CheckInput(type : string, action : string, input : string) : bool",virtual slot +0xf4 (slot 61) of the registering class
+005de1a0,vcall_thunk,,GetCreateGameMode,script,1,,medium,GetCreateGameMode(): string,virtual slot +0x104 (slot 65) of the registering class
+005e3900,vcall_thunk,,Manipulate,script,1,,medium,"Manipulate(elemName : string, action : string)",virtual slot +0xc8 (slot 50) of the registering class
+005e3910,vcall_thunk,,FillVideoModes,script,1,,medium,FillVideoModes(elemName : string),virtual slot +0xcc (slot 51) of the registering class
+006010c0,saber,unstarted,IsTimeControl,script,1,,medium,IsTimeControl() : bool,
+00647410,saber,unstarted,IsName,script,1,,medium,IsName(name : string) : bool,
+00647580,saber,unstarted,IsLockedNow,script,1,,medium,IsLockedNow: bool,
+00647700,saber,unstarted,SetState,script,1,,medium,SetState(name : string),
+006478e0,saber,unstarted,PlaySound,script,1,,medium,"PlaySound(snd : string, obj : string = """")",
+00647af0,saber,unstarted,MuteSound,script,1,,medium,"MuteSound(snd : string, obj : string = """")",
+00647d40,saber,unstarted,ShowMsg,script,1,,medium,"ShowMsg(strId : string, time : float = 0, usage : string = """")",
+00647ee0,saber,unstarted,Terminate,script,1,,medium,Terminate(time : float = 0.0),
+006480a0,saber,unstarted,SoundTime,script,1,,medium,SoundTime(snd : string) : float,
+0065f9b0,saber,unstarted,SetMusic,script,1,,medium,"SetMusic(music : string, fade : bool = true)",
+0065faa0,saber,unstarted,Defaults,script,1,,medium,Defaults(),
+0065fc40,saber,unstarted,SetVolume,script,1,,medium,"SetVolume(type : string, value : float)",
+00666bb0,saber,unstarted,Hide,script,1,,medium,Hide(),
+00666c60,saber,unstarted,Show,script,1,,medium,Show(),
+00666d90,saber,unstarted,Aimable,script,1,,medium,Aimable(type : bool = 1),
+00666f00,saber,unstarted,SetFollow,script,1,,medium,SetFollow(nameTrk : string),
+00666fe0,saber,unstarted,EndFollow,script,1,,medium,EndFollow(),
+00667140,saber,unstarted,MoveTo,script,1,,medium,MoveTo(name : string),
+006672f0,saber,unstarted,IsSpawnedFrom,script,1,,medium,IsSpawnedFrom(dom : object) : bool,
+00667400,saber,unstarted,InitLightSet,script,1,,medium,InitLightSet(),
+0067e410,vcall_thunk,,SetStr,script,1,,medium,"SetStr(id : string, val : string)",virtual slot +0x1b0 (slot 108) of the registering class
+0067e420,vcall_thunk,,GetVariable,script,1,,medium,"GetVariable(sect : string, key : string, type : string) : string",virtual slot +0x1c0 (slot 112) of the registering class
+0067e430,vcall_thunk,,GetLastError,script,1,,medium,GetLastError() : string,virtual slot +0x1d0 (slot 116) of the registering class
+0067e440,vcall_thunk,,SetVideoQuality,script,1,,medium,SetVideoQuality(qual : string),virtual slot +0x1e0 (slot 120) of the registering class
+0067e450,vcall_thunk,,IsReadyToCheckSignIn,script,1,,medium,IsReadyToCheckSignIn() : bool,virtual slot +0x1f0 (slot 124) of the registering class
+0067e460,vcall_thunk,,ShowFrame,script,1,,medium,ShowFrame(frame : string) : object,virtual slot +0x194 (slot 101) of the registering class
+0067e480,vcall_thunk,,GetStr,script,1,,medium,GetStr(id : string) : string,virtual slot +0x1b4 (slot 109) of the registering class
+0067e490,vcall_thunk,,SetVariable,script,1,,medium,"SetVariable(sect : string, key : string, type : string, val : string)",virtual slot +0x1c4 (slot 113) of the registering class
+0067e4b0,vcall_thunk,,FillVideoModes,script,1,,medium,FillVideoModes(elem : object),virtual slot +0x1e4 (slot 121) of the registering class
+0067e4d0,vcall_thunk,,BackFrame,script,1,,medium,"BackFrame(backid : string = """")",virtual slot +0x198 (slot 102) of the registering class
+0067e4e0,vcall_thunk,,LoadLevel,script,1,,medium,LoadLevel(level : string),virtual slot +0x1a8 (slot 106) of the registering class
+0067e4f0,vcall_thunk,,SetData,script,1,,medium,"SetData(id : string, data : *)",virtual slot +0x1b8 (slot 110) of the registering class
+0067e500,vcall_thunk,,GetUserVar,script,1,,medium,GetUserVar(key : string) : *,virtual slot +0x1c8 (slot 114) of the registering class
+0067e510,vcall_thunk,,ApplyVideoSettings,script,1,,medium,ApplyVideoSettings(),virtual slot +0x1d8 (slot 118) of the registering class
+0067e520,vcall_thunk,,IsPlayerSigned,script,1,,medium,IsPlayerSigned(live : bool) : bool,virtual slot +0x1e8 (slot 122) of the registering class
+0067e530,vcall_thunk,,SwitchFrame,script,1,,medium,SwitchFrame(frame : string),virtual slot +0x18c (slot 99) of the registering class
+0067e540,vcall_thunk,,GetPrevFrame,script,1,,medium,GetPrevFrame : object,virtual slot +0x19c (slot 103) of the registering class
+0067e550,vcall_thunk,,ReplayLevel,script,1,,medium,ReplayLevel(),virtual slot +0x1ac (slot 107) of the registering class
+0067e560,vcall_thunk,,GetData,script,1,,medium,GetData(id : string) : *,virtual slot +0x1bc (slot 111) of the registering class
+0067e570,vcall_thunk,,SetUserVar,script,1,,medium,"SetUserVar(key : string, val : *)",virtual slot +0x1cc (slot 115) of the registering class
+0067e580,vcall_thunk,,ApplyResolution,script,1,,medium,ApplyResolution(elem : object),virtual slot +0x1dc (slot 119) of the registering class
+0067e590,vcall_thunk,,GetUserPrivilege,script,1,,medium,GetUserPrivilege(type : string) : bool,virtual slot +0x1ec (slot 123) of the registering class
+0067e5a0,vcall_thunk,,CloseFrame,script,1,,medium,"CloseFrame(confirm : string, additional : string)",virtual slot +0x190 (slot 100) of the registering class
+00685580,saber,unstarted,SetFadeTime,script,1,,medium,"SetFadeTime(timeStart : float, timeEnd : float)",
+00685710,saber,unstarted,Transport,script,1,,medium,Transport(nameObj : string),
+006858e0,saber,unstarted,ApplyImpulse,script,1,,medium,"ApplyImpulse(nameObj : string, abs : float)",
+00685ad0,saber,unstarted,ApplyImpulseXYZ,script,1,,medium,"ApplyImpulseXYZ(x : float, y : float, z : float)",
+00685d20,saber,unstarted,ApplyImpulseGlobalDir,script,1,,medium,"ApplyImpulseGlobalDir(namePos : string, nameDir : string, abs : float)",
+0069b900,saber,unstarted,SetMirrorState,script,1,,medium,"SetMirrorState(name : string, state : string)",
+006ac010,saber,unstarted,Start,script,1,,medium,"Start(anim : string = """", time : float = 0.0, isCycle : bool = false)",
+006ac1d0,saber,unstarted,Stop,script,1,,medium,"Stop(anim : string = """")",
+006ac2b0,saber,unstarted,Toggle,script,1,,medium,Toggle(),
+006ac450,saber,unstarted,Resume,script,1,,medium,"Resume(anim : string = """", isCycle : bool = false)",
+006ac540,saber,unstarted,ShowPhys,script,1,,medium,ShowPhys(),
+006ac5f0,saber,unstarted,HidePhys,script,1,,medium,HidePhys(),
+006bb2c0,saber,unstarted,Create,script,1,,medium,"Create(nameActor : string = """")",
+006bb440,saber,unstarted,Destroy,script,1,,medium,"Destroy(nameActor : string = """")",
+006c24c0,saber,unstarted,IsBelong,script,1,,medium,IsBelong(ent : object) : bool,
+006c2630,saber,unstarted,IsAnyoneInside,script,1,,medium,IsAnyoneInside(ent : object),
+006cbbf0,saber,unstarted,Play,script,1,,medium,"Play(name : string, type : string = """")",
+006cbda0,saber,unstarted,PlayAfter,script,1,,medium,PlayAfter(name : string),
+006d1df0,vcall_thunk,,LoadGame,script,1,,medium,LoadGame(id : string) : bool,virtual slot +0x144 (slot 81) of the registering class
+006d1e00,vcall_thunk,,GetSavedGamesCount,script,1,,medium,GetSavedGamesCount() : int,virtual slot +0x154 (slot 85) of the registering class
+006d1e10,vcall_thunk,,GetSaveTime,script,1,,medium,GetSaveTime(id : string) : string,virtual slot +0x164 (slot 89) of the registering class
+006d1e20,vcall_thunk,,SetDeviceName,script,1,,medium,"SetDeviceName(id : string, el : object)",virtual slot +0x174 (slot 93) of the registering class
+006d1e40,vcall_thunk,,CanSave,script,1,,medium,CanSave() : bool,virtual slot +0x138 (slot 78) of the registering class
+006d1e50,vcall_thunk,,DeleteGame,script,1,,medium,DeleteGame(id : string) : bool,virtual slot +0x148 (slot 82) of the registering class
+006d1e60,vcall_thunk,,SetGamePreview,script,1,,medium,"SetGamePreview(id : string, el : object) : bool",virtual slot +0x158 (slot 86) of the registering class
+006d1e80,vcall_thunk,,DoRetryJob,script,1,,medium,"DoRetryJob(job : string, param1 : *, param2 : *)",virtual slot +0x178 (slot 94) of the registering class
+006d1e90,vcall_thunk,,AutoSave,script,1,,medium,AutoSave(id : int = -1),virtual slot +0x13c (slot 79) of the registering class
+006d1ea0,vcall_thunk,,FillLoadGameList,script,1,,medium,"FillLoadGameList(elem : object, forSave : bool) : int",virtual slot +0x14c (slot 83) of the registering class
+006d1ed0,vcall_thunk,,GetSaveSize,script,1,,medium,GetSaveSize : string,virtual slot +0x17c (slot 95) of the registering class
+006d1ee0,vcall_thunk,,SaveGame,script,1,,medium,SaveGame(id : string) : bool,virtual slot +0x140 (slot 80) of the registering class
+006d1f10,vcall_thunk,,IsDeviceSelected,script,1,,medium,IsDeviceSelected : bool,virtual slot +0x170 (slot 92) of the registering class
+006d1f20,vcall_thunk,,NeedWaitListMessage,script,1,,medium,NeedWaitListMessage : bool,virtual slot +0x180 (slot 96) of the registering class
+006df0c0,saber,unstarted,CreateWindowEx,ident,1,,low,CreateWindowEx(main dialog): fail,
+006fdc10,saber,unstarted,Show,script,1,,medium,Show(is : bool),
+006fdd50,saber,unstarted,Enable,script,1,,medium,Enable(is : bool),
+006fde90,saber,unstarted,HideHard,script,1,,medium,HideHard(is : bool),
+006fe050,saber,unstarted,SetStr,script,1,,medium,"SetStr(id : string, val : string)",
+006fe260,saber,unstarted,GetStr,script,1,,medium,GetStr(id : string) : string,
+006fe400,saber,unstarted,HasElementsChanged,script,1,,medium,HasElementsChanged() : bool,
+00701750,vcall_thunk,,SetData,script,1,,medium,"SetData(id : string, data : *)",virtual slot +0x8c (slot 35) of the registering class
+00701760,vcall_thunk,,GetData,script,1,,medium,GetData(id : string) : *,virtual slot +0x90 (slot 36) of the registering class
+00701770,vcall_thunk,,Frame,script,1,,medium,Frame : object,virtual slot +0x84 (slot 33) of the registering class
+00701790,vcall_thunk,,Element,script,1,,medium,Element(elem : string) : object,virtual slot +0x88 (slot 34) of the registering class
+007017a0,vcall_thunk,,IsEnabled,script,1,,medium,IsEnabled() : bool,virtual slot +0x98 (slot 38) of the registering class
+00703590,saber,unstarted,SetTexture,script,1,,medium,SetTexture(tex : string),
+007037a0,saber,unstarted,SetTextureUV,script,1,,medium,"SetTextureUV(u1 : float, v1 : float, u2 : float, v2 : float)",
+007039f0,saber,unstarted,SetBoxRGBA,script,1,,medium,"SetBoxRGBA(r : float, g : float, b : float, a : float = 255.0)",
+00703b90,saber,unstarted,Blink,script,1,,medium,Blink(on : bool),
+007050b0,saber,unstarted,SetText,script,1,,medium,SetText(textId : string),
+007052c0,saber,unstarted,SetTextRGBA,script,1,,medium,"SetTextRGBA(r : float, g : float, b : float, a : float = 255.0)",
+00705460,saber,unstarted,SetTextScale,script,1,,medium,SetTextScale(scale : float),
+0070a300,vcall_thunk,,GetText,script,1,,medium,GetText : string,virtual slot +0xec (slot 59) of the registering class
+0070a310,vcall_thunk,,GetTextId,script,1,,medium,GetTextId : string,virtual slot +0xf0 (slot 60) of the registering class
+0070b390,vcall_thunk,,DisableCursor,script,1,,medium,DisableCursor(),virtual slot +0xc4 (slot 49) of the registering class
+0070e220,vcall_thunk,,GetCurSel,script,1,,medium,GetCurSel : object,virtual slot +0xe8 (slot 58) of the registering class
+0070e230,vcall_thunk,,GetElemCount,script,1,,medium,GetElemCount() : int,virtual slot +0xf8 (slot 62) of the registering class
+0070e250,vcall_thunk,,HideArrows,script,1,,medium,HideArrows(),virtual slot +0xfc (slot 63) of the registering class
+0070e260,vcall_thunk,,AddElem,script,1,,medium,"AddElem(def : string, name : string = """") : object",virtual slot +0xe0 (slot 56) of the registering class
+0070e280,vcall_thunk,,LastElem,script,1,,medium,LastElem : object,virtual slot +0xe4 (slot 57) of the registering class
+0070e290,vcall_thunk,,GetController,script,1,,medium,GetController : string,virtual slot +0xf4 (slot 61) of the registering class
+00711a40,vcall_thunk,,SetVal,script,1,,medium,SetVal(val : float),virtual slot +0x128 (slot 74) of the registering class
+00711a50,vcall_thunk,,HideArrows,script,1,,medium,HideArrows(),virtual slot +0x138 (slot 78) of the registering class
+00711a60,vcall_thunk,,SetValStr,script,1,,medium,SetValStr(val : string),virtual slot +0x12c (slot 75) of the registering class
+00711a70,vcall_thunk,,GetVal,script,1,,medium,GetVal() : *,virtual slot +0x130 (slot 76) of the registering class
+0071ab30,vcall_thunk,,SetVal,script,1,,medium,SetVal(val : string),virtual slot +0x128 (slot 74) of the registering class
+0071ab50,vcall_thunk,,GetVal,script,1,,medium,GetVal() : string,virtual slot +0x12c (slot 75) of the registering class
+0071ab60,vcall_thunk,,AddItem,script,1,,medium,"AddItem(name : string, val : string)",virtual slot +0x120 (slot 72) of the registering class
+00725010,vcall_thunk,,IsBusy,script,1,,medium,IsBusy() : bool,virtual slot +0x114 (slot 69) of the registering class
+007263f0,saber,unstarted,DbgPrint,ident,1,,low,"DbgPrint: %s (%.3f s)
+",
+00737090,saber,unstarted,Spawn,script,1,,medium,Spawn(num : int = 1),
+00738c40,saber,unstarted,OccludeOpen,script,1,,medium,OccludeOpen(),
+00738cf0,saber,unstarted,OccludeClose,script,1,,medium,OccludeClose(),
+0073ad70,saber,unstarted,GetController,script,1,,medium,GetController() : string,
+0073ca00,vcall_thunk,,StartTimer,script,1,,medium,StartTimer(run : bool),virtual slot +0xc8 (slot 50) of the registering class
+0073ca20,vcall_thunk,,InitTimer,script,1,,medium,"InitTimer(timeOut : float, periodical : bool)",virtual slot +0xc4 (slot 49) of the registering class
+0073f8f0,vcall_thunk,,SetEditedText,script,1,,medium,SetEditedText(val : string),virtual slot +0x134 (slot 77) of the registering class
+0073f900,vcall_thunk,,SetVal,script,1,,medium,SetVal(val : string),virtual slot +0x128 (slot 74) of the registering class
+0073f910,vcall_thunk,,AllowSpecChars,script,1,,medium,AllowSpecChars(val : bool),virtual slot +0x138 (slot 78) of the registering class
+0073f930,vcall_thunk,,SetMaxChars,script,1,,medium,SetMaxChars(max : int),virtual slot +0x13c (slot 79) of the registering class
+0073f950,vcall_thunk,,GetMaxChars,script,1,,medium,GetMaxChars() : string,virtual slot +0x140 (slot 80) of the registering class
+007447f0,vcall_thunk,,GetErrorMsg,script,1,,medium,GetErrorMsg(type : string) : string,virtual slot +0x12c (slot 75) of the registering class
+00744810,vcall_thunk,,AcceptAssign,script,1,,medium,AcceptAssign(),virtual slot +0x130 (slot 76) of the registering class
+00744820,vcall_thunk,,CanAccept,script,1,,medium,CanAccept : bool,virtual slot +0x124 (slot 73) of the registering class
+007470a0,vcall_thunk,,Loop,script,1,,medium,Loop(isLoop : bool),virtual slot +0xd8 (slot 54) of the registering class
+007470b0,vcall_thunk,,AddExcluder,script,1,,medium,AddExcluder(excluder : string),virtual slot +0xdc (slot 55) of the registering class
+0074a210,saber,unstarted,StartSfx,ident,1,,low,StartSfx: Unknown sfx '%s',
+00788aa0,saber,unstarted,snd::SYSTEM_FMOD::PrepareInit,func,1,,high,snd::SYSTEM_FMOD::PrepareInit,
+00788b00,saber,unstarted,snd::SYSTEM_FMOD::InitEventSystem,func,1,,high,snd::SYSTEM_FMOD::InitEventSystem,
+00789040,saber,unstarted,snd::SYSTEM_FMOD::LoadProjects,func,1,,high,snd::SYSTEM_FMOD::LoadProjects,
+00789750,saber,unstarted,snd::SYSTEM_FMOD::LoadPSBin,func,1,,high,snd::SYSTEM_FMOD::LoadPSBin,
+00789dd0,saber,unstarted,snd::SYSTEM_FMOD::GetWavebank,func,1,,high,snd::SYSTEM_FMOD::GetWavebank,
+00789f00,saber,unstarted,snd::SYSTEM_FMOD::Term,func,1,,high,snd::SYSTEM_FMOD::Term,
+0078a0c0,saber,unstarted,snd::SYSTEM_FMOD::UnloadAllData,func,1,,high,snd::SYSTEM_FMOD::UnloadAllData,
+0078a1c0,saber,unstarted,snd::SYSTEM_FMOD::GetBuffer,func,1,,high,snd::SYSTEM_FMOD::GetBuffer,
+0078a320,saber,unstarted,snd::SYSTEM_FMOD::MemMarkUsed,func,1,,high,snd::SYSTEM_FMOD::MemMarkUsed,
+0078a3b0,saber,unstarted,snd::SYSTEM_FMOD::MemUpdate,func,1,,high,snd::SYSTEM_FMOD::MemUpdate,
+0078a450,saber,unstarted,snd::SYSTEM_FMOD::MemMarkUnused,func,1,,high,snd::SYSTEM_FMOD::MemMarkUnused,
+0078a4f0,saber,unstarted,snd::SYSTEM_FMOD::RegisterData,func,1,,high,snd::SYSTEM_FMOD::RegisterData,
+0078a8c0,saber,unstarted,snd::SYSTEM_FMOD::RegisterLevelSounds,func,1,,high,snd::SYSTEM_FMOD::RegisterLevelSounds,
+0078a910,saber,unstarted,snd::SYSTEM_FMOD::RegisterWavebank,func,1,,high,snd::SYSTEM_FMOD::RegisterWavebank,
+0078acb0,saber,unstarted,snd::SYSTEM_FMOD::UnregisterWavebank,func,1,,high,snd::SYSTEM_FMOD::UnregisterWavebank,
+0078aee0,saber,unstarted,snd::SYSTEM_FMOD::PrepareWavebanks,func,1,,high,snd::SYSTEM_FMOD::PrepareWavebanks,
+0078b140,saber,unstarted,snd::SYSTEM_FMOD::GetVolume,func,1,,high,snd::SYSTEM_FMOD::GetVolume,
+0078b1d0,saber,unstarted,snd::SYSTEM_FMOD::SetVolume,func,1,,high,snd::SYSTEM_FMOD::SetVolume,
+0078b2a0,saber,unstarted,snd::SYSTEM_FMOD::EnableEAX,func,1,,high,snd::SYSTEM_FMOD::EnableEAX,
+0078b340,saber,unstarted,snd::SYSTEM_FMOD::SetPreset,func,1,,medium,snd::SYSTEM_FMOD::SetPreset,
+0078b560,saber,unstarted,snd::SYSTEM_FMOD::SetPreset,func,1,,medium,snd::SYSTEM_FMOD::SetPreset,
+0078b5f0,saber,unstarted,snd::SYSTEM_FMOD::UpdateMemory,func,1,,high,snd::SYSTEM_FMOD::UpdateMemory,
+0078b960,saber,unstarted,snd::SYSTEM_FMOD::UpdateVirtual,func,1,,high,snd::SYSTEM_FMOD::UpdateVirtual,
+0078bf20,saber,unstarted,snd::SYSTEM_FMOD::Update,func,1,,high,snd::SYSTEM_FMOD::Update,
+0078bfb0,saber,unstarted,snd::SYSTEM_FMOD::StopAll,func,1,,high,snd::SYSTEM_FMOD::StopAll,
+0078c060,saber,unstarted,snd::SYSTEM_FMOD::Mute,func,1,,high,snd::SYSTEM_FMOD::Mute,
+0078c0e0,saber,unstarted,snd::SYSTEM_FMOD::SetListener,func,1,,high,snd::SYSTEM_FMOD::SetListener,
+0078c230,saber,unstarted,snd::SYSTEM_FMOD::GetListener,func,1,,high,snd::SYSTEM_FMOD::GetListener,
+0078c350,saber,unstarted,snd::SYSTEM_FMOD::DropBuffer,func,1,,high,snd::SYSTEM_FMOD::DropBuffer,
+0078c3b0,saber,unstarted,snd::SYSTEM_FMOD::FindInfoIter,func,1,,high,snd::SYSTEM_FMOD::FindInfoIter,
+0078c480,saber,unstarted,snd::SYSTEM_FMOD::FindNInfoIter,func,1,,high,snd::SYSTEM_FMOD::FindNInfoIter,
+0078c580,saber,unstarted,snd::SYSTEM_FMOD::GetInfoIter,func,1,,high,snd::SYSTEM_FMOD::GetInfoIter,
+0078c610,saber,unstarted,snd::INFO_ITERATOR_IMPL::GetInfo,func,1,,high,snd::INFO_ITERATOR_IMPL::GetInfo,
+0078e4b0,saber,unstarted,snd::AppendSubgroups,func,1,,medium,snd::AppendSubgroups,
+0078e560,saber,unstarted,snd::AppendSubgroups,func,1,,medium,snd::AppendSubgroups,
+0078e620,saber,unstarted,snd::SYSTEM_FMOD::implFind,func,1,,medium,snd::SYSTEM_FMOD::implFind,
+0078ea30,saber,unstarted,snd::SYSTEM_FMOD::implFind,func,1,,medium,snd::SYSTEM_FMOD::implFind,
+007bd7c0,saber,unstarted,snd::BUFFER_FMOD::Init,func,1,,high,snd::BUFFER_FMOD::Init,
+007bdd10,saber,matched,snd::BUFFER_FMOD::Play,func,1,,high,snd::BUFFER_FMOD::Play,
+007bdd80,saber,unstarted,snd::BUFFER_FMOD::DefaultCallback,func,1,,high,snd::BUFFER_FMOD::DefaultCallback,
+007be1a0,saber,unstarted,snd::BUFFER_FMOD::Stop,func,1,,high,snd::BUFFER_FMOD::Stop,
+007be310,saber,matched,snd::BUFFER_FMOD::Pause,func,1,,high,snd::BUFFER_FMOD::Pause,
+007be390,saber,matched,snd::BUFFER_FMOD::GetTime,func,1,,high,snd::BUFFER_FMOD::GetTime,
+007be430,saber,matched,snd::BUFFER_FMOD::GetCurTime,func,1,,high,snd::BUFFER_FMOD::GetCurTime,
+007be4b0,saber,matched,snd::BUFFER_FMOD::GetVolume,func,1,,high,snd::BUFFER_FMOD::GetVolume,
+007be520,saber,matched,snd::BUFFER_FMOD::GetPitch,func,1,,high,snd::BUFFER_FMOD::GetPitch,
+007be590,saber,matched,snd::BUFFER_FMOD::SetVolume,func,1,,high,snd::BUFFER_FMOD::SetVolume,
+007be620,saber,matched,snd::BUFFER_FMOD::SetPitch,func,1,,high,snd::BUFFER_FMOD::SetPitch,
+007be6b0,saber,unstarted,snd::BUFFER_FMOD::UpdatePosVel,func,1,,high,snd::BUFFER_FMOD::UpdatePosVel,
+007be770,saber,unstarted,snd::BUFFER_FMOD::SetPosVel,func,1,,high,snd::BUFFER_FMOD::SetPosVel,
+007be8c0,saber,unstarted,snd::BUFFER_FMOD::GetPosVel,func,1,,high,snd::BUFFER_FMOD::GetPosVel,
+007be9e0,saber,matched,snd::BUFFER_FMOD::Term,func,1,,high,snd::BUFFER_FMOD::Term,
+007bea50,saber,matched,snd::BUFFER_FMOD::Update,func,1,,high,snd::BUFFER_FMOD::Update,
+007beab0,saber,matched,snd::BUFFER_FMOD::Set3DPanLevel,func,1,,high,snd::BUFFER_FMOD::Set3DPanLevel,
+007beb90,saber,near,snd::BUFFER_FMOD::KeyOff,func,1,,high,snd::BUFFER_FMOD::KeyOff,
+007bebf0,saber,unstarted,snd::BUFFER_FMOD::SetOcclusion,func,1,,high,snd::BUFFER_FMOD::SetOcclusion,
+007becc0,saber,matched,snd::BUFFER_FMOD::GetOcclusion,func,1,,high,snd::BUFFER_FMOD::GetOcclusion,
+007bed30,saber,unstarted,snd::BUFFER_FMOD::UpdateVirtual,func,1,,high,snd::BUFFER_FMOD::UpdateVirtual,
+007e6170,saber,unstarted,CPUCount,ident,1,,low,"CPUCount: CPU type=%d ""%s"", NumLogical=%d, NumCores=%d, NumPhysical=%d
+",
+00810930,saber,unstarted,SetCamFollow,script,1,,medium,SetCamFollow(nameTrk : string),
+00810a10,saber,unstarted,EndCamFollow,script,1,,medium,EndCamFollow(),
+00810c00,saber,unstarted,ShakeCamera,script,1,,medium,"ShakeCamera(tGrow : float, max : float, tReduce : float, scale : float = 1)",
+00816c00,saber,unstarted,ShakeCamera,script,1,,medium,"ShakeCamera(tGrow : float, max : float, tReduce : float, scale : float = 1)",
+00816dd0,saber,unstarted,SetCamFollow,script,1,,medium,SetCamFollow(nameTrk : string),
+00816eb0,saber,unstarted,EndCamFollow,script,1,,medium,EndCamFollow(),
+00830290,saber,unstarted,StartMotionBlur,script,1,,medium,"StartMotionBlur(coef : float = 1, zoom : float = 1)",
+00830550,saber,unstarted,StartDOFByDist,script,1,,medium,StartDOFByDist(focus : float = 5),
+008306c0,saber,unstarted,StartDOFByObj,script,1,,medium,StartDOFByObj(obj   : string),
+008308a0,saber,unstarted,SetupDOF,script,1,,medium,"SetupDOF(near  : float = 0, far : float = 10, radius : float = 0.5)",
+00830b00,saber,unstarted,EnableIGDOF,script,1,,medium,EnableIGDOF(preset   : string),
+00830c60,saber,unstarted,FadeIn,script,1,,medium,FadeIn(length : float),
+00830db0,saber,unstarted,FadeOut,script,1,,medium,FadeOut(length : float),
+0083c830,saber,unstarted,SetBHV,script,1,,medium,SetBHV(name : string),
+0083c9c0,saber,unstarted,PushBHV,script,1,,medium,PushBHV(name : string),
+0083cb50,saber,unstarted,SetApproach,script,1,,medium,SetApproach(name : string),
+0083cc30,saber,unstarted,EndApproach,script,1,,medium,EndApproach(),
+0083cd90,saber,unstarted,SetNoCombat,script,1,,medium,SetNoCombat(name : string),
+0083ce70,saber,unstarted,PopBHV,script,1,,medium,PopBHV(),
+0083cf20,saber,unstarted,ResetAlerts,script,1,,medium,ResetAlerts(),
+0083cfd0,saber,unstarted,HideWeapon,script,1,,medium,HideWeapon(),
+0083d080,saber,unstarted,ShowWeapon,script,1,,medium,ShowWeapon(),
+0083d130,saber,unstarted,DropWeapon,script,1,,medium,DropWeapon(),
+0083d1e0,saber,unstarted,CDTWallsOff,script,1,,medium,CDTWallsOff(),
+0083d290,saber,unstarted,CDTWallsOn,script,1,,medium,CDTWallsOn(),
+0083d3f0,saber,unstarted,SetAim,script,1,,medium,SetAim(nameTrk : string),
+0083d4d0,saber,unstarted,EndAim,script,1,,medium,EndAim(),
+0083d690,saber,unstarted,SetInterest,script,1,,medium,"SetInterest(nameTrk : string, mode : string = """")",
+0083d7a0,saber,unstarted,EndInterest,script,1,,medium,EndInterest(),
+0083d900,saber,unstarted,Exclaim,script,1,,medium,Exclaim(name : string),
+0083d9e0,saber,unstarted,DoAlert,script,1,,medium,DoAlert(),
+0083dba0,saber,unstarted,NavLink,script,1,,medium,"NavLink(wpA : string, wpB : string)",
+0083ddc0,saber,unstarted,NavUnLink,script,1,,medium,"NavUnLink(wpA : string, wpB : string)",
+0083ded0,saber,unstarted,EnableTurns,script,1,,medium,EnableTurns(),
+0083df80,saber,unstarted,DisableTurns,script,1,,medium,DisableTurns(),
+0083e030,saber,unstarted,IgnoreDamage,script,1,,medium,IgnoreDamage(),
+0083e0e0,saber,unstarted,AcceptDamage,script,1,,medium,AcceptDamage(),
+0083e280,saber,unstarted,SetPar,script,1,,medium,"SetPar(key: string, val : float)",
+0083e420,saber,unstarted,SetSenses,script,1,,medium,SetSenses(id: string),
+0083e5b0,saber,unstarted,ShootNow,script,1,,medium,ShootNow(type : string),
+0083e7d0,saber,unstarted,SetShootRandAngles,script,1,,medium,"SetShootRandAngles(angle12_3 : float, angle3_6  : float = 0, angle6_9  : float = 0, angle9_12  : float = 0)",
+0083ea30,saber,unstarted,SetShootRandDist,script,1,,medium,"SetShootRandDist(dist12_3  : float, dist3_6   : float = 0, dist6_9   : float = 0, dist9_12   : float = 0)",
+0083ebe0,saber,unstarted,SetContourShooting,script,1,,medium,SetContourShooting(on : bool),
+0083ed20,saber,unstarted,SetHealth,script,1,,medium,SetHealth(percent : float = 1),
+0083edf0,saber,unstarted,SetHealthGod,script,1,,medium,SetHealthGod(),
+0083ef50,saber,unstarted,Die,script,1,,medium,"Die(nameSeq : string = """")",
+0083f030,saber,unstarted,DelayedDieRemove,script,1,,medium,DelayedDieRemove(),
+0083f1d0,saber,unstarted,StartHang,script,1,,medium,"StartHang(nameTrk : string, lenRope : float)",
+0083f2c0,saber,unstarted,StopHang,script,1,,medium,StopHang(),
+0083f3d0,saber,unstarted,IsIdle,script,1,,medium,IsIdle() : bool,
+0083f510,saber,unstarted,IsLive,script,1,,medium,IsLive() : bool,
+0083f5f0,saber,unstarted,StartTimeSlow,script,1,,medium,StartTimeSlow(),
+0083f6a0,saber,unstarted,StopTimeSlow,script,1,,medium,StopTimeSlow(),
+0083f800,saber,unstarted,EnableStrike,script,1,,medium,EnableStrike(type : string),
+0083f990,saber,unstarted,DisableStrike,script,1,,medium,DisableStrike(type : string),
+0083fb20,saber,unstarted,SetWpn,script,1,,medium,SetWpn(type : string),
+0083fcb0,saber,unstarted,CreateFX,script,1,,medium,CreateFX(type : string),
+0083fe40,saber,unstarted,MoveCS,script,1,,medium,MoveCS(nameTrk : string),
+00840020,saber,unstarted,ApplyJumpSpeed,script,1,,medium,"ApplyJumpSpeed(vx : float, vy  : float = 0, vz  : float = 0)",
+00840240,saber,unstarted,ApplyImpulse,script,1,,medium,"ApplyImpulse(nameTrk : string, impulse : float, additive : bool = 0)",
+008404b0,saber,unstarted,ApplyImpulseLong,script,1,,medium,"ApplyImpulseLong(nameTrk : string, time : float, velLin : float, velAng : float)",
+00840690,saber,unstarted,IncludeToNav,script,1,,medium,IncludeToNav(type : string),
+00840820,saber,unstarted,ExcludeFromNav,script,1,,medium,ExcludeFromNav(type : string),
+00840900,saber,unstarted,EnableRideInfo,script,1,,medium,EnableRideInfo(),
+008409b0,saber,unstarted,DisableRideInfo,script,1,,medium,DisableRideInfo(),
+00840b10,saber,unstarted,Transport,script,1,,medium,Transport(nameTrk : string),
+00840ca0,saber,unstarted,SetLeftHandPos,script,1,,medium,SetLeftHandPos(nameTrkPos : string),
+00840d80,saber,unstarted,DropLeftHandPos,script,1,,medium,DropLeftHandPos(),
+00840ee0,saber,unstarted,SetRightHandPos,script,1,,medium,SetRightHandPos(nameTrkPos : string),
+00840fc0,saber,unstarted,DropRightHandPos,script,1,,medium,DropRightHandPos(),
+008411d0,saber,unstarted,NavLink,script,1,,medium,"NavLink(sys : string, wpA : string, wpB : string)",
+00841460,saber,unstarted,NavUnLink,script,1,,medium,"NavUnLink(sys : string, wpA : string, wpB : string)",
+00841630,saber,unstarted,TermBrain,script,1,,medium,TermBrain(name : string),
+00841790,saber,unstarted,DisableBASS,script,1,,medium,DisableBASS(time : float = -1),
+0086cc70,saber,unstarted,IsAlive,script,1,,medium,IsAlive() : bool,
+00873650,saber,unstarted,SetBHV,ident,1,,low,SetBHV(%s) is in process.,
+00873ba0,saber,unstarted,SetByParams,ident,1,,low,SetByParams(%s) is in process.,
+008a1640,saber,unstarted,IsAlive,script,1,,medium,IsAlive() : bool,
+008a1780,saber,unstarted,Health,script,1,,medium,Health() : int,
+008a18f0,saber,unstarted,SendDamage,script,1,,medium,SendDamage(damage : int = 0),
+008a1a40,saber,unstarted,ToggleFireable,script,1,,medium,ToggleFireable(isFireable : bool = false),
+008a7770,saber,unstarted,Play,script,1,,medium,"Play(name : string = """")",
+008a7850,saber,unstarted,Pause,script,1,,medium,Pause(),
+008a7900,saber,unstarted,Continue,script,1,,medium,Continue(),
+008adc50,saber,unstarted,Enable,script,1,,medium,Enable(),
+008add80,saber,unstarted,Disable,script,1,,medium,Disable(regenTime : float = -1.0),
+008d2940,saber,unstarted,Open,script,1,,medium,Open(stayOpen : bool = false),
+008d2bf0,saber,unstarted,SetOpenForPlayer,script,1,,medium,SetOpenForPlayer(is : bool),
+008d2d40,saber,unstarted,SetOpenForNpc,script,1,,medium,SetOpenForNpc(is : bool),
+008d2e90,saber,unstarted,ShowLockedMsg,script,1,,medium,ShowLockedMsg(is : bool),
+008d3000,saber,unstarted,SetOneWay,script,1,,medium,SetOneWay(way : string),
+008d5540,saber,unstarted,EnableZone,script,1,,medium,"EnableZone(zoneName  : string, enable : bool, exclusive : bool = true)",
+008d5770,saber,unstarted,EnableLight,script,1,,medium,"EnableLight(lightName : string, enable : bool, exclusive : bool = true)",
+008d8d30,saber,unstarted,StartDlg,script,1,,medium,"StartDlg(filename : string, char1 : string = """", char2 : string = """", char3 : string = """")",
+008d8e90,saber,unstarted,InterruptDlg,script,1,,medium,InterruptDlg(),
+008da900,saber,unstarted,Push,script,1,,medium,Push(notify : bool = true) : bool,
+008daac0,saber,unstarted,Pop,script,1,,medium,Pop(notify : bool = true) : bool,
+008eac70,saber,unstarted,SetSpeed,script,1,,medium,"SetSpeed(x : float, y : float, z : float)",
+008fd980,saber,unstarted,sslSystem::Term,qualified,1,,medium,%i sslCLASSes and %i sslOBJECTS still active on sslSystem::Term,
+00917500,saber,unstarted,hkSimulationIslandViewer::getName,func,1,hkVehicleViewer::getName,medium,hkSimulationIslandViewer::getName(),
+00952a60,saber,unstarted,FindAnimSeq,ident,1,,low,"FindAnimSeq(""%s""): cache mismatch for entry ""%s"" - rebuilding
+",
+00a469b0,fmod_est,middleware,SoundBank::queueNonblockingLoad,qualified,1,,medium,"SoundBank::queueNonblockingLoad : WARNING! Trying to queue up %d non blocking operations at once!  This is too many!  Waiting for queue to flush...
+",
+00a86bb1,runtime,library,cli::array,qualified,1,cli::pin_ptr,low,cli::array<,
+00aaca00,unknown,unstarted,hkStackTracer::hkStackTracer,qualified,1,,medium,"**************************************************************
+* Cannot find symbol for an address
+* Either debug information was not found or your version of
+* dbghelp.dll may be too old to understand the debug format.
+* See the comments in hkStackTracer::hkStackTracer()
+* ..\hkbase/memory/impl/hkStackTracerWin32.cxx
+**************************************************************
+",
+00ade390,unknown,unstarted,hkShapeCollection::getAabb,func,1,,high,TthkShapeCollection::getAabb,
+00ade5c0,unknown,unstarted,hkShapeCollection::getMaximumProjection,func,1,,high,TthkShapeCollection::getMaximumProjection,
+00b06fa0,unknown,unstarted,WatchDog,ident,1,,low,TtWatchDog:FreeMem,
+00b07050,havok_est,middleware,WatchDog,ident,1,,low,TtWatchDog:FreeMem,
+00b0b870,havok_est,middleware,hkWorld::getClosestPoints,func,1,,high,LthkWorld::getClosestPoints,
+00b0ba50,havok_est,middleware,hkWorld::getPenetrations,func,1,,high,LthkWorld::getPenetrations,
+00b18980,havok_est,middleware,hkAabbPhantom::linearCast,func,1,,high,TthkAabbPhantom::linearCast,
+00bb35e0,havok_est,middleware,hkVersionUtil::updateToCurrentVersion,qualified,1,,medium,. Did you call hkVersionUtil::updateToCurrentVersion() or did it fail?,
+00bb3870,havok_est,middleware,structureLayout::getMemberSize,qualified,1,,medium,Unknown class member type in structureLayout::getMemberSize().,
+00bc58a0,havok_est,middleware,hkVehicleViewer::step,func,1,,high,TthkVehicleViewer::step,
+00bd6860,havok_est,middleware,hkContactPointViewer::drawAllContactPointsInIsland,func,1,,high,TthkContactPointViewer::drawAllContactPointsInIsland,
+00bd6a50,havok_est,middleware,hkActiveContactPointViewer::postSimulationCallback,func,1,,high,TthkActiveContactPointViewer::postSimulationCallback,

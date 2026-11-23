@@ -93,6 +93,7 @@ Paths are set in `config.ini`.
 | `python tools\status.py set ADDR STATUS [NAME] [NOTE]` | update `data\status.csv` |
 | `python tools\callgraph.py` | caller map from decomp_dir to `C:\timeshift-work\callgraph.csv` (never commit) |
 | `python tools\rtti.py [--top N] [--pilots N]` | parse MSVC RTTI into `data\classes.csv` (Saber) and `data\classes_middleware.csv` (Havok, FMOD, CRT/std, DirectX): bases, vtable, slots, sizes and status counts from status.csv; prints top classes and pilot candidates |
+| `python tools\names.py [--examples N]` | name suggestions from strings the code references (`Class::Method`, `__FUNCTION__`, log prefixes, script bindings) into `data\names.csv`; never applied to status.csv |
 | `python tools\ltcg_scan.py` | fill the `ltcg_suspect` column of `data\status.csv` (status untouched) |
 | `tools\ltcgbuild.bat` | build `src\ltcg\*.cpp` with /GL, link with /LTCG into `build_dir\ltcg\ltcg.exe` + map |
 | `python tools\ltcgcheck.py src\ltcg\FILE.cpp [-v] [--brief] [--record]` | compare linked LTCG functions with the original (capstone, address operands masked); rebuilds first unless `--exe` is given |
@@ -243,6 +244,11 @@ unstarted, identified, attempted, near, matched, matched_hint, matched_asm, libr
   - Walls: KeyOff 007beb90 (game loads the stream into eax, ours esi; same size); GAMESPY constructor 0077f7b0 (no `and esp,-8` frame in our link); txmTEXTURE constructor (game passes this on the stack); 00763ff0 (game passes path in ecx).
 
 - 2026-11-24 tools round: attempts count only when the function's source segment changed (`src_hash` in data/attempts.csv); `@match` only at the start of a `//` comment line; tail rule (last original instruction is a terminator); raw counted only inside a function's own segment; reverify prints a table of flag sets by address range. data/attempts.csv cleaned: 34 rows inflated by repeated or mistaken runs set to 1 (every one had at least one real attempt): the 7 unrecorded batch5a and 13 unrecorded batch5b functions (Part A attempts, then counted again by later file runs), the 9 BUFFER_FMOD functions of the run after the failed sed, the 4 GAMESPY functions and vf09 00764540 of the parked-line mistake. Statuses were not changed. All 127 records pass the tail rule and keep every `@match` line.
+
+- 2026-11-24 names (tools/names.py, data/names.csv; analysis only): 504 suggestions (303 Saber functions, 186 vcall thunks, 15 elsewhere); all 13 BUFFER_FMOD names already in status.csv agree. Notes:
+  - `__FUNCTION__` strings exist only for snd::SYSTEM_FMOD / snd::BUFFER_FMOD / snd::INFO_ITERATOR_IMPL (67 functions in total, 52 Saber at high confidence). Only 74 strings in the exe contain `::`.
+  - Most names come from script bindings: the registrar calls 008f8af0 with `push 0xd72b10 / push HANDLER / push "Name(arg : type)"`. HANDLER is a function, or a vcall thunk `mov eax,[ecx] / jmp [eax+N]` (a virtual method, slot N/4 of the registering class); a null handler means a script event declaration. The registrar itself is not the named function.
+  - Havok timer strings carry a `Tt` / `Lt` prefix (`TthkWorld::getClosestPoints`).
 
 ## Open questions
 
