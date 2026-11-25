@@ -9,6 +9,7 @@ struct Vec3 {
     Vec3() {}
     Vec3(float ax, float ay, float az) : x(ax), y(ay), z(az) {}
     void Set(float ax, float ay, float az) { x = ax; y = ay; z = az; }
+    Vec3 operator+(const Vec3 &o) const { return Vec3(x + o.x, y + o.y, z + o.z); }
     Vec3 operator-(const Vec3 &o) const { return Vec3(x - o.x, y - o.y, z - o.z); }
     Vec3 operator-() const { return Vec3(-x, -y, -z); }
     Vec3 operator*(float f) const { return Vec3(x * f, y * f, z * f); }

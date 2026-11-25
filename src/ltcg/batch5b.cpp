@@ -57,6 +57,11 @@ void operator delete(void *p)
     MemFree(p);
 }
 
+void operator delete[](void *p)
+{
+    MemFree(p);
+}
+
 // ---------------------------------------------------------------------------
 // 004024f0 / 00646060 / 006dbfa0: destroy every element, free the block (tail call).
 

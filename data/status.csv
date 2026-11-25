@@ -7903,7 +7903,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 00629a60,100,FUN_00629a60,saber,unstarted,,,
 00629ad0,6,FUN_00629ad0,saber,unstarted,,,
 00629ae0,171,FUN_00629ae0,saber,unstarted,,,align8
-00629b90,176,FUN_00629b90,saber,unstarted,,,
+00629b90,176,FUN_00629b90,saber,near,m3dOBB::GetCenter,batch13 (src/m3d_obb.cpp): 19 of 172 bytes differ: game loads 0.5 before size.x and stores out.y/out.z after computing both; ours stores each as computed,
 00629c40,46,FUN_00629c40,saber,unstarted,,,in_EAX
 00629c80,759,FUN_00629c80,saber,unstarted,,,
 00629fb0,319,FUN_00629fb0,saber,unstarted,,,
@@ -10451,7 +10451,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 006e4b70,91,FUN_006e4b70,saber,unstarted,,,
 006e4c00,29,FUN_006e4c00,saber,unstarted,,,
 006e4c20,29,FUN_006e4c20,saber,unstarted,,,
-006e4d30,54,FUN_006e4d30,saber,unstarted,,,
+006e4d30,54,FUN_006e4d30,saber,near,cgmSEARCH::`scalar deleting destructor',batch13 (src/ltcg/cgm_search_gl.cpp): after the free the game stores order = 0 before clearing flag bit 0; ours clears the flag first in every source order (also as a bitfield),
 006e4dd0,36,FUN_006e4dd0,saber,unstarted,,,
 006e4e10,54,FUN_006e4e10,saber,unstarted,,,
 006e4f30,75,FUN_006e4f30,saber,unstarted,,,
@@ -18431,11 +18431,11 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 008eed10,137,FUN_008eed10,saber,unstarted,,,unaff_ESI
 008eee40,36,FUN_008eee40,saber,unstarted,,,
 008eee70,241,FUN_008eee70,saber,unstarted,,,
-008eef70,232,FUN_008eef70,saber,unstarted,,,
-008ef060,41,FUN_008ef060,saber,unstarted,,,
+008eef70,232,FUN_008eef70,saber,matched,cgmSEARCH::Find,,
+008ef060,41,FUN_008ef060,saber,matched,cgmSEARCH::Reset,,
 008ef090,396,FUN_008ef090,saber,unstarted,,,
-008ef230,89,FUN_008ef230,saber,unstarted,,,
-008ef290,377,FUN_008ef290,saber,unstarted,,,
+008ef230,89,FUN_008ef230,saber,matched,cgmSEARCH_VLIST::Reset,,
+008ef290,380,FUN_008ef290,saber,near,cgmSEARCH_VLIST::Compare,"batch13: size 380 (status said 377; ret 0Ch at 008ef409). Same code but for the third product of the unrolled loop (game movss xmm1,[eax] / mulss xmm1,xmm4; ours movaps xmm1,xmm4 / mulss xmm1,[eax]) and [ecx+eax] vs [eax+ecx]; 376 vs 380",
 008ef410,247,FUN_008ef410,saber,unstarted,,,align16
 008ef510,197,FUN_008ef510,saber,unstarted,,,in_EAX
 008ef5e0,268,FUN_008ef5e0,saber,unstarted,,,

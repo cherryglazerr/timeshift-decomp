@@ -516,6 +516,11 @@ function,symbol,address,kind
 00850d40,?SqrtF@@YGMM@Z,00403810,branch
 00850d40,?g_players@@3PAUPlayerList@@A,01095b6c,data
 00850d40,__real@41f00000,00d71ff4,data
+008eef70,?Find@cgmSEARCH@@UAEHPBXH@Z,008eef70,self
+008ef060,?Reset@cgmSEARCH@@UAEXXZ,008ef060,self
+008ef060,?MemFree@@YAXPAX@Z,007f5290,branch
+008ef230,?Reset@cgmSEARCH_VLIST@@UAEXXZ,008ef230,self
+008ef230,?MemFree@@YAXPAX@Z,007f5290,branch
 008f2980,?vf03@cgmWED_TS@@UAEXXZ,008f2980,self
 008f29a0,?vf05@cgmWED_TS@@UAEHH@Z,008f29a0,self
 008f29b0,?vf06@cgmWED_TS@@UAEHHH@Z,008f29b0,self
