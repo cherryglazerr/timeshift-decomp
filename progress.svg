@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="760" height="250" viewBox="0 0 760 250" role="img" aria-labelledby="t d">
 <title id="t">TimeShift decompilation progress</title>
-<desc id="d">Saber region: 230 of 21814 functions matched (1.1%), 14807 of 4842055 bytes (0.3%). Last updated 2026-11-25.</desc>
+<desc id="d">Saber region: 247 of 21814 functions matched (1.1%), 17889 of 4842077 bytes (0.4%). Last updated 2026-11-26.</desc>
 <style>
   .card { fill: #ffffff; stroke: #d0d7de; }
   .track { fill: #eef0f3; }
@@ -21,34 +21,34 @@
 </style>
 <rect class="card" x="0.5" y="0.5" width="759" height="249" rx="8"/>
 <text class="h" x="24" y="32">TimeShift decompilation: Saber code</text>
-<text class="s muted" x="736" y="32" text-anchor="end">last updated 2026-11-25</text>
+<text class="s muted" x="736" y="32" text-anchor="end">last updated 2026-11-26</text>
 <text class="l" x="24" y="62">By functions</text>
-<text class="n" x="736" y="62" text-anchor="end">230 of 21,814 functions, 1.1%</text>
+<text class="n" x="736" y="62" text-anchor="end">247 of 21,814 functions, 1.1%</text>
 <rect class="track" x="24" y="70" width="712" height="22" rx="4"/>
 <clipPath id="c70"><rect x="24" y="70" width="712" height="22" rx="4"/></clipPath>
 <g clip-path="url(#c70)">
-<rect x="24.00" y="70" width="7.41" height="22" fill="#2e9e4f"/>
-<rect x="31.41" y="70" width="2.00" height="22" fill="#e0a020"/>
-<rect x="33.41" y="70" width="3.26" height="22" fill="#8a8f98"/>
-<rect class="rest" x="36.67" y="70" width="699.33" height="22"/>
+<rect x="24.00" y="70" width="7.96" height="22" fill="#2e9e4f"/>
+<rect x="31.96" y="70" width="2.00" height="22" fill="#e0a020"/>
+<rect x="33.96" y="70" width="3.36" height="22" fill="#8a8f98"/>
+<rect class="rest" x="37.33" y="70" width="698.67" height="22"/>
 </g>
 <text class="l" x="24" y="126">By bytes</text>
-<text class="n" x="736" y="126" text-anchor="end">14,807 of 4,842,055 bytes, 0.3%</text>
+<text class="n" x="736" y="126" text-anchor="end">17,889 of 4,842,077 bytes, 0.4%</text>
 <rect class="track" x="24" y="134" width="712" height="22" rx="4"/>
 <clipPath id="c134"><rect x="24" y="134" width="712" height="22" rx="4"/></clipPath>
 <g clip-path="url(#c134)">
-<rect x="24.00" y="134" width="2.15" height="22" fill="#2e9e4f"/>
-<rect x="26.15" y="134" width="2.00" height="22" fill="#e0a020"/>
-<rect x="28.15" y="134" width="2.06" height="22" fill="#8a8f98"/>
-<rect class="rest" x="30.21" y="134" width="705.79" height="22"/>
+<rect x="24.00" y="134" width="2.61" height="22" fill="#2e9e4f"/>
+<rect x="26.61" y="134" width="2.00" height="22" fill="#e0a020"/>
+<rect x="28.61" y="134" width="2.22" height="22" fill="#8a8f98"/>
+<rect class="rest" x="30.82" y="134" width="705.18" height="22"/>
 </g>
 <rect x="24" y="182" width="12" height="12" rx="2" fill="#2e9e4f"/>
-<text class="s" x="42" y="192">matched (227)</text>
+<text class="s" x="42" y="192">matched (244)</text>
 <rect x="149" y="182" width="12" height="12" rx="2" fill="#e0a020"/>
 <text class="s" x="167" y="192">matched_hint / matched_asm (3)</text>
 <rect x="387" y="182" width="12" height="12" rx="2" fill="#8a8f98"/>
-<text class="s" x="405" y="192">near / attempted (100)</text>
+<text class="s" x="405" y="192">near / attempted (103)</text>
 <rect class="rest" x="572" y="182" width="12" height="12" rx="2"/>
-<text class="s" x="590" y="192">unstarted / other (21,484)</text>
+<text class="s" x="590" y="192">unstarted / other (21,464)</text>
 <text class="s muted" x="24" y="218">Saber region 0x401000-0x9bd000. Bytes = function sizes in data/status.csv. Green counts in status.py summary.</text>
 </svg>
