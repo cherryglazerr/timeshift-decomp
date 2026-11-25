@@ -14,6 +14,7 @@
 #include "../types/TeamId.h"
 #include "../types/Body.h"
 #include "../win32_api.h"
+#include "../types/vidRENDERER.h"
 
 // The VS2005 install has no Platform SDK import libraries. These two are generated
 // with lib /def outside the repo (see AGENTS.md, files outside the repo).
@@ -104,13 +105,14 @@ void PeerSession::Restart()
 // ---------------------------------------------------------------------------
 // 0077d390: step the cursor back to a key frame (cursor in edx).
 
-extern int g_keySeek;                           // 010363ec
+extern vidRENDERER *g_vidRenderer;              // 010363ec, the renderer (nogl/vid_pass_stubs.cpp)
 int IsKeyFrame(int pos);                        // 007789f0
+extern int g_keyFloor;                          // stand-in state for IsKeyFrame
 
 // @match 0077d390 49 ?SeekKeyFrame@@ SeekKeyFrame
 void SeekKeyFrame(Cursor *c)
 {
-    if (g_keySeek) {
+    if (g_vidRenderer) {
         while (!IsKeyFrame(c->pos))
             c->pos--;
     }
@@ -207,7 +209,7 @@ void PeerTable::Reset()
 
 int IsKeyFrame(int pos)
 {
-    return (pos & 15) == 0 || pos < 0 || g_keySeek > pos;
+    return (pos & 15) == 0 || pos < 0 || g_keyFloor > pos;
 }
 
 TeamId::TeamId(Pawn *p)
@@ -225,7 +227,7 @@ int IsInside(const Vec3 &p)
 float Meter::GetLevel() { return 0.0f; }
 int Opener::Open(int a, int b) { return a + b; }
 int Dispatcher::Handle(int a0, int name, int a2, int a3, int a4) { return a0 + name + a2 + a3 + a4; }
-int g_keySeek;
+int g_keyFloor;                                 // stand-in state for IsKeyFrame (not a game address)
 unsigned int g_gameFlags;
 
 Keyframe *volatile g_5cKey[2];

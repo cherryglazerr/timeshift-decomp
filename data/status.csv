@@ -12409,7 +12409,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 007805e0,43,FUN_007805e0,saber,matched,net::GAMESPY_TRANSPORT::SetPeerUserData,,
 00780630,27,FUN_00780630,saber,matched,net::GAMESPY_TRANSPORT::GetLocalAddr,,
 00780670,49,FUN_00780670,saber,near,OwnedArray<net_GAMESPY_PACKET>::~OwnedArray,"batch7: 2 attempts; game reads element+8 with lea then mov, ours folds the load; size fixed 46 -> 49 (tail jmp)",unaff_ESI
-007806b0,77,FUN_007806b0,saber,near,OwnedArray<net_GAMESPY_PACKET>::RemoveFront,batch7: 2 attempts; our LTCG passes n in ebx (game: stack) after a second caller stopped it folding n=1; batch8 Part C: a caller in a nogl file makes LTCG keep n on the stack but this moves to ecx (plain thiscall); game has this in edi + n on the stack,unaff_EDI
+007806b0,77,FUN_007806b0,saber,near,OwnedArray<net_GAMESPY_PACKET>::RemoveFront,"batch7: 2 attempts; batch8 Part C: nogl caller gives plain thiscall; batch9 Part B (exe scan: the only call is 0077fe66 in ReadPacket, ReadPacket only in the vtable): with only the real caller our LTCG folds n=1 away (this in esi, plain ret); taking its address keeps n on the stack (mov ebx,[esp+8] as the game) but this arrives in ecx; game: this in edi, n pushed, ret 4",unaff_EDI
 00780750,404,FUN_00780750,saber,unstarted,,,in_EAX
 00780990,75,FUN_00780990,saber,unstarted,,,unaff_ESI+unaff_EDI
 007809e0,63,FUN_007809e0,saber,unstarted,,,
@@ -13160,15 +13160,15 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 007a5480,213,FUN_007a5480,saber,near,AddBaseDefines,"batch8: d3dPASS_BASE define registration (set in eax, as in the game); name/kind stores scheduled in the other order from entry 1 on",in_EAX
 007a5560,148,FUN_007a5560,saber,near,SetBaseColor,"batch8: noinline (HINT) helper, set in eax as in the game; our LTCG omits the and esp,-8 frame (142 vs 148)",in_EAX+align8
 007a5600,90,FUN_007a5600,saber,near,BindBaseTexture,"batch8: noinline (HINT) helper; our cl hoists the vtable load of g_vidTextures above the branch, game loads it in each branch",in_EAX
-007a5660,271,FUN_007a5660,saber,unstarted,,,
-007a5770,230,FUN_007a5770,saber,unstarted,,,
-007a5870,179,FUN_007a5870,saber,unstarted,,,unaff_ESI+unaff_EDI+unaff_EBX
-007a5930,29,FUN_007a5930,saber,unstarted,,,
+007a5660,271,FUN_007a5660,saber,near,d3dPASS_FOG::Init,"batch9 LTCG, 1 attempt: from the 2nd Add cl stores the kind before the name (game: name first); a plain cl compile shows the same, decided by the string literal (HDR Init with the same code matches)",
+007a5770,230,FUN_007a5770,saber,identified,d3dPASS_FOG::vf12,,
+007a5870,179,FUN_007a5870,saber,near,FOG_COMBO_ENUM_CALLBACK::Visit,"batch9 LTCG, 1 attempt: reserved-slot wall: game starts with push ecx and holds mask words in ebx/esi across the calls; ours 166 vs 179",unaff_ESI+unaff_EDI+unaff_EBX
+007a5930,29,FUN_007a5930,saber,matched,FOG_COMBO_ENUM_CALLBACK::`scalar,,
 007a5950,7,FUN_007a5950,saber,unstarted,,,in_EAX
-007a5960,180,FUN_007a5960,saber,unstarted,,,align8
-007a5a20,65,FUN_007a5a20,saber,unstarted,,,align8
-007a5a70,530,FUN_007a5a70,saber,unstarted,,,align8
-007a5c90,340,FUN_007a5c90,saber,unstarted,,,
+007a5960,180,FUN_007a5960,saber,near,d3dPASS_FOG::vf22,batch9: not attempted (parked): calls CountPermutations 007a7c70 (ebx wall); source in src/ltcg/d3d_pass_gl.cpp with FOG_COMBO_ENUM_CALLBACK on the stack,align8
+007a5a20,65,FUN_007a5a20,saber,matched,d3dPASS_FOG::GetKey,,align8
+007a5a70,530,FUN_007a5a70,saber,identified,d3dPASS_FOG::vf13,,align8
+007a5c90,340,FUN_007a5c90,saber,identified,d3dPASS_FOG::vf18,,
 007a5e60,29,FUN_007a5e60,saber,unstarted,,,
 007a5f00,6,FUN_007a5f00,saber,matched,vidPASS::vf04,,
 007a5f10,7,FUN_007a5f10,saber,matched,vidPASS::Reinit,,
@@ -13190,8 +13190,8 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 007a60a0,6,FUN_007a60a0,saber,unstarted,,,
 007a60b0,5,FUN_007a60b0,saber,unstarted,,,
 007a60c0,6,FUN_007a60c0,saber,matched,d3dPASS_BASE::GetName,,
-007a60d0,6,FUN_007a60d0,saber,unstarted,,,
-007a60e0,25,FUN_007a60e0,saber,unstarted,,,
+007a60d0,6,FUN_007a60d0,saber,matched,d3dPASS_FOG::GetName,,
+007a60e0,25,FUN_007a60e0,saber,matched,d3dPASS_FOG::vf09,,
 007a6100,6,FUN_007a6100,saber,unstarted,,,
 007a6110,25,FUN_007a6110,saber,unstarted,,,
 007a6130,6,FUN_007a6130,saber,unstarted,,,
@@ -13205,19 +13205,19 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 007a61e0,25,FUN_007a61e0,saber,unstarted,,,
 007a6200,6,FUN_007a6200,saber,unstarted,,,
 007a6210,6,FUN_007a6210,saber,unstarted,,,
-007a6220,25,FUN_007a6220,saber,unstarted,,,
-007a6240,6,FUN_007a6240,saber,unstarted,,,
+007a6220,25,FUN_007a6220,saber,matched,d3dPASS_CUSTOM::vf09,,
+007a6240,6,FUN_007a6240,saber,matched,d3dPASS_CUSTOM::GetName,,
 007a6250,6,FUN_007a6250,saber,unstarted,,,
 007a6260,8,FUN_007a6260,saber,unstarted,,,
 007a6270,7,FUN_007a6270,saber,unstarted,,,
 007a6280,6,FUN_007a6280,saber,unstarted,,,
-007a6290,25,FUN_007a6290,saber,unstarted,,,
-007a62b0,6,FUN_007a62b0,saber,unstarted,,,
-007a62c0,3,FUN_007a62c0,saber,unstarted,,,
-007a62d0,6,FUN_007a62d0,saber,unstarted,,,
-007a62e0,25,FUN_007a62e0,saber,unstarted,,,
-007a6300,6,FUN_007a6300,saber,unstarted,,,
-007a6310,25,FUN_007a6310,saber,unstarted,,,
+007a6290,25,FUN_007a6290,saber,matched,d3dPASS_ADVANCED_HDR::vf09,,
+007a62b0,6,FUN_007a62b0,saber,matched,d3dPASS_ADVANCED_HDR::GetName,,
+007a62c0,3,FUN_007a62c0,saber,matched,d3dPASS_ADVANCED_HDR::vf18,,
+007a62d0,6,FUN_007a62d0,saber,matched,d3dPASS_DISTORTION::GetName,,
+007a62e0,25,FUN_007a62e0,saber,matched,d3dPASS_DISTORTION::vf09,,
+007a6300,6,FUN_007a6300,saber,matched,d3dPASS_IMAGE_FILTER::GetName,,
+007a6310,25,FUN_007a6310,saber,matched,d3dPASS_IMAGE_FILTER::vf09,,
 007a6330,25,FUN_007a6330,saber,unstarted,,,
 007a6350,6,FUN_007a6350,saber,unstarted,,,
 007a6360,6,FUN_007a6360,saber,unstarted,,,
@@ -13227,19 +13227,19 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 007a6410,1128,FUN_007a6410,saber,unstarted,,,
 007a6a60,29,FUN_007a6a60,saber,unstarted,,,
 007a6a80,29,FUN_007a6a80,saber,matched,d3dPASS_BASE::`scalar,,
-007a6aa0,29,FUN_007a6aa0,saber,unstarted,,,
+007a6aa0,29,FUN_007a6aa0,saber,matched,d3dPASS_FOG::`scalar,,
 007a6ac0,29,FUN_007a6ac0,saber,unstarted,,,
 007a6ae0,29,FUN_007a6ae0,saber,unstarted,,,
-007a6b00,29,FUN_007a6b00,saber,unstarted,,,
-007a6b20,29,FUN_007a6b20,saber,unstarted,,,
-007a6b40,29,FUN_007a6b40,saber,unstarted,,,
+007a6b00,29,FUN_007a6b00,saber,matched,d3dPASS_DISTORTION::`scalar,,
+007a6b20,29,FUN_007a6b20,saber,matched,d3dPASS_IMAGE_FILTER::`scalar,,
+007a6b40,29,FUN_007a6b40,saber,matched,d3dPASS_ADVANCED_HDR::`scalar,,
 007a6b60,29,FUN_007a6b60,saber,unstarted,,,
 007a6b80,29,FUN_007a6b80,saber,unstarted,,,
 007a6ba0,29,FUN_007a6ba0,saber,unstarted,,,
 007a6bc0,29,FUN_007a6bc0,saber,unstarted,,,
 007a6be0,29,FUN_007a6be0,saber,unstarted,,,
 007a6c00,29,FUN_007a6c00,saber,unstarted,,,
-007a6c20,29,FUN_007a6c20,saber,unstarted,,,
+007a6c20,29,FUN_007a6c20,saber,matched,d3dPASS_CUSTOM::`scalar,,
 007a6d30,39,FUN_007a6d30,saber,matched,vidPASS::DestroyAll,,
 007a6da0,58,FUN_007a6da0,saber,matched,vidPASS::Find,,
 007a6de0,1442,FUN_007a6de0,saber,near,vidPASS::Init,"batch8: 1442 bytes, two name-store / constant-load pairs scheduled in the other order (entries 0x518, 0x520); everything else identical",align8
@@ -13890,30 +13890,30 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 007cd570,466,FUN_007cd570,saber,near,PoseState::operator=,"batch5 LTCG: compiler-generated assignment; our LTCG inlines it into every caller, nothing to compare; src/ltcg/batch5d.cpp",in_EAX
 007cd750,3,FUN_007cd750,saber,unstarted,,,
 007cd760,10,FUN_007cd760,saber,unstarted,,,
-007cd770,177,FUN_007cd770,saber,unstarted,,,
-007cd830,148,FUN_007cd830,saber,unstarted,,,
-007cd8d0,172,FUN_007cd8d0,saber,unstarted,,,
-007cd980,311,FUN_007cd980,saber,unstarted,,,
-007cdac0,84,FUN_007cdac0,saber,unstarted,,,align8
-007cdb20,106,FUN_007cdb20,saber,unstarted,,,align8
-007cdb90,450,FUN_007cdb90,saber,unstarted,,,
-007cdd60,88,FUN_007cdd60,saber,unstarted,,,
-007cddc0,836,FUN_007cddc0,saber,unstarted,,,align8
-007ce110,133,FUN_007ce110,saber,unstarted,,,align8
-007ce1a0,10,FUN_007ce1a0,saber,unstarted,,,
-007ce1b0,103,FUN_007ce1b0,saber,unstarted,,,
-007ce220,180,FUN_007ce220,saber,unstarted,,,
-007ce2e0,482,FUN_007ce2e0,saber,unstarted,,,
-007ce4d0,333,FUN_007ce4d0,saber,unstarted,,,
-007ce620,162,FUN_007ce620,saber,unstarted,,,align8
-007ce6d0,144,FUN_007ce6d0,saber,unstarted,,,align8
-007ce760,714,FUN_007ce760,saber,unstarted,,,
-007cea30,86,FUN_007cea30,saber,unstarted,,,
-007cea90,11,FUN_007cea90,saber,unstarted,,,unaff_ESI
-007cec40,2014,FUN_007cec40,saber,unstarted,,,align8
-007cf420,159,FUN_007cf420,saber,unstarted,,,
-007cf4c0,255,FUN_007cf4c0,saber,unstarted,,,align8
-007cf5f0,126,FUN_007cf5f0,saber,unstarted,,,align8
+007cd770,177,FUN_007cd770,saber,near,d3dPASS_CUSTOM::Init,"batch9 LTCG, 1 attempt (2 counted: parked-line segment change): from the 2nd Add kind before name (literal-dependent, as 007a5660)",
+007cd830,148,FUN_007cd830,saber,matched,d3dPASS_CUSTOM::vf12,,
+007cd8d0,172,FUN_007cd8d0,saber,identified,d3dPASS_CUSTOM::vf13,,
+007cd980,311,FUN_007cd980,saber,identified,d3dPASS_CUSTOM::vf18,,
+007cdac0,84,FUN_007cdac0,saber,matched,d3dPASS_CUSTOM::GetKeys,,align8
+007cdb20,106,FUN_007cdb20,saber,near,d3dPASS_CUSTOM::vf22,"batch9 LTCG, 1 attempt: ebx wall via CountPermutations 007a7c70 (as 007ce620)",align8
+007cdb90,450,FUN_007cdb90,saber,matched,d3dPASS_ADVANCED_HDR::Init,,
+007cdd60,88,FUN_007cdd60,saber,matched,d3dPASS_ADVANCED_HDR::vf12,,
+007cddc0,836,FUN_007cddc0,saber,identified,d3dPASS_ADVANCED_HDR::vf13,,align8
+007ce110,133,FUN_007ce110,saber,near,d3dPASS_ADVANCED_HDR::vf22,"batch9 LTCG, 1 attempt: game rebuilds the mask each pass as xor eax / or eax,8000h and keeps the sum in ebx; ours folds 8000h, zeroes through ebx and keeps the sum on the stack (146 vs 133)",align8
+007ce1a0,10,FUN_007ce1a0,saber,matched,d3dPASS_ADVANCED_HDR::GetKey,,
+007ce1b0,103,FUN_007ce1b0,saber,near,d3dPASS_DISTORTION::Init,"batch9 LTCG, 1 attempt: 2nd Add stores kind before name (literal-dependent store order, as 007a5660)",
+007ce220,180,FUN_007ce220,saber,identified,d3dPASS_DISTORTION::vf12,,
+007ce2e0,482,FUN_007ce2e0,saber,identified,d3dPASS_DISTORTION::vf13,,
+007ce4d0,333,FUN_007ce4d0,saber,identified,d3dPASS_DISTORTION::vf18,,
+007ce620,162,FUN_007ce620,saber,near,d3dPASS_DISTORTION::vf22,"batch9 LTCG, 1 attempt: ebx wall: calls vidPASS::CountPermutations 007a7c70 (game: all 9 args on the stack, callee pops; our LTCG: cdecl, caller pops), so the frame and registers differ",align8
+007ce6d0,144,FUN_007ce6d0,saber,matched,d3dPASS_DISTORTION::GetKeys,,align8
+007ce760,714,FUN_007ce760,saber,near,d3dPASS_IMAGE_FILTER::Init,"batch9 LTCG, 1 attempt: Adds 0-15 match; from MOTION_BLUR (id 16) cl stores kind before name (literal-dependent, as 007a5660)",
+007cea30,86,FUN_007cea30,saber,identified,d3dPASS_IMAGE_FILTER::vf12,"batch9: not attempted: calls 007cea90 (switch with the index in esi, range check left in the caller)",
+007cea90,11,FUN_007cea90,saber,identified,d3dPASS_IMAGE_FILTER::SetFilterDefines,batch9: switch on the filter index (esi) setting define bits in a vidDEFINE_MASK; callers do the cmp 16h / ja range check,unaff_ESI
+007cec40,2014,FUN_007cec40,saber,identified,d3dPASS_IMAGE_FILTER::vf13,,align8
+007cf420,159,FUN_007cf420,saber,identified,d3dPASS_IMAGE_FILTER::vf18,,
+007cf4c0,255,FUN_007cf4c0,saber,identified,d3dPASS_IMAGE_FILTER::vf22,batch9: not attempted: calls 007cea90 (index in esi),align8
+007cf5f0,126,FUN_007cf5f0,saber,matched,d3dPASS_IMAGE_FILTER::GetKeys,,align8
 007cf6c0,50,FUN_007cf6c0,saber,unstarted,,,unaff_EDI
 007cf730,90,FUN_007cf730,saber,unstarted,,,unaff_ESI
 007cf800,326,FUN_007cf800,saber,unstarted,,,

@@ -2,7 +2,7 @@
 #define TYPES_VIDRENDERER_H
 #include "../vpad.h"
 
-// The renderer at 010363ec (batch5c.cpp names the same address g_keySeek). Name
+// The renderer at 010363ec (batch5c.cpp SeekKeyFrame tests it). Name
 // unknown; only the slots and fields the passes use.
 class vidRENDERER {
 public:

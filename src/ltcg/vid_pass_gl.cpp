@@ -52,10 +52,10 @@ void vidPASS::vf17(int, int, int, int, int) {}
 void vidPASS::vf20(vidPASS_MATERIAL *, vidPASS_SURFACE *, vidPASS_STATE *) {}
 
 // @match 007a5fa0 5 ?vf21@vidPASS@@ vidPASS::vf21
-int vidPASS::vf21(vidSHADER_COUNTER *, vidDEFINE_MASK, int, int) { return 0; }
+int vidPASS::vf21(vidDEFINE_PROCESSOR *, vidDEFINE_MASK, int, int) { return 0; }
 
 // @match 007a5fb0 5 ?vf22@vidPASS@@ vidPASS::vf22
-int vidPASS::vf22(vidSHADER_COUNTER *, int) { return 0; }
+int vidPASS::vf22(vidDEFINE_PROCESSOR *, int) { return 0; }
 
 // @match 007a5fc0 63 ?GetKeys@vidPASS@@ vidPASS::GetKeys
 void vidPASS::GetKeys(vidSHADER_KEYS *keys, vidDEFINE_MASK mask, int)
@@ -235,7 +235,7 @@ int vidPASS::FindIndex(char type, const char *name)
 }
 
 // @match 007a7c70 205 ?CountPermutations@vidPASS@@ vidPASS::CountPermutations
-int vidPASS::CountPermutations(vidSHADER_COUNTER *c, vidDEFINE_MASK mask, int a, int b,
+int vidPASS::CountPermutations(vidDEFINE_PROCESSOR *c, vidDEFINE_MASK mask, int a, int b,
                                const int *ids, int n)
 {
     int count = 1 << n;
@@ -334,7 +334,7 @@ void d3dPASS_BASE::vf20(vidPASS_MATERIAL *m, vidPASS_SURFACE *s, vidPASS_STATE *
 }
 
 // @match 007a50f0 127 ?vf22@d3dPASS_BASE@@ d3dPASS_BASE::vf22
-int d3dPASS_BASE::vf22(vidSHADER_COUNTER *c, int a)
+int d3dPASS_BASE::vf22(vidDEFINE_PROCESSOR *c, int a)
 {
     int ids[9] = {
         VIDDEF_SDR_COMMON_PP_ALPHA_KILL, VIDDEF_SDR_COMMON_PP_ALPHA_BLEND,
@@ -366,7 +366,7 @@ void d3dPASS_BASE::GetKeys(vidSHADER_KEYS *keys, vidDEFINE_MASK mask, int)
 }
 
 // @match 007a5170 181 ?vf21@d3dPASS_BASE@@ d3dPASS_BASE::vf21
-int d3dPASS_BASE::vf21(vidSHADER_COUNTER *c, vidDEFINE_MASK mask, int a, int flags)
+int d3dPASS_BASE::vf21(vidDEFINE_PROCESSOR *c, vidDEFINE_MASK mask, int a, int flags)
 {
     if (flags & 1) {
         mask.Clear(VIDDEF_SDR_COMMON_PP_ALPHA_BLEND);
@@ -383,7 +383,7 @@ int d3dPASS_BASE::vf21(vidSHADER_COUNTER *c, vidDEFINE_MASK mask, int a, int fla
 vidRENDER_ITEM *volatile g_vidItem;
 volatile char g_vidType;
 const char *volatile g_vidName;
-vidSHADER_COUNTER *volatile g_vidCounter;
+vidDEFINE_PROCESSOR *volatile g_vidCounter;
 const int *volatile g_vidIds;
 volatile int g_vidCount;
 vidPASS_SURFACE *volatile g_vidSurface;

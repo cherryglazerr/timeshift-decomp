@@ -15,10 +15,11 @@
 #include "../types/VObj384.h"
 #include "../types/Listener.h"
 #include "../types/NameHolder.h"
+#include "../types/vidTEXTURE_MGR.h"
 
 void __stdcall DetachEffect(EffectNode *e);     // 00498ff0 (nogl_stubs.cpp)
 void __stdcall DetachPanel(PanelNode *p);       // 00504970 (nogl_stubs.cpp)
-extern int g_trackUsers;                        // 01033a7c
+extern vidTEXTURE_MGR *g_vidTextures;           // 01033a7c, the texture binder (nogl/vid_pass_stubs.cpp)
 
 // ---------------------------------------------------------------------------
 // The allocator (ap_dlalloc.cpp in the game). Stand-in body, not compared.
@@ -114,7 +115,7 @@ void VObj384::Tick() {}
 // @match 005094e0 40 ?Detach@Listener@@ Listener::Detach
 void Listener::Detach()
 {
-    if (counter && g_trackUsers)
+    if (counter && g_vidTextures)
         counter->users--;
     name.Release();
     ListenerBase::Detach();
@@ -131,7 +132,6 @@ void NameHolder::SetName(const SharedRef &n)
 
 // ---- definitions the link needs (not part of the comparison) ----
 FreeBlock *volatile g_freeList;
-int g_trackUsers;
 
 OwnedArray<HandleEntry> *volatile g_5bArrA;
 OwnedArray<Pair8> *volatile g_5bArrB;

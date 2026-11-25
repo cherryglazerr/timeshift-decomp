@@ -3,7 +3,7 @@
 #include "../vpad.h"
 #include "vidTEXTURE.h"
 
-// The texture binder at 01033a7c (batch5b.cpp names the same address g_trackUsers).
+// The texture binder at 01033a7c (batch5b.cpp Listener::Detach tests it).
 // Name unknown.
 class vidTEXTURE_MGR {
 public:

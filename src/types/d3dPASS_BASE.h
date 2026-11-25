@@ -16,8 +16,8 @@ public:
     virtual int vf15();                                                     // 007a5400
     virtual void vf18(vidPASS_MATERIAL *m, vidPASS_SURFACE *s, vidPASS_STATE *st);  // 007a5260
     virtual void vf20(vidPASS_MATERIAL *m, vidPASS_SURFACE *s, vidPASS_STATE *st);  // 007a4fa0
-    virtual int vf21(vidSHADER_COUNTER *c, vidDEFINE_MASK mask, int a, int flags); // 007a5170
-    virtual int vf22(vidSHADER_COUNTER *c, int a);                          // 007a50f0
+    virtual int vf21(vidDEFINE_PROCESSOR *c, vidDEFINE_MASK mask, int a, int flags); // 007a5170
+    virtual int vf22(vidDEFINE_PROCESSOR *c, int a);                          // 007a50f0
     virtual void GetKeys(vidSHADER_KEYS *keys, vidDEFINE_MASK mask, int a); // 007a5410
 };
 

@@ -4,7 +4,7 @@
 #include "vidDEFINE_MASK.h"
 #include "vidRENDER_ITEM.h"
 #include "vidSHADER_KEYS.h"
-#include "vidSHADER_COUNTER.h"
+#include "vidDEFINE_PROCESSOR.h"
 #include "vidPASS_SURFACE.h"
 #include "vidPASS_STATE.h"
 
@@ -38,12 +38,12 @@ public:
     virtual void vf18(vidPASS_MATERIAL *m, vidPASS_SURFACE *s, vidPASS_STATE *st) = 0;  // slot 18
     virtual void vf19(int a, int b, int c, int d, int e);                   // 007a7fb0
     virtual void vf20(vidPASS_MATERIAL *m, vidPASS_SURFACE *s, vidPASS_STATE *st);  // 007a5f90
-    virtual int vf21(vidSHADER_COUNTER *c, vidDEFINE_MASK mask, int a, int flags); // 007a5fa0
-    virtual int vf22(vidSHADER_COUNTER *c, int a);                          // 007a5fb0
+    virtual int vf21(vidDEFINE_PROCESSOR *c, vidDEFINE_MASK mask, int a, int flags); // 007a5fa0
+    virtual int vf22(vidDEFINE_PROCESSOR *c, int a);                          // 007a5fb0
     virtual void GetKeys(vidSHADER_KEYS *keys, vidDEFINE_MASK mask, int a); // 007a5fc0
     virtual unsigned __int64 GetKey(vidDEFINE_MASK mask);                   // 007a6000
 
-    static int CountPermutations(vidSHADER_COUNTER *c, vidDEFINE_MASK mask, int a, int b,
+    static int CountPermutations(vidDEFINE_PROCESSOR *c, vidDEFINE_MASK mask, int a, int b,
                                  const int *ids, int n);                    // 007a7c70
     static void DestroyAll();                                               // 007a6d30
     static vidPASS *Find(vidRENDER_ITEM *item);                             // 007a6da0
