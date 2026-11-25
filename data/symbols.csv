@@ -92,6 +92,9 @@ function,symbol,address,kind
 004f9cb0,?vf06@CONSOLE_CALLBACK@con@@UAEHH@Z,004f9cb0,self
 00501f90,??0HandlePair@@QAE@XZ,00501f90,self
 00501f90,?Register@RegHandle@@QAEXXZ,00402a90,branch
+00504b00,?Shutdown@OwnerA@@QAEXXZ,00504b00,self
+00504b00,?DeleteAll@SlotStore@@QAEXXZ,00665c80,branch
+00504b00,?g_notifier@@3PAUNotifier@@A,0109606c,data
 00506ef0,?GetTypeId@?$PARAM_TYPE@K@@UBEHXZ,00506ef0,self
 00506f50,??_G?$PARAM_TYPE@K@@UAEPAXI@Z,00506f50,self
 00506f50,??_7PARAM_TYPE_ID@@6B@,00d2094c,data
@@ -157,6 +160,9 @@ function,symbol,address,kind
 0064f5d0,?GetErrorText@NetClient@@QAEPBDXZ,0064f3d0,branch
 0064f5d0,?g_netClient@@3PAUNetClient@@A,00fcaba8,data
 00665c80,?DeleteAll@SlotStore@@QAEXXZ,00665c80,self
+0067ec90,?Shutdown@OwnerB@@QAEXXZ,0067ec90,self
+0067ec90,?DeleteAll@SlotStore@@QAEXXZ,00665c80,branch
+0067ec90,?g_notifier@@3PAUNotifier@@A,0109606c,data
 00689de0,?Reset@BlockSet@@QAEXXZ,00689de0,self
 00689de0,?g_baseDir@@3UVec3@@A,01095f64,data
 00689de0,?g_block28Default@@3UBlock28@@A,00ec8f34,data

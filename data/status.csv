@@ -3844,7 +3844,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 005049e0,107,FUN_005049e0,saber,unstarted,,,unaff_ESI+align8
 00504a50,40,FUN_00504a50,saber,attempted,PanelNode::scalar deleting destructor,"batch5 LTCG, 1 attempt: edi instead of esi; 29 vs 40 bytes",
 00504ac0,28,FUN_00504ac0,saber,unstarted,,,
-00504b00,29,FUN_00504b00,saber,near,OwnerA::Shutdown,LTCG pilot1: matches only with __declspec(noinline) on 00665c80; without it LTCG inlines the helper,
+00504b00,29,FUN_00504b00,saber,matched,OwnerA::Shutdown,LTCG pilot1: matches only with __declspec(noinline) on 00665c80; without it LTCG inlines the helper,
 00504b40,56,FUN_00504b40,saber,unstarted,,,unaff_EDI
 00504bd0,106,FUN_00504bd0,saber,unstarted,,,
 00504c60,366,FUN_00504c60,saber,unstarted,,,align8
@@ -9105,7 +9105,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 0067e980,28,FUN_0067e980,saber,unstarted,,,
 0067e9a0,132,FUN_0067e9a0,saber,unstarted,,,
 0067ea40,556,FUN_0067ea40,saber,unstarted,,,
-0067ec90,29,FUN_0067ec90,saber,near,OwnerB::Shutdown,LTCG pilot1: same as 00504b00,
+0067ec90,29,FUN_0067ec90,saber,matched,OwnerB::Shutdown,LTCG pilot1: same as 00504b00,
 0067ecb0,70,FUN_0067ecb0,saber,unstarted,,,
 0067ed10,208,FUN_0067ed10,saber,unstarted,,,
 0067ee50,50,FUN_0067ee50,saber,unstarted,,,
