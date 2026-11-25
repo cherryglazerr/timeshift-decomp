@@ -33,9 +33,10 @@ float Box::DistSq(const Vec3 &p) const
 // 00631dd0: index of the point nearest to p, -1 when there are none (p in eax,
 // points in ecx, count on the stack).
 
-// Near (3 runs): same length; in our link LTCG passes n in ebx (no stack slot to
-// reuse for bestDist, sub esp,14h), the original takes n on the stack. Busy registers
-// at the harness call site did not change that; the game's caller is not known.
+// Near: until batch8 our LTCG passed n in ebx; now n is on the stack as in the game.
+// 200 vs 202: the game copies p to stack locals after the n > 0 test (like hoisted loop
+// invariants), ours before it. Batch13: p.x read in the loop (no copy, 166 bytes) and a
+// Vec3 copy (integer moves, 184 bytes) were worse.
 // @near 00631dd0 202 ?FindNearest@@ FindNearest
 int FindNearest(const Vec3 &p, const Vec3 *pts, int n)
 {

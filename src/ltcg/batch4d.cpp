@@ -12,17 +12,16 @@
 
 inline bool SeqNewer(unsigned short a, unsigned short b) { return (short)(a - b) > 0; }
 
-// Near: until batch8 our LTCG handed `bit` over in bl (163 bytes). Since batch8
-// added vid_pass_gl.cpp to the link it is pushed as in the game (180 bytes); the
-// first difference is now +0x3c, `mov cl,[eax+1adh] / cmp cl,bl` where the game
-// has `cmp byte ptr [eax+1adh],bl`. Attempt limit reached.
-// @near 007a0a10 180 ?Receive@AckWindow@@ AckWindow::Receive
+// Until batch8 our LTCG handed `bit` over in bl (163 bytes); since batch8 added
+// vid_pass_gl.cpp to the link it is pushed as in the game. With lastBit++ after the two
+// stores, the first loop test compares memory directly (cmp byte ptr [eax+1adh],bl).
+// @match 007a0a10 180 ?Receive@AckWindow@@ AckWindow::Receive
 void AckWindow::Receive(unsigned short seq, unsigned char bit)
 {
     if (SeqNewer(seq, lastSeq) || (seq == lastSeq && (signed char)(bit - lastBit) > 0)) {
-        lastBit++;
         isNew = 1;
         lastSeq = seq;
+        lastBit++;
         while (lastBit != bit)
             ClearBit(lastBit++);
     } else {

@@ -235,7 +235,7 @@ int vidPASS::FindIndex(char type, const char *name)
 }
 
 // @match 007a7c70 205 ?CountPermutations@vidPASS@@ vidPASS::CountPermutations
-int vidPASS::CountPermutations(vidDEFINE_PROCESSOR *c, vidDEFINE_MASK mask, int a, int b,
+int __stdcall vidPASS::CountPermutations(vidDEFINE_PROCESSOR *c, vidDEFINE_MASK mask, int a, int b,
                                const int *ids, int n)
 {
     int count = 1 << n;
@@ -336,6 +336,10 @@ void d3dPASS_BASE::vf20(vidPASS_MATERIAL *m, vidPASS_SURFACE *s, vidPASS_STATE *
 // @match 007a50f0 127 ?vf22@d3dPASS_BASE@@ d3dPASS_BASE::vf22
 int d3dPASS_BASE::vf22(vidDEFINE_PROCESSOR *c, int a)
 {
+    vidDEFINE_MASK mask;
+    mask.Reset();
+    mask.Set(VIDDEF_SDR_BASE_RGB_SRC_COLOR_CONST);
+    mask.Set(VIDDEF_SDR_BASE_ALPHA_SRC_COLOR_CONST);
     int ids[9] = {
         VIDDEF_SDR_COMMON_PP_ALPHA_KILL, VIDDEF_SDR_COMMON_PP_ALPHA_BLEND,
         VIDDEF_SDR_BASE_ALPHA_SRC_TEX, VIDDEF_SDR_BASE_ALPHA_SRC_COLOR_VERTEX,
@@ -343,10 +347,6 @@ int d3dPASS_BASE::vf22(vidDEFINE_PROCESSOR *c, int a)
         VIDDEF_SDR_BASE_RGB_SRC_COLOR_VERTEX, VIDDEF_SDR_COMMON_VP_SCREEN_SPACE,
         VIDDEF_SDR_COMMON_VERT_WCS
     };
-    vidDEFINE_MASK mask;
-    mask.Reset();
-    mask.Set(VIDDEF_SDR_BASE_RGB_SRC_COLOR_CONST);
-    mask.Set(VIDDEF_SDR_BASE_ALPHA_SRC_COLOR_CONST);
     return CountPermutations(c, mask, a, 0, ids, 9);
 }
 
@@ -396,6 +396,11 @@ static vidPASS *MakeBasePass()
 }
 
 vidPASS *(*volatile g_makeBasePass)() = MakeBasePass;
+
+// The game reaches CountPermutations from callers LTCG cannot see (standard convention,
+// own and esp,-8 frame); taking its address does the same here.
+int (__stdcall *volatile g_countPermutations)(vidDEFINE_PROCESSOR *, vidDEFINE_MASK, int, int, const int *, int) =
+    &vidPASS::CountPermutations;
 
 void LTCG_ROOTS_vid_pass_gl()
 {

@@ -60,10 +60,19 @@ function,symbol,address,kind
 00472f60,?SqrtF@@YGMM@Z,00403810,branch
 00472f60,__real@358637bd,00d7037c,data
 00472f60,__real@3f000000,00d71d44,data
+00477bf0,??0ScriptRef@@QAE@XZ,00477bf0,self
+00477bf0,??0ScriptObj@@QAE@XZ,0087f7f0,branch
+00477bf0,??_7ScriptRef@@6B@,00d79a20,data
 0047c430,?ClearRefs@@YGXPAU?$RefArray@UResARef@@@@@Z,0047c430,self
 0047c430,__imp__InterlockedDecrement@4,00d112e8,dir32
 0047eec0,?RemapMsg@@YGAAHPBUGameMsg@@AAH@Z,0047eec0,self
 0047eec0,?TeammateNear@@YAHPBUGameMsg@@@Z,00850d40,branch
+004830d0,??0ScriptRef3@@QAE@XZ,004830d0,self
+004830d0,??0ScriptObj@@QAE@XZ,0087f7f0,branch
+004830d0,??_7ScriptRef3@@6B@,00d7ab18,data
+00483c30,??0ScriptVal@@QAE@XZ,00483c30,self
+00483c30,??0ScriptObj@@QAE@XZ,0087f7f0,branch
+00483c30,??_7ScriptVal@@6B@,00d7b598,data
 00486790,?GetA4@J@@QAEHXZ,00486790,self
 004a3750,?GetB@K@@QAEHXZ,004a3750,self
 004b0470,?Copy@M@@QAEPAU1@PBU1@@Z,004b0470,self
@@ -151,6 +160,8 @@ function,symbol,address,kind
 00689de0,?Reset@BlockSet@@QAEXXZ,00689de0,self
 00689de0,?g_baseDir@@3UVec3@@A,01095f64,data
 00689de0,?g_block28Default@@3UBlock28@@A,00ec8f34,data
+006c69b0,?SetName@NameHolder@@QAEXABUSharedRef@@@Z,006c69b0,self
+006c69b0,?MemFree@@YAXPAX@Z,007f5290,branch
 00747b00,?GetName@cgmWED_TS@@UAEPBDXZ,00747b00,self
 00747b10,?vf08@cgmWED_TS@@UAEMH@Z,00747b10,self
 00747b10,__real@49f42400,00d70394,dir32
@@ -258,6 +269,7 @@ function,symbol,address,kind
 00787d50,??_GBUFFER_FMOD@snd@@UAEPAXI@Z,00787d50,self
 00787d50,??1BUFFER_FMOD@snd@@UAE@XZ,00787cf0,branch
 00787d50,?MemFree@@YAXPAX@Z,007f5290,branch
+007a0a10,?Receive@AckWindow@@QAEXGE@Z,007a0a10,self
 007a4ef0,?Init@d3dPASS_BASE@@UAEXXZ,007a4ef0,self
 007a4ef0,?AddBaseDefines@@YAXPAUvidDEFINE_SET@@@Z,007a5480,branch
 007a4ef0,?Init@vidPASS@@UAEXXZ,007a6de0,branch

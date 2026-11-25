@@ -43,7 +43,7 @@ public:
     virtual void GetKeys(vidSHADER_KEYS *keys, vidDEFINE_MASK mask, int a); // 007a5fc0
     virtual unsigned __int64 GetKey(vidDEFINE_MASK mask);                   // 007a6000
 
-    static int CountPermutations(vidDEFINE_PROCESSOR *c, vidDEFINE_MASK mask, int a, int b,
+    static int __stdcall CountPermutations(vidDEFINE_PROCESSOR *c, vidDEFINE_MASK mask, int a, int b,
                                  const int *ids, int n);                    // 007a7c70
     static void DestroyAll();                                               // 007a6d30
     static vidPASS *Find(vidRENDER_ITEM *item);                             // 007a6da0
