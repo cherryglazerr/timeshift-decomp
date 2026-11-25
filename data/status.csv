@@ -8015,7 +8015,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 00631b90,87,FUN_00631b90,saber,unstarted,,,align16
 00631bf0,309,FUN_00631bf0,saber,unstarted,,,unaff_ESI+unaff_EDI+align16
 00631d30,157,FUN_00631d30,saber,unstarted,,,in_EAX
-00631dd0,202,FUN_00631dd0,saber,near,FindNearest,"batch4c: our LTCG passes n in ebx, game pushes it; size 202 (ret 4); batch5 Part C: address-taken through a plain global table, unchanged (callee still gets the arg in ebx/bl; game: stack arg loaded into ebx by the callee)",in_EAX
+00631dd0,202,FUN_00631dd0,saber,near,FindNearest,"batch4c: our LTCG passes n in ebx, game pushes it; size 202 (ret 4); batch5 Part C: address-taken through a plain global table, unchanged (callee still gets the arg in ebx/bl; game: stack arg loaded into ebx by the callee); batch8 Part C: not rerun (free function, no vtable; the nogl-caller result of 007806b0/007a0a10 applies)",in_EAX
 00631ea0,462,FUN_00631ea0,saber,unstarted,,,unaff_ESI+unaff_EDI
 00632070,248,FUN_00632070,saber,unstarted,,,align16
 00632170,131,FUN_00632170,saber,unstarted,,,unaff_ESI+align16
@@ -12398,7 +12398,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 0077fd30,54,FUN_0077fd30,saber,matched,net::GAMESPY_TRANSPORT::GetPeerAddr,,
 0077fd70,52,FUN_0077fd70,saber,ltcg,net::GAMESPY_TRANSPORT::vf12,batch7: not attempted; calls 007b0e10 with eax/ecx,
 0077fdb0,12,FUN_0077fdb0,saber,matched,net::GAMESPY_TRANSPORT::HasPackets,,
-0077fdc0,179,FUN_0077fdc0,saber,near,net::GAMESPY_TRANSPORT::ReadPacket,"batch7: 2 attempts; RemoveFront gets n in ebx in our link (the ebx wall), which shifts the register use",
+0077fdc0,179,FUN_0077fdc0,saber,near,net::GAMESPY_TRANSPORT::ReadPacket,"batch7: 2 attempts; RemoveFront gets n in ebx in our link (the ebx wall), which shifts the register use; batch8 Part C: already a real virtual of an instantiated vtable; its callee RemoveFront still gets n in ebx",
 0077feb0,360,FUN_0077feb0,saber,unstarted,,,align8
 00780020,227,FUN_00780020,saber,unstarted,,,align8
 00780110,212,FUN_00780110,saber,unstarted,,,in_EAX+align8
@@ -12409,7 +12409,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 007805e0,43,FUN_007805e0,saber,matched,net::GAMESPY_TRANSPORT::SetPeerUserData,,
 00780630,27,FUN_00780630,saber,matched,net::GAMESPY_TRANSPORT::GetLocalAddr,,
 00780670,49,FUN_00780670,saber,near,OwnedArray<net_GAMESPY_PACKET>::~OwnedArray,"batch7: 2 attempts; game reads element+8 with lea then mov, ours folds the load; size fixed 46 -> 49 (tail jmp)",unaff_ESI
-007806b0,77,FUN_007806b0,saber,near,OwnedArray<net_GAMESPY_PACKET>::RemoveFront,batch7: 2 attempts; our LTCG passes n in ebx (game: stack) after a second caller stopped it folding n=1,unaff_EDI
+007806b0,77,FUN_007806b0,saber,near,OwnedArray<net_GAMESPY_PACKET>::RemoveFront,batch7: 2 attempts; our LTCG passes n in ebx (game: stack) after a second caller stopped it folding n=1; batch8 Part C: a caller in a nogl file makes LTCG keep n on the stack but this moves to ecx (plain thiscall); game has this in edi + n on the stack,unaff_EDI
 00780750,404,FUN_00780750,saber,unstarted,,,in_EAX
 00780990,75,FUN_00780990,saber,unstarted,,,unaff_ESI+unaff_EDI
 007809e0,63,FUN_007809e0,saber,unstarted,,,
@@ -13061,7 +13061,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 007a0650,85,FUN_007a0650,saber,unstarted,,,
 007a0730,350,FUN_007a0730,saber,unstarted,,,unaff_ESI
 007a08d0,315,FUN_007a08d0,saber,unstarted,,,unaff_ESI
-007a0a10,180,FUN_007a0a10,saber,near,AckWindow::Receive,"batch4d: body matches; our LTCG passes bit in bl, game pushes it (163 vs 180); batch5 Part C: address-taken through a plain global table, unchanged (callee still gets the arg in ebx/bl; game: stack arg loaded into ebx by the callee)",in_EAX
+007a0a10,180,FUN_007a0a10,saber,near,AckWindow::Receive,"batch4d: body matches; our LTCG passes bit in bl, game pushes it (163 vs 180); batch5 Part C: address-taken through a plain global table, unchanged (callee still gets the arg in ebx/bl; game: stack arg loaded into ebx by the callee); batch8 Part C: a nogl caller gives plain thiscall (this ecx, seq and bit on the stack, 180 bytes); game has this eax, seq ecx, bit on the stack",in_EAX
 007a0ad0,27,FUN_007a0ad0,saber,unstarted,,,
 007a0b60,163,FUN_007a0b60,saber,unstarted,,,
 007a0c40,91,FUN_007a0c40,saber,unstarted,,,in_EAX
@@ -13146,20 +13146,20 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 007a4cd0,114,FUN_007a4cd0,saber,unstarted,,,unaff_ESI+align8
 007a4d50,55,FUN_007a4d50,saber,unstarted,,,
 007a4d90,345,FUN_007a4d90,saber,unstarted,,,
-007a4ef0,17,FUN_007a4ef0,saber,unstarted,,,
-007a4f10,25,FUN_007a4f10,saber,unstarted,,,
+007a4ef0,17,FUN_007a4ef0,saber,matched,d3dPASS_BASE::Init,,
+007a4f10,25,FUN_007a4f10,saber,matched,d3dPASS_BASE::vf09,,
 007a4f30,99,FUN_007a4f30,saber,unstarted,,,
-007a4fa0,7,FUN_007a4fa0,saber,unstarted,,,
+007a4fa0,7,FUN_007a4fa0,saber,matched,d3dPASS_BASE::vf20,,
 007a4fb0,310,FUN_007a4fb0,saber,unstarted,,,unaff_ESI+unaff_EDI
-007a50f0,127,FUN_007a50f0,saber,unstarted,,,align8
-007a5170,181,FUN_007a5170,saber,unstarted,,,unaff_ESI
-007a5230,39,FUN_007a5230,saber,unstarted,,,
+007a50f0,127,FUN_007a50f0,saber,near,d3dPASS_BASE::vf22,batch8: depends on CountPermutations ebx wall (our call passes n in ebx),align8
+007a5170,181,FUN_007a5170,saber,matched,d3dPASS_BASE::vf21,,unaff_ESI
+007a5230,39,FUN_007a5230,saber,matched_hint,d3dPASS_BASE::vf13,,
 007a5260,410,FUN_007a5260,saber,unstarted,,,
-007a5400,6,FUN_007a5400,saber,unstarted,,,
-007a5410,104,FUN_007a5410,saber,unstarted,,,align8
-007a5480,213,FUN_007a5480,saber,unstarted,,,in_EAX
-007a5560,148,FUN_007a5560,saber,unstarted,,,in_EAX+align8
-007a5600,90,FUN_007a5600,saber,unstarted,,,in_EAX
+007a5400,6,FUN_007a5400,saber,matched,d3dPASS_BASE::vf15,,
+007a5410,104,FUN_007a5410,saber,matched,d3dPASS_BASE::GetKeys,,align8
+007a5480,213,FUN_007a5480,saber,near,AddBaseDefines,"batch8: d3dPASS_BASE define registration (set in eax, as in the game); name/kind stores scheduled in the other order from entry 1 on",in_EAX
+007a5560,148,FUN_007a5560,saber,near,SetBaseColor,"batch8: noinline (HINT) helper, set in eax as in the game; our LTCG omits the and esp,-8 frame (142 vs 148)",in_EAX+align8
+007a5600,90,FUN_007a5600,saber,near,BindBaseTexture,"batch8: noinline (HINT) helper; our cl hoists the vtable load of g_vidTextures above the branch, game loads it in each branch",in_EAX
 007a5660,271,FUN_007a5660,saber,unstarted,,,
 007a5770,230,FUN_007a5770,saber,unstarted,,,
 007a5870,179,FUN_007a5870,saber,unstarted,,,unaff_ESI+unaff_EDI+unaff_EBX
@@ -13170,26 +13170,26 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 007a5a70,530,FUN_007a5a70,saber,unstarted,,,align8
 007a5c90,340,FUN_007a5c90,saber,unstarted,,,
 007a5e60,29,FUN_007a5e60,saber,unstarted,,,
-007a5f00,6,FUN_007a5f00,saber,unstarted,,,
-007a5f10,7,FUN_007a5f10,saber,unstarted,,,
-007a5f20,1,FUN_007a5f20,saber,unstarted,,,
-007a5f30,3,FUN_007a5f30,saber,unstarted,,,
-007a5f40,8,FUN_007a5f40,saber,unstarted,,,
-007a5f50,5,FUN_007a5f50,saber,unstarted,,,
-007a5f60,3,FUN_007a5f60,saber,unstarted,,,
-007a5f70,6,FUN_007a5f70,saber,unstarted,,,
-007a5f80,3,FUN_007a5f80,saber,unstarted,,,
-007a5f90,3,FUN_007a5f90,saber,unstarted,,,
-007a5fa0,5,FUN_007a5fa0,saber,unstarted,,,
-007a5fb0,5,FUN_007a5fb0,saber,unstarted,,,
-007a5fc0,63,FUN_007a5fc0,saber,unstarted,,,
-007a6000,7,FUN_007a6000,saber,unstarted,,,
-007a6010,29,FUN_007a6010,saber,unstarted,,,
-007a6030,95,FUN_007a6030,saber,unstarted,,,unaff_ESI
+007a5f00,6,FUN_007a5f00,saber,matched,vidPASS::vf04,,
+007a5f10,7,FUN_007a5f10,saber,matched,vidPASS::Reinit,,
+007a5f20,1,FUN_007a5f20,saber,matched,vidPASS::vf07,,
+007a5f30,3,FUN_007a5f30,saber,matched,vidPASS::vf08,,
+007a5f40,8,FUN_007a5f40,saber,matched,vidPASS::vf10,,
+007a5f50,5,FUN_007a5f50,saber,matched,vidPASS::vf11,,
+007a5f60,3,FUN_007a5f60,saber,matched,vidPASS::vf14,,
+007a5f70,6,FUN_007a5f70,saber,matched,vidPASS::vf15,,
+007a5f80,3,FUN_007a5f80,saber,matched,vidPASS::vf17,,
+007a5f90,3,FUN_007a5f90,saber,matched,vidPASS::vf20,,
+007a5fa0,5,FUN_007a5fa0,saber,matched,vidPASS::vf21,,
+007a5fb0,5,FUN_007a5fb0,saber,matched,vidPASS::vf22,,
+007a5fc0,63,FUN_007a5fc0,saber,matched,vidPASS::GetKeys,,
+007a6000,7,FUN_007a6000,saber,matched,vidPASS::GetKey,,
+007a6010,29,FUN_007a6010,saber,matched,vidPASS::`scalar,,
+007a6030,95,FUN_007a6030,saber,near,vidDEFINE_SET::vidDEFINE_SET,"batch8: game calls the vector constructor iterator (004022b0, out of line with many callers); our small LTCG link inlines it into a loop. Rest identical",unaff_ESI
 007a6090,6,FUN_007a6090,saber,unstarted,,,
 007a60a0,6,FUN_007a60a0,saber,unstarted,,,
 007a60b0,5,FUN_007a60b0,saber,unstarted,,,
-007a60c0,6,FUN_007a60c0,saber,unstarted,,,
+007a60c0,6,FUN_007a60c0,saber,matched,d3dPASS_BASE::GetName,,
 007a60d0,6,FUN_007a60d0,saber,unstarted,,,
 007a60e0,25,FUN_007a60e0,saber,unstarted,,,
 007a6100,6,FUN_007a6100,saber,unstarted,,,
@@ -13223,10 +13223,10 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 007a6360,6,FUN_007a6360,saber,unstarted,,,
 007a6370,3,FUN_007a6370,saber,unstarted,,,
 007a6380,6,FUN_007a6380,saber,unstarted,,,
-007a63c0,66,FUN_007a63c0,saber,unstarted,,,
+007a63c0,66,FUN_007a63c0,saber,near,vidPASS::FindIndex,batch8: ebx wall: our LTCG passes type in bl (name in edi as in the game); game pushes type and loads it into ebx itself,
 007a6410,1128,FUN_007a6410,saber,unstarted,,,
 007a6a60,29,FUN_007a6a60,saber,unstarted,,,
-007a6a80,29,FUN_007a6a80,saber,unstarted,,,
+007a6a80,29,FUN_007a6a80,saber,matched,d3dPASS_BASE::`scalar,,
 007a6aa0,29,FUN_007a6aa0,saber,unstarted,,,
 007a6ac0,29,FUN_007a6ac0,saber,unstarted,,,
 007a6ae0,29,FUN_007a6ae0,saber,unstarted,,,
@@ -13240,21 +13240,21 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 007a6be0,29,FUN_007a6be0,saber,unstarted,,,
 007a6c00,29,FUN_007a6c00,saber,unstarted,,,
 007a6c20,29,FUN_007a6c20,saber,unstarted,,,
-007a6d30,39,FUN_007a6d30,saber,unstarted,,,
-007a6da0,50,FUN_007a6da0,saber,unstarted,,,
-007a6de0,1442,FUN_007a6de0,saber,unstarted,,,align8
-007a7390,176,FUN_007a7390,saber,unstarted,,,in_EAX+unaff_ESI
-007a7460,49,FUN_007a7460,saber,unstarted,,,
+007a6d30,39,FUN_007a6d30,saber,matched,vidPASS::DestroyAll,,
+007a6da0,58,FUN_007a6da0,saber,matched,vidPASS::Find,,
+007a6de0,1442,FUN_007a6de0,saber,near,vidPASS::Init,"batch8: 1442 bytes, two name-store / constant-load pairs scheduled in the other order (entries 0x518, 0x520); everything else identical",align8
+007a7390,179,FUN_007a7390,saber,near,vidDEFINE_SET::operator=,"batch8: generated assignment; game loads psMask.w[0] before lea ecx,[esi+618h], ours materialises ecx first (175 vs 179 bytes)",in_EAX+unaff_ESI
+007a7460,49,FUN_007a7460,saber,near,vidPASS::vf01,"batch8: game clamps the stream index with setge/sub/and (min(0,count), not folded); our cl gives cmov (/arch:SSE), a branch (no SSE) or folds it (ternary, also when LTCG inlines an out-of-line helper)",
 007a74a0,1225,FUN_007a74a0,saber,unstarted,,,align8
 007a7970,574,FUN_007a7970,saber,unstarted,,,
 007a7c00,99,FUN_007a7c00,saber,unstarted,,,in_EAX
-007a7c70,205,FUN_007a7c70,saber,unstarted,,,align8
+007a7c70,205,FUN_007a7c70,saber,near,vidPASS::CountPermutations,"batch8: ebx wall: our LTCG passes n in ebx and drops the and esp,-8 frame; game takes all 9 arguments on the stack (11 LTCG callers). Body otherwise identical",align8
 007a7d40,214,FUN_007a7d40,saber,unstarted,,,unaff_ESI+unaff_EDI
 007a7e20,275,FUN_007a7e20,saber,unstarted,,,in_EAX+unaff_ESI+unaff_EDI
 007a7f40,99,FUN_007a7f40,saber,unstarted,,,unaff_EDI
 007a7fb0,284,FUN_007a7fb0,saber,unstarted,,,align8
 007a80d0,119,FUN_007a80d0,saber,unstarted,,,in_EAX
-007a8170,159,FUN_007a8170,saber,unstarted,,,unaff_EBX
+007a8170,159,FUN_007a8170,saber,near,vidPASS::vf16,"batch8: same length; our LTCG gives Mat4::SetTranspose (0061cce0, modelled /GL + noinline) src in ecx and this on the stack, game uses plain thiscall (push src / mov ecx,dst)",unaff_EBX
 007a8220,15,FUN_007a8220,saber,unstarted,,,in_EAX
 007a82c0,112,FUN_007a82c0,saber,unstarted,,,
 007a8330,813,FUN_007a8330,saber,unstarted,,,

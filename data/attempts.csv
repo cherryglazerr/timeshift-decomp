@@ -76,15 +76,42 @@ address,attempts,last_result,src_hash
 0077f7b0,1,ltcg: first difference at instruction 0,
 0077f860,1,"5 symbols match '??1GAMESPY_TRANSPORT@net@@': 004057d0 ??1GAMESPY_TRANSPORT@net@@UAE@XZ, 00423960 __unwindfunclet$??1GAMESPY_TRANSPORT@net@@UAE@XZ$0, 00423968 _",
 0077fd30,4,"size: ours 58 bytes, @match 54",
-0077fdc0,1,ltcg: first difference at instruction 8,
+0077fdc0,2,ltcg: first difference at instruction 0,8603943d8ceed6dfb4ef3581c4ff52e1c998a59884aba26263390d80c4fdac0d
 007805e0,2,"size: ours 41 bytes, @match 43",
 00780630,1,near: 2 bytes differ,
 00780670,1,SIZE MISMATCH: the original bytes from 0078069e (00780670+46) to the next 16-byte boundary are not all int3/nop padding: 4b 07,
-007806b0,1,ltcg: first difference at instruction 0,
+007806b0,2,ltcg: first difference at instruction 3,0d88c9a031b20dbffa8dc920c2afa41add4df215ea97231b5c00e68407ec3c13
 00780b10,1,ltcg: first difference at instruction 1,
-007a0a10,5,ltcg: first difference at instruction 0,
+007a0a10,6,ltcg: first difference at instruction 1,b64f465705f33bbb466209655802101789320413f13844f91744970c82842d6a
 007a0da0,5,ltcg: first difference at instruction 59,
 007a3b90,5,"size: ours 127 bytes, @match 125",
+007a4ef0,1,ltcg: first difference at instruction 1,eaa2edd2c973df276a54a11e31dc287e7c9cac0b17a6e5ef3333b9ee185da8a3
+007a4f10,1,ltcg: first difference at instruction 0,09ff754cb903dd5d2dc982bed680102bf30bab7e3ebe1ae690b31884db6a4e93
+007a4fa0,1,ltcg: first difference at instruction 1,cdea4bb3f5387b514954d8c5dea56c7b0f8cfff4bf4cb0dec4a173f469c02fe9
+007a50f0,1,ltcg: first difference at instruction 4,7eaaee55a802caf2b6f07085d43b76bd6ec00516d9de91fd37a62eaf552377eb
+007a5170,1,ltcg: first difference at instruction 0,b9513b84a98984e9c24dd1f4f134bd2a83cdb10c4742aeaf466827257d69aeb7
+007a5230,1,ltcg: first difference at instruction 0,1bc2a59677415dd71b2bd14edc0971d0503b5973f6e43bbda13945d64685c81d
+007a5400,1,ltcg: first difference at instruction 0,087388ed13166600193da314caac7d8646666e81b282e32ec3ce5986c40a01bb
+007a5410,3,ltcg: first difference at instruction 6,63d19bc0f4040514111d3c967ebc783bb14f9aded340a50d1c8a242e71c3b86f
+007a5480,1,ltcg: first difference at instruction 6,cde9323c631fc5bf8d1feac8cb3b1bdb9f288ef4fee6c276060e1e97f9c91749
+007a5560,2,ltcg: first difference at instruction 0,e1b089e7ef8fd44455c4af8eb5e6727b6240e640feebbb9dbd367b87c541dc52
+007a5600,3,ltcg: first difference at instruction 2,93d2aa99dd7d90d8adee35822c681dbb69dd919f9f4f93898d45f20f9a6e0e9c
+007a5f00,1,ltcg: first difference at instruction 0,aac47c14d1253b3542198f7c17e440a11f902190654a14228ef27252a63692d5
+007a5f10,1,ltcg: first difference at instruction 1,781f709efa04a6d593f2c29c86c31104c6f1d82cf99009cf9110695e5e43193d
+007a5f40,1,ltcg: first difference at instruction 0,579d4ecf777b8319643304d5fd3e4d5016e71e79b19ad5938e610fe4c2e59922
+007a5f70,1,ltcg: first difference at instruction 0,0de7327d727a47c67688cf028f8a68a65df358fff1ead49a73f4b3bab8453069
+007a5fc0,1,ltcg: first difference at instruction 0,7b238b58284d1bc22a6dc6a125702433d1ee4894e58cdd57025e466d38e370fa
+007a6010,1,ltcg: first difference at instruction 4,4b71c703225965f7e62511a9ddab862a29bb2aaa24b31ebecbd3a3d5bfe58d07
+007a6030,2,ltcg: first difference at instruction 0,8ffcbe6bd9a2868ed958a1bc78b0a7ea0f3ebe3fac44ef4950e2b7eed7b5b762
+007a63c0,1,ltcg: first difference at instruction 0,88d70d12209ffb8fa5fba807744d24caa01c9e1be4c67d6dc39fd84cca63fa59
+007a6a80,1,ltcg: first difference at instruction 4,331559823d3f754c879887a66b3e3ecbae2be50abaa9274c39c4b475b1e0fd62
+007a6d30,1,ltcg: first difference at instruction 4,684365956d488d661feee50b870e2d0306d06ba92319055bbb584c99c72333ab
+007a6da0,3,ltcg: first difference at instruction 0,a5f398ddcde5c9202c33ce4edcef0c98641d8e88a7ccdcd3b6e9408212b6a37e
+007a6de0,3,ltcg: first difference at instruction 79,35dc6fc6fa480b9acac0a67446e5a8889fbd83364df53d01e69780a8de96d4b2
+007a7390,2,ltcg: first difference at instruction 28,112bc38182b8cf5369eaafe0de0bcb4111bfb8eb0dd68397f41a85b544be8a4e
+007a7460,4,ltcg: first difference at instruction 0,144ef6926482a0135f15802511cca481bd91de4e61f3ea60094fdeb18d58ef18
+007a7c70,1,ltcg: first difference at instruction 0,de7cd946103522fb7266f70504712802e862a217bba7495df2a527ff51eead31
+007a8170,2,ltcg: first difference at instruction 26,3a73d67acbe0a3ea0357d05ec6c6e99a8c163f65c9d28d8589d63dceebe2f145
 007ad3e0,1,ltcg: first difference at instruction 0,
 007b2b70,2,ltcg: first difference at instruction 0,
 007ba520,5,ltcg: first difference at instruction 0,
