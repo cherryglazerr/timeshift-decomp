@@ -17,10 +17,10 @@ It never holds the game, its assets, Microsoft's compiler or libraries, Havok or
 
 | Saber region (0x401000-0x9bd000) | Functions | % | Bytes | % |
 | --- | ---: | ---: | ---: | ---: |
-| matched | 175 | 0.80% | 13,573 | 0.28% |
+| matched | 227 | 1.04% | 14,634 | 0.30% |
 | matched_hint / matched_asm | 3 | 0.01% | 173 | 0.00% |
-| near / attempted | 99 | 0.45% | 13,965 | 0.29% |
-| unstarted / other | 21,537 | 98.73% | 4,814,344 | 99.43% |
+| near / attempted | 100 | 0.46% | 13,989 | 0.29% |
+| unstarted / other | 21,484 | 98.49% | 4,813,259 | 99.41% |
 | total | 21,814 | | 4,842,055 | |
 
 "Other" is identified 14, ltcg 7, patched 1. Numbers as of 2026-11-25; regenerate the chart

@@ -9,3 +9,5 @@ nogl\net_gamespy_stubs.cpp
 nogl\snd_stubs.cpp
 nogl\vid_pass_stubs.cpp
 nogl\d3d_pass_stubs.cpp
+nogl\batch10_stubs.cpp
+..\batch10.cpp

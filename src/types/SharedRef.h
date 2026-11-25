@@ -49,8 +49,9 @@ struct SharedRef : RegHandle {
     const char *CStr() const { return rep->text; }
     void Release()
     {
-        if (--rep->refs == 0)
-            delete rep;
+        SharedRep *r = rep;                     // loaded once (operator=: 00415b20, 006c69b0)
+        if (--r->refs == 0)
+            delete r;
     }
     SharedRef &operator=(const SharedRef &o)
     {
