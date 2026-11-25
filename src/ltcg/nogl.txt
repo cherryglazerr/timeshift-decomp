@@ -12,3 +12,5 @@ nogl\d3d_pass_stubs.cpp
 nogl\batch10_stubs.cpp
 ..\batch10.cpp
 nogl\cgm_stubs.cpp
+nogl\batch14_stubs.cpp
+..\batch14.cpp

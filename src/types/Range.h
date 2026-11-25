@@ -28,6 +28,8 @@ struct Range {
     bool Clear();                               // 009350e0
     void Reset();                               // 00935760
     void Write(const void *p, int size, int align);   // 00934c80
+    int WriteString(const char *s);             // 00933f60 (name guessed)
+    void WriteInt(int v) { Write(&v, sizeof(v), 4); }   // apLOG_CON_CB 007e71b0
 };
 
 #endif
