@@ -29,6 +29,8 @@ matched_hint or matched_asm in data\status.csv it reports:
                      with two names (tools\symcheck.py)
 Info lines also name records whose cl is empty or differs from the current build's cl,
 and give the number of records with raw=yes (raw-offset constructs; no status change).
+Another info line gives the bytes and functions with status matched as a share of the
+Saber region (region saber in data\status.csv; matched_hint/matched_asm not counted).
 An info table lists the recorded flag sets by address range (neighbouring records with the
 same compile flags merged, /GL and the LTCG link flags left out), so odd flag sets stand out.
 The size rules include the tail rule (tools\match.py tail_rule): the original range must end
@@ -276,6 +278,15 @@ def main():
     n_noraw = sum(1 for r in recs.values() if r.get('raw') not in ('yes', 'no'))
     infos.append(('-', 'data/verified.csv', '%d raw record(s) (raw=yes: raw-offset constructs)%s'
                   % (n_raw, '; %d record(s) predate the raw column' % n_noraw if n_noraw else '')))
+
+    # progress: status matched (as in status.py summary) as a share of the Saber region
+    saber = [r for r in rows if r['region'] == 'saber']
+    s_bytes = sum(int(r['size']) for r in saber)
+    m_rows = [r for r in saber if r['status'] == 'matched']
+    m_bytes = sum(int(r['size']) for r in m_rows)
+    infos.append(('-', 'data/status.csv', 'Saber region matched: %d of %d bytes (%.2f%%), %d of %d functions (%.2f%%)'
+                  % (m_bytes, s_bytes, 100.0 * m_bytes / s_bytes if s_bytes else 0,
+                     len(m_rows), len(saber), 100.0 * len(m_rows) / len(saber) if saber else 0)))
 
     print('Re-verified %d of %d matched/matched_hint/matched_asm functions.' % (n_ok, len(todo)))
     print_flag_table(recs)

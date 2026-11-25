@@ -43,7 +43,9 @@ after other text) is ignored.
 
 Attempts (bump_attempt): data\attempts.csv keeps, per address, the SHA-256 of the function's own
 source segment (segment_hashes(); CRLF normalised) at its last counted attempt. A failed check
-counts only when that hash differs, so re-running on unchanged source never counts.
+counts only when that hash differs, so re-running on unchanged source never counts. A row
+without a hash (made before segment hashes) stores the hash on its first run and counts
+nothing; counting starts only when the hash changes. A new address counts its first run.
 
 Tail rule (tail_rule): the original bytes after address+SIZE up to the next 16-byte boundary
 are int3/nop padding, and the last instruction of the original range is a terminator (ret,
@@ -572,6 +574,14 @@ def _load_attempts():
         return {r['address']: r for r in csv.DictReader(f)}
 
 
+def _save_attempts(att):
+    with open(ATTEMPTS, 'w', newline='') as f:
+        w = csv.DictWriter(f, AFIELDS, restval='')
+        w.writeheader()
+        for k in sorted(att):
+            w.writerow(att[k])
+
+
 def bump_attempt(rows, address, result, src_hash):
     """Count one failed attempt (once per run per address), but only when src_hash (the
     SHA-256 of the function's own source segment, see segment_hashes) differs from the hash
@@ -582,18 +592,22 @@ def bump_attempt(rows, address, result, src_hash):
     if cur is not None and cur['status'] in MATCHED + ('ltcg', 'library', 'middleware', 'patched'):
         return 0, False
     att = _load_attempts()
-    a = att.get(address, dict(address=address, attempts='0', last_result='', src_hash=''))
-    if a.get('src_hash') and a['src_hash'] == src_hash:
+    a = att.get(address)
+    if a is not None and not a.get('src_hash'):
+        # a row without a hash (made before segment hashes): store the hash and count
+        # nothing; counting starts only when the segment changes from this one
+        a['src_hash'] = src_hash
+        _save_attempts(att)
+        return int(a['attempts']), False
+    if a is None:
+        a = dict(address=address, attempts='0', last_result='', src_hash='')
+    if a['src_hash'] == src_hash:
         return int(a['attempts']), False
     a['attempts'] = str(int(a['attempts']) + 1)
     a['last_result'] = result[:160]
     a['src_hash'] = src_hash
     att[address] = a
-    with open(ATTEMPTS, 'w', newline='') as f:
-        w = csv.DictWriter(f, AFIELDS, restval='')
-        w.writeheader()
-        for k in sorted(att):
-            w.writerow(att[k])
+    _save_attempts(att)
     n = int(a['attempts'])
     if n >= ATTEMPT_CAP and cur is not None and cur['status'] != 'near':
         cur['status'] = 'near'
