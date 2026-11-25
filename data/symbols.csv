@@ -334,6 +334,8 @@ function,symbol,address,kind
 007b1c90,?CloseNetSocket@@YAXXZ,007b1c90,self
 007b1c90,?GetNetSocket@@YAPAUNetSocket@@XZ,007b1150,rel32
 007b1c90,_closesocket@4,00a95e74,rel32
+007ba520,?ReadChallenge@NetAddress@@QBEHPBDPAI@Z,007ba520,self
+007ba520,?g_masterAddr@@3UNetAddress@@A,010808b4,data
 007bbf90,?SetupKeyRemap@InputDevice@@QAEXI@Z,007bbf90,self
 007bc140,?vf24@InputDevice@@UAEXXZ,007bc140,self
 007bc140,?g_escapeDown@@3HA,01081914,dir32

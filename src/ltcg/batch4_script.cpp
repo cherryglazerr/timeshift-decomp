@@ -1,25 +1,18 @@
 // Batch 4: the script-object base constructor (0087f7f0, 43 callers in the game) and
 // some of the small derived constructors. All are whole-program code: `this` arrives
 // and leaves in eax. Names and field meanings are placeholders.
-// Near (batch 4): LTCG inlines the base constructor into every derived constructor,
-// as in the pilot1 wall; adding 36 more stand-in callers did not change that. The base
-// itself is 56 vs 52 bytes: the original copies "no script" with the source pointer
-// in ecx and esi = dest - src (an inlined strcpy-style loop we did not reproduce).
+// Near (batch 4): LTCG inlined the base constructor into every derived constructor.
+// Batch 12: with the base constructor in a module built with /Ob1
+// (batch12_scriptobj.cpp) it stays a call, as in the game, also from these /Ob2
+// callers: the callee module's /Ob setting decides. The derived constructors then
+// differ only in store order (the game stores the first member before the vptr and
+// ORs flag 0x1000 last; ScriptPair2 also keeps ScriptPair's dead vptr store).
 #include "../types/ScriptPair2.h"
 #include "../types/ScriptRef.h"
 #include "../types/ScriptRef3.h"
 #include "../types/ScriptVal.h"
 
-// @near 0087f7f0 52 ??0ScriptObj@@ ScriptObj::ScriptObj
-ScriptObj::ScriptObj()
-{
-    id = -1;
-    flags = 0x400;
-    unk_04 = 0;
-    const char *src = "no script";
-    for (int i = 0; (name[i] = src[i]) != 0; i++)
-        ;
-}
+// ScriptObj::ScriptObj (0087f7f0) is in batch12_scriptobj.cpp (built with /Ob1).
 
 // The constructors are only named here; the matched code is what the class
 // definitions above generate.
@@ -30,7 +23,6 @@ ScriptObj::ScriptObj()
 // @near 00483c30 27 ??0ScriptVal@@ ScriptVal::ScriptVal
 
 // ---- definitions the link needs (not part of the comparison) ----
-void ScriptObj::Run() {}
 void ScriptPair::Run() {}
 void ScriptPair2::Run() {}
 void ScriptRef::Run() {}

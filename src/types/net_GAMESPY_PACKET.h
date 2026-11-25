@@ -11,7 +11,7 @@ struct net_GAMESPY_PACKET {
     int capacity;                               // +0x10
 
     net_GAMESPY_PACKET() : data(0), size(0), capacity(0) {}
-    ~net_GAMESPY_PACKET();                      // out of line (LTCG inlines it into 00780670)
+    ~net_GAMESPY_PACKET() { operator delete(data); }
 };
 
 #endif

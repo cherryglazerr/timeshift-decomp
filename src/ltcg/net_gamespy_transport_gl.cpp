@@ -3,16 +3,10 @@
 // delete (007f5290, pointer in eax); ReadPacket calls OwnedArray::RemoveFront with the
 // array in edi. The other methods are in src/net_gamespy_transport.cpp (linked here
 // without /GL through src/ltcg/nogl.txt).
+// @flags /O2 /Ob1 /Oy /GS /Gy /arch:SSE /fp:fast
 #include "../types/net_GAMESPY_TRANSPORT.h"
 
 net_PACKET g_gsPacket;                          // 010d0178
-
-// Defined out of line: the game's 00780670 computes the element address before reading
-// its buffer (lea + mov), which is what an inlined separate function gives.
-net_GAMESPY_PACKET::~net_GAMESPY_PACKET()
-{
-    operator delete(data);
-}
 
 namespace net {
 
@@ -30,19 +24,15 @@ void TRANSPORT::SetPeerUserData(int, int) {}
 }
 
 
-// near (not matched): 00780670 46 ??1?$OwnedArray@Unet_GAMESPY_PACKET@@@@ OwnedArray<net_GAMESPY_PACKET>::~OwnedArray
-// The game keeps OwnedArray's destructor out of line (00780670 here; also 004024f0,
-// 00646060, 006dbfa0); in the small LTCG link it would be inlined.
-template <> __declspec(noinline) OwnedArray<net_GAMESPY_PACKET>::~OwnedArray()  // HINT: game keeps OwnedArray methods out of line
-{
-    for (int i = 0; i < count; i++)
-        data[i].~net_GAMESPY_PACKET();
-    operator delete(data);
-}
+// near (not matched): 00780670 49 ??1?$OwnedArray@Unet_GAMESPY_PACKET@@@@ OwnedArray<net_GAMESPY_PACKET>::~OwnedArray
+// Out of line because this module is built with /Ob1 and OwnedArray's methods are
+// defined outside the class (not implicitly inline). Same convention as the game
+// (this in esi); it differs only in reading the element's buffer: the game has
+// lea eax,[ebx+eax+8] / mov eax,[eax], ours mov eax,[ebx+eax+8] (47 vs 49 bytes).
 
 // @match 0077f860 106 ??1GAMESPY_TRANSPORT@net@@UAE@XZ net::GAMESPY_TRANSPORT::~GAMESPY_TRANSPORT
-// It calls the out-of-line OwnedArray destructor (00780670).
-template <> __declspec(noinline) OwnedArray<net_GAMESPY_PACKET>::~OwnedArray();  // HINT: game keeps OwnedArray methods out of line
+// It calls the out-of-line OwnedArray destructor (00780670); no noinline needed
+// with /Ob1 (batch12).
 
 namespace net {
 
@@ -54,18 +44,12 @@ GAMESPY_TRANSPORT::~GAMESPY_TRANSPORT()
 }
 
 // near (not matched): 007806b0 77 ?RemoveFront@?$OwnedArray@Unet_GAMESPY_PACKET@@@@ OwnedArray<net_GAMESPY_PACKET>::RemoveFront
-// 007806b0, out of line in the game (called with the array in edi).
-template <> __declspec(noinline) void OwnedArray<net_GAMESPY_PACKET>::RemoveFront(int n)  // HINT: game keeps OwnedArray methods out of line
-{
-    for (int i = 0; i < n; i++)
-        data[i].~net_GAMESPY_PACKET();
-    memmove(data, data + n, (count - n) * sizeof(net_GAMESPY_PACKET));
-    count -= n;
-}
+// Same convention as the game (array in edi, n pushed, ret 4); the same lea / mov
+// difference as 00780670 (75 vs 77 bytes).
 
 // near (not matched): 0077fdc0 179 ?ReadPacket@GAMESPY_TRANSPORT@net@@ net::GAMESPY_TRANSPORT::ReadPacket
-// It calls the out-of-line OwnedArray::RemoveFront (007806b0).
-template <> __declspec(noinline) void OwnedArray<net_GAMESPY_PACKET>::RemoveFront(int n);  // HINT: game keeps OwnedArray methods out of line
+// It calls the out-of-line OwnedArray::RemoveFront (007806b0) with n pushed. First
+// difference at +0x1d: the game stores current.unk_04 before `push esi`.
 
 namespace net {
 
@@ -97,8 +81,9 @@ net_PACKET *GAMESPY_TRANSPORT::ReadPacket()
 }
 
 // near (not matched): 0077f7b0 99 ??0GAMESPY_TRANSPORT@net@@ net::GAMESPY_TRANSPORT::GAMESPY_TRANSPORT
-// The game calls it (0064e440: operator new, then this in esi); the small link would inline it.
-__declspec(noinline) GAMESPY_TRANSPORT::GAMESPY_TRANSPORT()  // HINT: game calls the constructor out of line
+// The game calls it (0064e440: operator new, then this in esi); with /Ob1 it stays a
+// call. Still no `and esp,-8` frame in our link.
+GAMESPY_TRANSPORT::GAMESPY_TRANSPORT()
 {
     socket = 0;
     memset(peers, 0, sizeof(peers));

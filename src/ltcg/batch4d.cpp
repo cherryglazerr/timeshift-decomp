@@ -12,10 +12,10 @@
 
 inline bool SeqNewer(unsigned short a, unsigned short b) { return (short)(a - b) > 0; }
 
-// Near (2 runs): the body matches, but in our link LTCG hands `bit` over in bl
-// (163 bytes) where the game pushes it (push ebx / mov bl,[esp+8], 171 bytes).
-// Busy registers at the harness call site did not change that; the one real
-// caller (0079f390) is 876 bytes. Same as 00631dd0 in batch4c.cpp.
+// Near: until batch8 our LTCG handed `bit` over in bl (163 bytes). Since batch8
+// added vid_pass_gl.cpp to the link it is pushed as in the game (180 bytes); the
+// first difference is now +0x3c, `mov cl,[eax+1adh] / cmp cl,bl` where the game
+// has `cmp byte ptr [eax+1adh],bl`. Attempt limit reached.
 // @near 007a0a10 180 ?Receive@AckWindow@@ AckWindow::Receive
 void AckWindow::Receive(unsigned short seq, unsigned char bit)
 {
@@ -40,19 +40,22 @@ extern NetAddress g_masterAddr;                 // 010808b4
 
 static const unsigned char kChallengeHeader[3] = { 0xfe, 0xfd, 0x09 };
 
-// Near (3 runs): body as in the game, but LTCG hands pkt over in ebx in our link
-// (260 bytes) where the game pushes it (266), as with 007a0a10 and 00631dd0. Also
-// modelled with its real caller 007ba630 below; no change.
-// @near 007ba520 266 ?ReadChallenge@NetAddress@@ NetAddress::ReadChallenge
+// Batch 4-5: LTCG handed pkt over in ebx in our link (260 bytes). Since batch8 added
+// vid_pass_gl.cpp to the link it is pushed, as in the game (found by bisecting in
+// batch12). One early return per test puts the shared `return 1` block after the
+// first test, where the game has it.
+// @match 007ba520 266 ?ReadChallenge@NetAddress@@ NetAddress::ReadChallenge
 int NetAddress::ReadChallenge(const char *pkt, unsigned int *challenge) const
 {
-    if (memcmp(ip, g_masterAddr.ip, 4) == 0 && port == g_masterAddr.port &&
-        memcmp(pkt, kChallengeHeader, 3) == 0) {
-        *challenge = ((((pkt[3] << 8) | (unsigned char)pkt[4]) << 8 | (unsigned char)pkt[5]) << 8)
-                     | (unsigned char)pkt[6];
-        return 0;
-    }
-    return 1;
+    if (memcmp(ip, g_masterAddr.ip, 4) != 0)
+        return 1;
+    if (port != g_masterAddr.port)
+        return 1;
+    if (memcmp(pkt, kChallengeHeader, 3) != 0)
+        return 1;
+    *challenge = ((((pkt[3] << 8) | (unsigned char)pkt[4]) << 8 | (unsigned char)pkt[5]) << 8)
+                 | (unsigned char)pkt[6];
+    return 0;
 }
 
 // ---------------------------------------------------------------------------

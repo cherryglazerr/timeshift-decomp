@@ -10,20 +10,26 @@ template <class T> struct OwnedArray {
     int capacity;                               // +0x08
 
     OwnedArray() : data(0), count(0), capacity(0) {}
-    ~OwnedArray()
-    {
-        for (int i = 0; i < count; i++)
-            data[i].~T();
-        operator delete(data);
-    }
+    ~OwnedArray();
     // Destroys the first n elements and moves the rest down (007806b0).
-    void RemoveFront(int n)
-    {
-        for (int i = 0; i < n; i++)
-            data[i].~T();
-        memmove(data, data + n, (count - n) * sizeof(T));
-        count -= n;
-    }
+    void RemoveFront(int n);
 };
+
+// Defined outside the class, so not implicitly inline: the game keeps them out of line
+// (its modules are built with /Ob1, which inlines only functions declared inline).
+template <class T> OwnedArray<T>::~OwnedArray()
+{
+    for (int i = 0; i < count; i++)
+        data[i].~T();
+    operator delete(data);
+}
+
+template <class T> void OwnedArray<T>::RemoveFront(int n)
+{
+    for (int i = 0; i < n; i++)
+        data[i].~T();
+    memmove(data, data + n, (count - n) * sizeof(T));
+    count -= n;
+}
 
 #endif
