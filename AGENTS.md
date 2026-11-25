@@ -95,6 +95,7 @@ Paths are set in `config.ini`.
 | `python tools\rtti.py [--top N] [--pilots N]` | parse MSVC RTTI into `data\classes.csv` (Saber) and `data\classes_middleware.csv` (Havok, FMOD, CRT/std, DirectX): bases, vtable, slots, sizes and status counts from status.csv; prints top classes and pilot candidates |
 | `python tools\names.py [--examples N]` | name suggestions from strings the code references (`Class::Method`, `__FUNCTION__`, log prefixes, script bindings) into `data\names.csv`; never applied to status.csv |
 | `python tools\rich.py [EXE]` | parse the exe's Rich header (comp ids, builds, object counts, checksum); flags builds other than 50727; analysis only |
+| `python tools\progress.py` | draw `progress.svg` (Saber region, stacked bars by functions and by bytes) from data\status.csv + data\verified.csv and print the numbers for the README table; analysis only |
 | `python tools\ltcg_scan.py` | fill the `ltcg_suspect` column of `data\status.csv` (status untouched) |
 | `tools\ltcgbuild.bat` | build `src\ltcg\*.cpp` with /GL, link with /LTCG into `build_dir\ltcg\ltcg.exe` + map |
 | `python tools\ltcgcheck.py src\ltcg\FILE.cpp [-v] [--brief] [--record]` | compare linked LTCG functions with the original (capstone, address operands masked); rebuilds first unless `--exe` is given |

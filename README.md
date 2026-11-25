@@ -11,6 +11,25 @@ It never holds the game, its assets, Microsoft's compiler or libraries, Havok or
 - Compiler: cl 14.00.50727.762 (Visual C++ 2005 SP1), static CRT (SP1)
 - Project doc and plan: the "TimeShift PC Decompilation: Project Doc" in Claude Docs
 
+## Progress
+
+![Matching progress for the Saber code region](progress.svg)
+
+| Saber region (0x401000-0x9bd000) | Functions | % | Bytes | % |
+| --- | ---: | ---: | ---: | ---: |
+| matched | 175 | 0.80% | 13,573 | 0.28% |
+| matched_hint / matched_asm | 3 | 0.01% | 173 | 0.00% |
+| near / attempted | 99 | 0.45% | 13,965 | 0.29% |
+| unstarted / other | 21,537 | 98.73% | 4,814,344 | 99.43% |
+| total | 21,814 | | 4,842,055 | |
+
+"Other" is identified 14, ltcg 7, patched 1. Numbers as of 2026-11-25; regenerate the chart
+(and print these numbers) with:
+
+```
+python tools\progress.py
+```
+
 ## Folders
 
 | Folder | What it is |
