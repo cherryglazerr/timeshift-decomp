@@ -504,7 +504,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 004212d0,366,FUN_004212d0,saber,unstarted,,,
 00421440,177,FUN_00421440,saber,unstarted,,,
 004215a0,76,FUN_004215a0,saber,unstarted,,,
-004215f0,145,FUN_004215f0,saber,near,Actor::OnInput,"original has an extra push ecx (reserved 4-byte slot); otherwise byte-identical; not LTCG alignment, not SSE flags",
+004215f0,145,FUN_004215f0,saber,near,Actor::OnInput,"batch11 Part A: returns void and has no class-type temporary, so the no-destructor return rule does not apply; reserved slot unexplained",
 00421690,110,FUN_00421690,saber,unstarted,,,
 00421700,297,FUN_00421700,saber,unstarted,,,align8
 00421830,1117,FUN_00421830,saber,unstarted,,,align8
@@ -570,7 +570,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 00427380,27,FUN_00427380,saber,unstarted,,,
 004273c0,46,FUN_004273c0,saber,unstarted,,,unaff_ESI
 00427420,148,FUN_00427420,saber,unstarted,,,unaff_ESI
-004274c0,160,FUN_004274c0,saber,near,Child::Notify,"original sub esp,0x14 vs ours 0x10: one extra reserved 4-byte slot; rest identical, also under LTCG",
+004274c0,160,FUN_004274c0,saber,near,Child::Notify,"batch11 Part A: no class-type return or temporary; scratch probes (return types with/without destructor, address-taken locals, empty dtor, /EHa /Zi /GS- /Oy- /RTCs /Ge) leave sub esp,0x10",
 00427570,75,FUN_00427570,saber,unstarted,,,
 004275d0,134,FUN_004275d0,saber,unstarted,,,
 00427670,500,FUN_00427670,saber,unstarted,,,align8
@@ -1624,7 +1624,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 0046b8b0,56,FUN_0046b8b0,saber,unstarted,,,in_EAX
 0046bae0,34,FUN_0046bae0,saber,unstarted,,,
 0046bb70,1,FUN_0046bb70,saber,matched,empty_cdecl,,
-0046bba0,219,FUN_0046bba0,saber,unstarted,,,
+0046bba0,222,FUN_0046bba0,saber,matched,IntArray::Insert,,
 0046bca0,4,FUN_0046bca0,saber,unstarted,,,
 0046bcb0,58,FUN_0046bcb0,saber,unstarted,,,in_EAX
 0046bcf0,44,FUN_0046bcf0,saber,unstarted,,,in_EAX
@@ -8060,7 +8060,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 00635490,448,FUN_00635490,saber,unstarted,,,unaff_ESI+unaff_EDI+align16
 00635650,421,FUN_00635650,saber,unstarted,,,in_EAX
 00635920,96,FUN_00635920,saber,unstarted,,,
-00635a00,90,FUN_00635a00,saber,unstarted,,,in_EAX
+00635a00,90,FUN_00635a00,saber,matched,Vec3::IsFinite,,in_EAX
 00635ae0,174,FUN_00635ae0,saber,unstarted,,,
 00635da0,1664,FUN_00635da0,saber,unstarted,,,
 00636500,185,FUN_00636500,saber,unstarted,,,
@@ -11858,7 +11858,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 0075e130,75,FUN_0075e130,saber,unstarted,,,unaff_ESI+unaff_EDI
 0075e180,87,FUN_0075e180,saber,unstarted,,,
 0075e330,221,FUN_0075e330,saber,unstarted,,,unaff_ESI
-0075e410,104,FUN_0075e410,saber,near,SlotOwner::SlotOwner,batch4 src/ltcg/batch4b.cpp: identical except original push ecx/pop ecx (reserved slot wall),unaff_ESI
+0075e410,104,FUN_0075e410,saber,near,SlotOwner::SlotOwner,"batch11 Part A: constructor, no return value; rule does not apply; reserved slot unexplained",unaff_ESI
 0075e480,20,FUN_0075e480,saber,unstarted,,,align8
 0075e4a0,254,FUN_0075e4a0,saber,unstarted,,,
 0075e5a0,20,FUN_0075e5a0,saber,unstarted,,,align8
@@ -11990,7 +11990,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 00766130,54,FUN_00766130,saber,unstarted,,,
 00766170,92,FUN_00766170,saber,unstarted,,,
 007661d0,21,FUN_007661d0,saber,matched,txmMANAGER::vf01,,
-007661f0,152,FUN_007661f0,saber,unstarted,,,
+007661f0,162,FUN_007661f0,saber,matched,txmMANAGER::vf02,,
 007662a0,63,FUN_007662a0,saber,unstarted,,,
 007662f0,96,FUN_007662f0,saber,unstarted,,,
 00766350,51,FUN_00766350,saber,unstarted,,,
@@ -12617,8 +12617,8 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 00786310,22,FUN_00786310,saber,unstarted,,,
 00786330,487,FUN_00786330,saber,unstarted,,,in_EAX
 00786530,93,FUN_00786530,saber,unstarted,,,
-00786590,191,FUN_00786590,saber,unstarted,,,
-00786650,173,FUN_00786650,saber,unstarted,,,
+00786590,191,FUN_00786590,saber,matched,_inpINPUT::vf04,,
+00786650,173,FUN_00786650,saber,matched,_inpINPUT::vf03,,
 00786700,2906,FUN_00786700,saber,unstarted,,,align8
 00787810,54,FUN_00787810,saber,unstarted,,,unaff_ESI
 00787860,176,FUN_00787860,saber,unstarted,,,
@@ -13161,7 +13161,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 007a5560,148,FUN_007a5560,saber,near,SetBaseColor,"batch8: noinline (HINT) helper, set in eax as in the game; our LTCG omits the and esp,-8 frame (142 vs 148)",in_EAX+align8
 007a5600,90,FUN_007a5600,saber,near,BindBaseTexture,"batch8: noinline (HINT) helper; our cl hoists the vtable load of g_vidTextures above the branch, game loads it in each branch",in_EAX
 007a5660,271,FUN_007a5660,saber,near,d3dPASS_FOG::Init,"batch9 LTCG, 1 attempt: from the 2nd Add cl stores the kind before the name (game: name first); a plain cl compile shows the same, decided by the string literal (HDR Init with the same code matches)",
-007a5770,230,FUN_007a5770,saber,identified,d3dPASS_FOG::vf12,,
+007a5770,230,FUN_007a5770,saber,matched,d3dPASS_FOG::vf12,,
 007a5870,179,FUN_007a5870,saber,near,FOG_COMBO_ENUM_CALLBACK::Visit,"batch9 LTCG, 1 attempt: reserved-slot wall: game starts with push ecx and holds mask words in ebx/esi across the calls; ours 166 vs 179",unaff_ESI+unaff_EDI+unaff_EBX
 007a5930,29,FUN_007a5930,saber,matched,FOG_COMBO_ENUM_CALLBACK::`scalar,,
 007a5950,7,FUN_007a5950,saber,unstarted,,,in_EAX
@@ -13577,9 +13577,9 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 007bbf60,33,FUN_007bbf60,saber,unstarted,,,
 007bbf90,333,FUN_007bbf90,saber,matched,InputDevice::SetupKeyRemap,,
 007bc0e0,83,FUN_007bc0e0,saber,unstarted,,,
-007bc140,261,FUN_007bc140,saber,unstarted,,,
+007bc140,270,FUN_007bc140,saber,matched,_inpINPUT::vf24,,
 007bc250,978,FUN_007bc250,saber,unstarted,,,
-007bc630,157,FUN_007bc630,saber,unstarted,,,
+007bc630,157,FUN_007bc630,saber,matched,_inpINPUT::vf33,,
 007bc6d0,311,FUN_007bc6d0,saber,unstarted,,,
 007bc810,71,FUN_007bc810,saber,unstarted,,,
 007bc860,110,FUN_007bc860,saber,unstarted,,,
@@ -13595,11 +13595,11 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 007bcbb0,148,FUN_007bcbb0,saber,unstarted,,,
 007bcc80,87,FUN_007bcc80,saber,unstarted,,,in_EAX+align8
 007bcce0,495,FUN_007bcce0,saber,unstarted,,,
-007bcf70,153,FUN_007bcf70,saber,unstarted,,,
+007bcf70,153,FUN_007bcf70,saber,matched,_inpINPUT::vf27,,
 007bd010,33,FUN_007bd010,saber,unstarted,,,
 007bd040,46,FUN_007bd040,saber,unstarted,,,
 007bd0a0,845,FUN_007bd0a0,saber,unstarted,,,
-007bd400,210,FUN_007bd400,saber,unstarted,,,
+007bd400,210,FUN_007bd400,saber,matched,_inpINPUT::vf07,,
 007bd540,604,FUN_007bd540,saber,unstarted,,,
 007bd7c0,357,FUN_007bd7c0,saber,unstarted,,,in_EAX
 007bd930,599,FUN_007bd930,saber,unstarted,,,unaff_ESI
@@ -13614,14 +13614,14 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 007be520,111,FUN_007be520,saber,matched,snd::BUFFER_FMOD::GetPitch,,
 007be590,134,FUN_007be590,saber,matched,snd::BUFFER_FMOD::SetVolume,,
 007be620,134,FUN_007be620,saber,matched,snd::BUFFER_FMOD::SetPitch,,
-007be6b0,192,FUN_007be6b0,saber,unstarted,,,unaff_ESI
-007be770,323,FUN_007be770,saber,unstarted,,,
-007be8c0,283,FUN_007be8c0,saber,unstarted,,,
+007be6b0,192,FUN_007be6b0,saber,matched,snd::BUFFER_FMOD::UpdatePosVel,,unaff_ESI
+007be770,323,FUN_007be770,saber,near,snd::BUFFER_FMOD::SetPosVel,"batch11 LTCG: identical except register naming in the |vel|^2 sum (game z->xmm2 x->xmm0 y->xmm1; about 100 spellings tried, none)",
+007be8c0,283,FUN_007be8c0,saber,matched,snd::BUFFER_FMOD::GetPosVel,,
 007be9e0,100,FUN_007be9e0,saber,matched,snd::BUFFER_FMOD::Term,,
 007bea50,84,FUN_007bea50,saber,matched,snd::BUFFER_FMOD::Update,,
 007beab0,209,FUN_007beab0,saber,matched,snd::BUFFER_FMOD::Set3DPanLevel,,
 007beb90,91,FUN_007beb90,saber,near,snd::BUFFER_FMOD::KeyOff,"batch7: 4 attempts; same size, only register choice: game loads stream into eax, ours into esi",
-007bebf0,203,FUN_007bebf0,saber,unstarted,,,
+007bebf0,203,FUN_007bebf0,saber,matched,snd::BUFFER_FMOD::SetOcclusion,,
 007becc0,105,FUN_007becc0,saber,matched,snd::BUFFER_FMOD::GetOcclusion,,
 007bed30,181,FUN_007bed30,saber,unstarted,,,unaff_ESI
 007bee10,104,FUN_007bee10,saber,unstarted,,,unaff_ESI
@@ -13892,7 +13892,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 007cd760,10,FUN_007cd760,saber,unstarted,,,
 007cd770,177,FUN_007cd770,saber,near,d3dPASS_CUSTOM::Init,"batch9 LTCG, 1 attempt (2 counted: parked-line segment change): from the 2nd Add kind before name (literal-dependent, as 007a5660)",
 007cd830,148,FUN_007cd830,saber,matched,d3dPASS_CUSTOM::vf12,,
-007cd8d0,172,FUN_007cd8d0,saber,identified,d3dPASS_CUSTOM::vf13,,
+007cd8d0,172,FUN_007cd8d0,saber,matched,d3dPASS_CUSTOM::vf13,,
 007cd980,311,FUN_007cd980,saber,identified,d3dPASS_CUSTOM::vf18,,
 007cdac0,84,FUN_007cdac0,saber,matched,d3dPASS_CUSTOM::GetKeys,,align8
 007cdb20,106,FUN_007cdb20,saber,near,d3dPASS_CUSTOM::vf22,"batch9 LTCG, 1 attempt: ebx wall via CountPermutations 007a7c70 (as 007ce620)",align8
@@ -13902,7 +13902,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 007ce110,133,FUN_007ce110,saber,near,d3dPASS_ADVANCED_HDR::vf22,"batch9 LTCG, 1 attempt: game rebuilds the mask each pass as xor eax / or eax,8000h and keeps the sum in ebx; ours folds 8000h, zeroes through ebx and keeps the sum on the stack (146 vs 133)",align8
 007ce1a0,10,FUN_007ce1a0,saber,matched,d3dPASS_ADVANCED_HDR::GetKey,,
 007ce1b0,103,FUN_007ce1b0,saber,near,d3dPASS_DISTORTION::Init,"batch9 LTCG, 1 attempt: 2nd Add stores kind before name (literal-dependent store order, as 007a5660)",
-007ce220,180,FUN_007ce220,saber,identified,d3dPASS_DISTORTION::vf12,,
+007ce220,180,FUN_007ce220,saber,matched,d3dPASS_DISTORTION::vf12,,
 007ce2e0,482,FUN_007ce2e0,saber,identified,d3dPASS_DISTORTION::vf13,,
 007ce4d0,333,FUN_007ce4d0,saber,identified,d3dPASS_DISTORTION::vf18,,
 007ce620,162,FUN_007ce620,saber,near,d3dPASS_DISTORTION::vf22,"batch9 LTCG, 1 attempt: ebx wall: calls vidPASS::CountPermutations 007a7c70 (game: all 9 args on the stack, callee pops; our LTCG: cdecl, caller pops), so the frame and registers differ",align8
@@ -14262,7 +14262,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 007e4e00,130,FUN_007e4e00,saber,unstarted,,,unaff_ESI
 007e4e90,183,FUN_007e4e90,saber,unstarted,,,unaff_ESI
 007e4f50,6,timeGetTime,saber,unstarted,,,
-007e4f60,40,FUN_007e4f60,saber,near,GetTimerTicks,"QPC/timeGetTime; original reserves 12 bytes of stack (sub esp,0Ch), we get 8",
+007e4f60,40,FUN_007e4f60,saber,near,GetTimerTicks,"batch11 Part A: returns __int64; 18 scratch variants (POD/union returns, locals) all give sub esp,8; reserved slot unexplained",
 007e4f90,74,FUN_007e4f90,saber,unstarted,,,
 007e4fe0,80,FUN_007e4fe0,saber,unstarted,,,
 007e502e,20,Catch_All@007e502e,saber,unstarted,,,
@@ -14312,7 +14312,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 007e68b0,19,FUN_007e68b0,saber,matched,cfg::CFG_MNG::vf06,,
 007e68d0,6,FUN_007e68d0,saber,matched,cfg::CFG_MNG::vf07,,
 007e68e0,3,FUN_007e68e0,saber,unstarted,,,
-007e68f0,24,FUN_007e68f0,saber,near,cfg::CFG_MNG::vf09,"batch10, 2 attempts: return by value; ours keeps an EH flag slot (push ecx + store 0, 34 vs 24 bytes) because SharedRef has a destructor; the game's return type has a constructor (rep=0 + Register 00402a90) but no destructor",
+007e68f0,24,FUN_007e68f0,saber,matched,cfg::CFG_MNG::vf09,"batch11: returns RegString (SharedRef's constructor, no destructor): no EH flag slot",
 007e6910,3,FUN_007e6910,saber,unstarted,,,
 007e6920,3,FUN_007e6920,saber,unstarted,,,
 007e6930,183,FUN_007e6930,saber,unstarted,,,
@@ -19579,7 +19579,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 00935090,5,thunk_FUN_00934f30,saber,unstarted,,,
 009350a0,14,FUN_009350a0,saber,unstarted,,,
 009350b0,14,FUN_009350b0,saber,unstarted,,,
-009350e0,170,FUN_009350e0,saber,unstarted,,,
+009350e0,170,FUN_009350e0,saber,matched,Range::Clear,,
 00935190,91,FUN_00935190,saber,unstarted,,,
 009351f0,57,FUN_009351f0,saber,unstarted,,,
 00935270,57,FUN_00935270,saber,unstarted,,,
@@ -19678,7 +19678,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 00939060,144,FUN_00939060,saber,unstarted,,,
 00939350,10,FUN_00939350,saber,unstarted,,,
 00939400,250,FUN_00939400,saber,unstarted,,,
-00939500,313,FUN_00939500,saber,unstarted,,,
+00939500,313,FUN_00939500,saber,near,Elem48Array::Insert,"batch11 (no /arch:SSE, like 0046bba0): identical except this in ebx where the game has ebp (9 bytes of disp8)",
 00939640,40,FUN_00939640,saber,matched,Elem48Array::Add,,
 00939670,442,FUN_00939670,saber,unstarted,,,
 00939830,1133,FUN_00939830,saber,unstarted,,,
@@ -19975,7 +19975,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 00948fb0,206,FUN_00948fb0,saber,unstarted,,,
 00949080,13,FUN_00949080,saber,unstarted,,,
 009490e0,98,FUN_009490e0,saber,unstarted,,,
-009491b0,153,FUN_009491b0,saber,unstarted,,,
+009491b0,153,FUN_009491b0,saber,near,IdSet::Remove,"batch11: cl keeps constant 1 in a spare register for the four +1 updates (lea ebp,[edi+1]); game uses immediates",
 00949250,107,FUN_00949250,saber,unstarted,,,
 009492c0,64,FUN_009492c0,saber,unstarted,,,
 00949300,40,FUN_00949300,saber,matched,ItemRegistry::Unregister,,
@@ -21638,7 +21638,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 009ade10,197,FUN_009ade10,saber,unstarted,,,
 009adf00,355,FUN_009adf00,saber,unstarted,,,
 009ae070,437,FUN_009ae070,saber,near,AdjGraph::Gather,"batch5: 434 vs 437, register naming only (group/n in edx/ecx swapped, k in edx not ebp); 4 attempts, src/batch5.cpp",
-009ae230,310,FUN_009ae230,saber,unstarted,,,
+009ae230,310,FUN_009ae230,saber,near,AdjGraph::GatherNode,batch11: group index and group size swap ecx/edx (same residue as Gather 009ae070),
 009ae370,123,FUN_009ae370,saber,unstarted,,,
 009ae3f0,139,FUN_009ae3f0,saber,unstarted,,,unaff_EDI
 009ae480,254,FUN_009ae480,saber,unstarted,,,

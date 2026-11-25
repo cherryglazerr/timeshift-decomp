@@ -18,6 +18,8 @@ extern "C" __declspec(dllimport) void __stdcall EnterCriticalSection(CRITICAL_SE
 extern "C" __declspec(dllimport) void __stdcall LeaveCriticalSection(CRITICAL_SECTION *cs);
 extern "C" __declspec(dllimport) LONG __stdcall InterlockedIncrement(volatile LONG *p);
 extern "C" __declspec(dllimport) LONG __stdcall InterlockedDecrement(volatile LONG *p);
+extern "C" __declspec(dllimport) HMODULE __stdcall LoadLibraryW(const wchar_t *name);           // 0xd1131c
+extern "C" __declspec(dllimport) FARPROC __stdcall GetProcAddress(HMODULE h, const char *name);  // 0xd11304
 extern "C" __declspec(dllimport) long __stdcall SendMessageA(HWND h, unsigned int msg, unsigned int w, long l);  // 0xd114b0
 
 // ws2_32, called through the linker's jump thunks (call rel32, so no dllimport):

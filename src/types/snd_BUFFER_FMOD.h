@@ -28,10 +28,12 @@ public:
 
     void Prepare();                                                       // 00776c50
     void Advance(float dt);                                               // 00776cd0
+    void UpdatePosVel(int chan);                                          // 007be6b0
 
     int channel;                                // +0x1c: FMOD channel
     int sound;                                  // +0x20: index into the bank's sounds
-    int unk_24[6];                              // +0x24
+    Vec3 pos;                                   // +0x24 (SetPosVel / GetPosVel)
+    Vec3 vel;                                   // +0x30
     float panLevel;                             // +0x3c
     int startTime;                              // +0x40 (timeGetTime)
     int unk_44;                                 // +0x44

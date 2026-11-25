@@ -27,6 +27,7 @@ struct AdjGraph {
     int GroupBegin(int g) const { return groupStart[g] & 0x7fffffff; }
     int GroupSize(int g) const { return GroupBegin(g + 1) - GroupBegin(g); }
     int Gather(int group, GatherOut *out, int ctx);
+    void GatherNode(int group, unsigned int node, GatherOut *out);  // 009ae230
 };
 
 #endif

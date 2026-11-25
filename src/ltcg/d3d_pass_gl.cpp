@@ -11,6 +11,13 @@
 #include "../types/d3dPASS_CUSTOM.h"
 #include "../types/FOG_COMBO_ENUM_CALLBACK.h"
 #include "../types/vidDEFINE_ID.h"
+#include "../types/vidPASS_MATERIAL.h"
+#include "../types/vidRENDERER.h"
+#include "../types/vidTEXTURE_MGR.h"
+#include "../types/ColorF.h"
+
+extern vidRENDERER *g_vidRenderer;              // 010363ec
+extern vidTEXTURE_MGR *g_vidTextures;           // 01033a7c
 
 // ---------------------------------------------------------------------------
 // d3dPASS_FOG ("fog", pass kind 8).
@@ -46,6 +53,33 @@ void d3dPASS_FOG::Init()
     defines.Add(FOG_VIEW_PL5, "FOG_VIEW_PL5", VIDDEF_VS);
     defines.Add(FOG_VIEW_PL6, "FOG_VIEW_PL6", VIDDEF_VS);
     defines.Add(FOG_VIEW_PL7, "FOG_VIEW_PL7", VIDDEF_VS);
+}
+
+// @match 007a5770 230 ?vf12@d3dPASS_FOG@@ d3dPASS_FOG::vf12
+void d3dPASS_FOG::vf12(vidPASS_MATERIAL *m, vidPASS_SURFACE *s, vidPASS_STATE *st)
+{
+    vidPASS::vf12(m, s, st);
+    st->layer = s->layers->Find(8, 0, 0);
+    st->baseLayer = s->layers->Find(0, 0, 0);
+    vidLAYER *layer = &s->layers->items[st->layer];
+    vidLAYER *base = &s->layers->items[st->baseLayer];
+    st->unk_00 = 2;
+    if ((m->flags & 0x8000) && base->texture != 0 && (base->texture->unk_20 & 0x30))
+        st->defines.Set(FOG_USE_TRANSP);
+    if (layer != 0) {
+        vidFOG_PARAMS *fog = layer->fog;
+        st->defines.Set(FOG_VIEW);
+        if (fog->convex)
+            st->defines.Set(FOG_VIEW_CONVEX);
+        if (fog->view == 0)
+            st->defines.Set(FOG_VIEW_OUTSIDE);
+        if (fog->view == 2) {
+            st->defines.Set(FOG_VIEW_INSIDE);
+            for (int i = 0; i < fog->numPlanes; i++)
+                if (fog->planes[i].enabled)
+                    st->defines.Set(FOG_VIEW_PL0 + i);
+        }
+    }
 }
 
 // @match 007a5a20 65 ?GetKey@d3dPASS_FOG@@ d3dPASS_FOG::GetKey
@@ -117,6 +151,38 @@ void d3dPASS_DISTORTION::Init()
     defines.Add(DISTORTION_PASS_DISTORT_FB, "DISTORTION_PASS_DISTORT_FB", VIDDEF_VS_PS);
     defines.Add(DISTORTION_SCALE_CONST_MUL_VC_ALPHA, "DISTORTION_SCALE_CONST_MUL_VC_ALPHA", VIDDEF_VS);
     defines.Add(DISTORTION_UNCOMPRESSED_NM, "DISTORTION_UNCOMPRESSED_NM", VIDDEF_PS);
+}
+
+// @match 007ce220 180 ?vf12@d3dPASS_DISTORTION@@ d3dPASS_DISTORTION::vf12
+void d3dPASS_DISTORTION::vf12(vidPASS_MATERIAL *m, vidPASS_SURFACE *s, vidPASS_STATE *st)
+{
+    vidPASS::vf12(m, s, st);
+    st->layer = s->layers->Find(16, 0, 0);
+    st->baseLayer = s->layers->Find(0, 0, 0);
+    vidLAYER *layer = &s->layers->items[st->layer];
+    switch (layer->mode) {
+    case 0:
+        st->defines.Set(DISTORTION_PASS_FILL_DUDV);
+        if (layer->texture->info->flags & 1)
+            st->defines.Set(DISTORTION_UNCOMPRESSED_NM);
+        st->unk_00 = 2;
+        st->flags.Clear(0x31);
+        st->flags.Set(8);
+        break;
+    case 1:
+        st->defines.Set(DISTORTION_PASS_DISTORT_FB);
+        st->unk_00 = 0;
+        st->unk_01 = 0;
+        st->flags.Clear(0x239);
+        break;
+    }
+    switch (layer->unk_20) {
+    case 1:
+        if (m == 0 || m->desc->params->unk_1c != 0)
+            st->defines.Set(DISTORTION_SCALE_CONST_MUL_VC_ALPHA);
+        break;
+    }
+    st->flags.Clear(0xc0);
 }
 
 // @match 007ce620 162 ?vf22@d3dPASS_DISTORTION@@ d3dPASS_DISTORTION::vf22
@@ -263,7 +329,7 @@ void d3dPASS_ADVANCED_HDR::vf12(vidPASS_MATERIAL *m, vidPASS_SURFACE *s, vidPASS
     vidPASS::vf12(m, s, st);
     st->layer = s->layers->Find(20, 0, 0);
     st->defines.Set(s->layers->items[st->layer].mode);
-    st->flags &= 0xfd46;
+    st->flags.Clear(0x2b9);
 }
 
 // @match 007a62c0 3 ?vf18@d3dPASS_ADVANCED_HDR@@ d3dPASS_ADVANCED_HDR::vf18
@@ -321,10 +387,24 @@ void d3dPASS_CUSTOM::vf12(vidPASS_MATERIAL *m, vidPASS_SURFACE *s, vidPASS_STATE
     st->layer = s->layers->Find(14, 0, 0);
     vidLAYER *layer = &s->layers->items[st->layer];
     vidPASS::vf12(m, s, st);
-    st->flags &= 0xff5f;
+    st->flags.Clear(0xa0);
     for (int i = 0; i < FILL_DEFINE_COUNT; i++)
         if (layer->fillFlags & (1 << i))
             st->defines.Set(i);
+}
+
+// @match 007cd8d0 172 ?vf13@d3dPASS_CUSTOM@@ d3dPASS_CUSTOM::vf13
+void d3dPASS_CUSTOM::vf13(vidPASS_MATERIAL *, vidPASS_SURFACE *s, vidPASS_STATE *st)
+{
+    vidLAYER *layer = &s->layers->items[st->layer];
+    ColorF c;
+    c.SetARGB(s->color);
+    g_vidRenderer->SetVSConsts(0, &c.r, 1);
+    g_vidRenderer->SetVSConsts(1, layer->fillColor, 1);
+    if (layer->texture)
+        g_vidTextures->Bind(layer->texture, 2, 0);
+    if (layer->texture2)
+        g_vidTextures->Bind(layer->texture2, 3, 0);
 }
 
 // @match 007cdb20 106 ?vf22@d3dPASS_CUSTOM@@ d3dPASS_CUSTOM::vf22
@@ -358,6 +438,7 @@ vidDEFINE_PROCESSOR *volatile g_d3dProc;
 vidSHADER_KEYS *volatile g_d3dKeys;
 vidPASS_SURFACE *volatile g_d3dSurface;
 vidPASS_STATE *volatile g_d3dState;
+vidPASS_MATERIAL *volatile g_d3dMaterial;
 volatile int g_d3dArg;
 
 static vidPASS *MakeFogPass() { return new d3dPASS_FOG; }
@@ -375,7 +456,8 @@ void LTCG_ROOTS_d3d_pass_gl()
     for (int i = 0; i < 5; i++) {
         vidPASS *p = g_makeD3dPass[i]();
         p->Init();
-        p->vf12(0, g_d3dSurface, g_d3dState);
+        p->vf12(g_d3dMaterial, g_d3dSurface, g_d3dState);
+        p->vf13(g_d3dMaterial, g_d3dSurface, g_d3dState);
         p->vf22(g_d3dProc, g_d3dArg);
         vidDEFINE_MASK m;
         m.Reset();

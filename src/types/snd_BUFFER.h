@@ -41,9 +41,13 @@ public:
 
     // Accessors: IsCreated() tests the byte in memory, the shift accessors reload the word.
     bool IsCreated() const { return (flags & SNDBUF_CREATED) != 0; }
+    bool IsBit1() const { return (flags >> 1) & 1; }
     bool IsInactive() const { return (flags >> 3) & 1; }
+    bool IsBit4() const { return (flags >> 4) & 1; }
+    bool IsBit5() const { return (flags >> 5) & 1; }
     bool IsBit6() const { return (flags >> 6) & 1; }
     bool IsBit7() const { return (flags >> 7) & 1; }
+    bool IsBit14() const { return (flags >> 14) & 1; }
 
     unsigned flags;                             // +0x04
     SharedRef name;                             // +0x08

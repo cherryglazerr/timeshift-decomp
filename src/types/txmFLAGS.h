@@ -20,6 +20,8 @@ struct txmFLAGS {
 
     void Set(unsigned mask) { bits |= mask; }
     void Clear(unsigned mask) { bits &= ~mask; }
+    bool IsBit16() const { return (bits >> 16) & 1; }
+    bool IsBit20() const { return (bits >> 20) & 1; }
     bool IsLoaded() const { return (bits >> 27) & 1; }
     bool KeepsImage() const { return (bits >> 7) & 1; }
     bool FromFile() const { return (bits >> 21) & 1; }

@@ -14,7 +14,7 @@ public:
     virtual int vf04(int a, int b);             // 00785690
     virtual void vf05(int a);                   // 007856a0
     virtual void vf06(int a);                   // 007856b0
-    virtual void vf07(int a, int b);            // 007856c0
+    virtual void vf07(float a, int b);          // 007856c0
     virtual void vf08(int a);                   // 007856d0
     virtual float vf09();                       // 007856e0
     virtual int vf10();                         // 007856f0

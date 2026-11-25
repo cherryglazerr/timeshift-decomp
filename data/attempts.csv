@@ -14,6 +14,7 @@ address,attempts,last_result,src_hash
 00447de0,4,ltcg: first difference at instruction 2,
 004655c0,1,ltcg: first difference at instruction 0,d724a43b9895ac33f20e14cb74f9a6c854758c9239802a79c3c11801e96c3e8e
 0046a0b0,1,ltcg: first difference at instruction 0,
+0046bba0,3,differs: 134 bytes,604bf299b5b72bbbd07610014fced13d2847e1aaa93a7ae05fdc4c9708a2a544
 00472f60,1,ltcg: first difference at instruction 3,
 00477bf0,3,ltcg: first difference at instruction 0,
 0047c430,2,"size: ours 106 bytes, @match 104",
@@ -71,6 +72,7 @@ address,attempts,last_result,src_hash
 00763ff0,1,ltcg: first difference at instruction 0,
 00764540,1,ltcg: first difference at instruction 11,
 00765f30,1,ltcg: first difference at instruction 1,1f0c2c36332b5a88b288f434a5742b7ee387735afdf02b591b074fbd873779e5
+007661f0,1,SIZE MISMATCH: the original bytes from 00766288 (007661f0+152) to the next 16-byte boundary are not all int3/nop padding: 7c c6 5f b8 01 00 00 00,83d861203a2a820430dcef1db45897071cabdb1d733383818c5691e4900782d1
 00768390,3,near: 2 bytes differ,
 00768760,1,ltcg: first difference at instruction 0,2da6220f7334d3eb3f3b97937b3b6cda9f6857a1b59014eaa8f4f2693f06a4c0
 0077d390,2,ltcg: first difference at instruction 1,ab30cfb64a12006811fd60f627ea75f858c1530da39f207381d6bf6d0f64b7cb
@@ -84,6 +86,7 @@ address,attempts,last_result,src_hash
 00780670,1,SIZE MISMATCH: the original bytes from 0078069e (00780670+46) to the next 16-byte boundary are not all int3/nop padding: 4b 07,
 007806b0,3,ltcg: first difference at instruction 0,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
 00780b10,1,ltcg: first difference at instruction 1,a57a0a1298fb951ec15e917cafeecb8bd4ea2a786a42b475ba33d7fbda366488
+00786590,1,differs: 82 bytes,f79d70ae63278d5930ee5ab98a21080d46cf7eff21ece6fa5ca46055161572af
 007a0a10,6,ltcg: first difference at instruction 1,b64f465705f33bbb466209655802101789320413f13844f91744970c82842d6a
 007a0da0,5,ltcg: first difference at instruction 59,
 007a3b90,5,"size: ours 127 bytes, @match 125",
@@ -120,6 +123,8 @@ address,attempts,last_result,src_hash
 007b2b70,2,ltcg: first difference at instruction 0,
 007ba520,5,ltcg: first difference at instruction 0,
 007ba630,2,ltcg: first difference at instruction 0,
+007bc140,4,"size: ours 286 bytes, @match 270",c949b4405ab289876dbab67b6c6ff8d382a694a57c9cfe3e54fb4bf16f6e911e
+007bcf70,2,differs: 35 bytes,3e19a404bfdd3f5efdf292de061442dcd215ed2bfec7a1a6fbf11cec44778ec8
 007bdd10,1,near: 1 bytes differ,
 007be310,1,"size: ours 119 bytes, @match 120",
 007be390,1,near: 1 bytes differ,
@@ -127,9 +132,11 @@ address,attempts,last_result,src_hash
 007be4b0,1,near: 1 bytes differ,
 007be520,1,differs: 13 bytes,
 007be590,1,differs: 13 bytes,
+007be770,1,ltcg: first difference at instruction 61,7a925dfa5ccfa2f24d76305c578185e58715b968eb9ceed88bd0d6a682265df6
+007be8c0,1,ltcg: first difference at instruction 23,1fd2d3573dea2e3c3139fcc0eba11c9c9ddda8a2cd27fa528e1a9c846a3f7da8
 007be9e0,1,"size: ours 97 bytes, @match 100",
 007beab0,1,ltcg: first difference at instruction 27,
-007beb90,1,ltcg: first difference at instruction 24,
+007beb90,1,ltcg: first difference at instruction 24,d2e43224e7226d88b4c80c20390d61ab86376c18f33b2c407658013caea72e82
 007bfb90,1,ltcg: first difference at instruction 0,7f98067abb6fe5375e0f0d4e20cefff11f42dcc38e00fa17cf3d603f962c4d39
 007c3970,2,"size: ours 559 bytes, @match 531",
 007cd570,4,NOT IN MAP (inlined or removed by the linker?),
@@ -137,6 +144,7 @@ address,attempts,last_result,src_hash
 007cdb20,1,ltcg: first difference at instruction 4,156d0ce883479057854f47d20df68e4d5eb19065b0bb45ed310a2676bf27871b
 007ce110,1,ltcg: first difference at instruction 6,785d3a33e450cd036bb75dfa0d93e7036ba84e50841222303148832ab8036159
 007ce1b0,1,ltcg: first difference at instruction 9,c180488304a8081387377b2d6a46ddbeded6c7140a2e1840f8a84af90560672d
+007ce220,3,ltcg: first difference at instruction 31,ef16c75947d872b794fe1aa710d8f434ace811e40992225ee90d0620331276ea
 007ce620,1,ltcg: first difference at instruction 4,ab0d681e1077daf81c827ead2240a45edde4b4838397910da9c7b79da9510076
 007ce760,1,ltcg: first difference at instruction 84,f49b851dca4508626e3ff6617a67902e942f5d8701bc251b7576febb599155ff
 007cf5f0,1,ltcg: first difference at instruction 7,32a021c5c9942e868cf758afb72d513637710f0138cdd164f2f525fc0ab0560d
@@ -147,6 +155,8 @@ address,attempts,last_result,src_hash
 0087f7f0,3,ltcg: first difference at instruction 1,
 00910120,1,differs: 9 bytes,
 009335f0,1,differs: 33 bytes,
+00939500,1,"size: ours 304 bytes, @match 313",bd6487341c5f3429181b79d653fa579d581b14b39bb757d279ff38cdc3e6ea4e
+009491b0,3,"size: ours 169 bytes, @match 153",90e37a5e432d9a7a71012c8f2465ee18af3e2b3d7dd5599d511a751d4ee626e6
 00949300,1,differs: 6 bytes,
 009605d0,2,function not found in the object,
 00962b80,2,"size: ours 174 bytes, @match 162",
@@ -154,3 +164,4 @@ address,attempts,last_result,src_hash
 00971280,6,"size: ours 313 bytes, @match 309",
 009967e0,4,"size: ours 335 bytes, @match 334",
 009ae070,4,"size: ours 421 bytes, @match 437",
+009ae230,2,"size: ours 306 bytes, @match 310",1a58e6add7f2b0004e5196a8ac0e8bc890cee1ff83b667d985e018b20214842e

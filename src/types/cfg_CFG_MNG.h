@@ -1,6 +1,7 @@
 #ifndef TYPES_CFG_CFG_MNG_H
 #define TYPES_CFG_CFG_MNG_H
 #include "SharedRef.h"
+#include "RegString.h"
 
 namespace cfg {
 
@@ -17,7 +18,7 @@ public:
     virtual int vf06(SharedRef name, int a);    // 007e68b0 (string by value)
     virtual int vf07();                         // 007e68d0
     virtual int vf08();                         // 007e68e0
-    virtual SharedRef vf09();                   // 007e68f0
+    virtual RegString vf09();                   // 007e68f0 (no destructor: no EH flag)
     virtual void vf10(int a);                   // 007e6910
     virtual void vf11(int a);                   // 007e6920
     virtual ~CFG_MNG();                         // slot 12: 007e6ae0 (deleting), 007e6b00

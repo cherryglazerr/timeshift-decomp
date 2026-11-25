@@ -5,6 +5,7 @@
 #include "../../types/snd_SYSTEM.h"
 #include "../../types/snd_BANK.h"
 #include "../../types/snd_FMOD_INFO.h"
+#include "../../types/snd_FMOD_VECTOR.h"
 #include "../../types/WinTypes.h"
 
 snd::SYSTEM *g_sndSystem;                       // 0107f8b8
@@ -27,3 +28,7 @@ extern "C" int __stdcall fmod_00a4c7c0(int channel, const char *name, int *handl
 extern "C" int __stdcall fmod_00a4ca00(int channel, float pitch) { return channel + (int)pitch; }
 extern "C" int __stdcall fmod_00a4cbc0(int channel, float *direct, float *reverb) { *direct = *reverb; return channel; }
 extern "C" int __stdcall fmod_00a52fc0(int handle, float level) { return handle + (int)level; }
+extern "C" int __stdcall fmod_00a4cb20(int channel, const snd_FMOD_VECTOR *pos, const snd_FMOD_VECTOR *vel, int a) { return channel + (int)pos->x + (int)vel->y + a; }
+extern "C" int __stdcall fmod_00a4cb50(int channel, snd_FMOD_VECTOR *pos, snd_FMOD_VECTOR *vel, int a) { pos->x = vel->y; return channel + a; }
+extern "C" int __stdcall fmod_00a4cb80(int channel, float direct, float reverb) { return channel + (int)(direct + reverb); }
+float Vec3::Length() const { return x + y + z; }                        // 00403ad0

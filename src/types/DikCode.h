@@ -3,7 +3,7 @@
 
 // DirectInput key codes (dinput.h DIK_*) used by the key remap table.
 enum DikCode {
-    DIK_1 = 0x02, DIK_2 = 0x03, DIK_3 = 0x04, DIK_4 = 0x05, DIK_5 = 0x06,
+    DIK_ESCAPE = 0x01, DIK_1 = 0x02, DIK_2 = 0x03, DIK_3 = 0x04, DIK_4 = 0x05, DIK_5 = 0x06,
     DIK_6 = 0x07, DIK_7 = 0x08, DIK_8 = 0x09, DIK_9 = 0x0a, DIK_0 = 0x0b,
     DIK_MINUS = 0x0c, DIK_EQUALS = 0x0d, DIK_RETURN = 0x1c, DIK_LCONTROL = 0x1d,
     DIK_APOSTROPHE = 0x28, DIK_LSHIFT = 0x2a, DIK_SLASH = 0x35, DIK_RSHIFT = 0x36,

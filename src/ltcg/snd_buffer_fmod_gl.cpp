@@ -7,6 +7,7 @@
 #include "../types/snd_SYSTEM.h"
 #include "../types/snd_BANK.h"
 #include "../types/snd_FMOD_INFO.h"
+#include "../types/snd_FMOD_VECTOR.h"
 #include "../win32_api.h"
 
 extern snd::SYSTEM *g_sndSystem;                // 0107f8b8
@@ -27,6 +28,9 @@ extern "C" int __stdcall fmod_00a4c7c0(int channel, const char *name, int *handl
 extern "C" int __stdcall fmod_00a4ca00(int channel, float pitch);
 extern "C" int __stdcall fmod_00a4cbc0(int channel, float *direct, float *reverb);
 extern "C" int __stdcall fmod_00a52fc0(int handle, float level);
+extern "C" int __stdcall fmod_00a4cb20(int channel, const snd_FMOD_VECTOR *pos, const snd_FMOD_VECTOR *vel, int a);
+extern "C" int __stdcall fmod_00a4cb50(int channel, snd_FMOD_VECTOR *pos, snd_FMOD_VECTOR *vel, int a);
+extern "C" int __stdcall fmod_00a4cb80(int channel, float direct, float reverb);
 
 #define SND_CHECK_THREAD(ret)                                                           \
     if ((g_sndSystem->flags & 1) && g_sndThread != GetCurrentThreadId()) {           \
@@ -38,6 +42,16 @@ extern "C" int __stdcall fmod_00a52fc0(int handle, float level);
 static inline bool IsFinite(float f)
 {
     return (*(unsigned int *)&f & 0x7f800000) != 0x7f800000;
+}
+
+// @match 00635a00 90 ?IsFinite@Vec3@@ Vec3::IsFinite
+int Vec3::IsFinite() const
+{
+    if (!::IsFinite(x))
+        return 0;
+    if (!::IsFinite(y))
+        return 0;
+    return ::IsFinite(z);
 }
 
 namespace snd {
@@ -185,14 +199,78 @@ void BUFFER_FMOD::Term()
     flags = 0;
 }
 
+// @match 007bebf0 203 ?SetOcclusion@BUFFER_FMOD@snd@@ snd::BUFFER_FMOD::SetOcclusion
+void BUFFER_FMOD::SetOcclusion(float direct, float reverb)
+{
+    SND_CHECK_THREAD(;)
+    if (!IsCreated() || !IsFinite(direct) || !IsFinite(reverb))
+        return;
+    if (IsBit14())
+        reverb = 1.0f;
+    if (fmod_00a4cb80(channel, direct, reverb))
+        Stop(1);
+}
+
+// @match 007be8c0 283 ?GetPosVel@BUFFER_FMOD@snd@@ snd::BUFFER_FMOD::GetPosVel
+void BUFFER_FMOD::GetPosVel(Vec3 *outPos, Vec3 *outVel)
+{
+    SND_CHECK_THREAD(;)
+    snd_FMOD_VECTOR p = {};
+    snd_FMOD_VECTOR v = {};
+    if (IsCreated() && IsBit4() && fmod_00a4cb50(channel, &p, &v, 0) == 0) {
+        if (outPos) {
+            outPos->x = p.x;
+            outPos->y = p.y;
+            outPos->z = p.z;
+        }
+        if (outVel) {
+            outVel->x = v.x;
+            outVel->y = v.y;
+            outVel->z = v.z;
+        }
+        return;
+    }
+    if (outPos)
+        *outPos = pos;
+    if (outVel)
+        *outVel = vel;
+}
+
+// @match 007be6b0 192 ?UpdatePosVel@BUFFER_FMOD@snd@@ snd::BUFFER_FMOD::UpdatePosVel
+void BUFFER_FMOD::UpdatePosVel(int chan)
+{
+    SND_CHECK_THREAD(;)
+    snd_FMOD_VECTOR p;
+    snd_FMOD_VECTOR v;
+    p.x = pos.x;
+    p.y = pos.y;
+    p.z = pos.z;
+    v.x = vel.x;
+    v.y = vel.y;
+    v.z = vel.z;
+    int r = fmod_00a4cb20(chan, &p, &v, 0);
+    if (r != 11 && !IsBit5() && r != 0)
+        Stop(1);
+}
+
+// @match 007be770 323 ?SetPosVel@BUFFER_FMOD@snd@@ snd::BUFFER_FMOD::SetPosVel
+void BUFFER_FMOD::SetPosVel(const Vec3 *p, const Vec3 *v)
+{
+    SND_CHECK_THREAD(;)
+    pos = *p;
+    vel = *v;
+    if (IsCreated() && !IsInactive() && IsBit1() && IsBit4() && pos.IsFinite() && vel.IsFinite()) {
+        if (vel.LengthSq() > 7225.0f)
+            vel = *v * (85.0f / vel.Length());
+        UpdatePosVel(channel);
+    }
+}
+
 // ---------------------------------------------------------------------------
 // Stand-ins for the slots not reconstructed (not compared); the LTCG link needs the
 // whole vtable.
 
 void BUFFER_FMOD::Stop(int) {}
-void BUFFER_FMOD::SetOcclusion(float, float) {}
-void BUFFER_FMOD::SetPosVel(const Vec3 *, const Vec3 *) {}
-void BUFFER_FMOD::GetPosVel(Vec3 *, Vec3 *) {}
 
 // @match 00787d50 28 ??_GBUFFER_FMOD@snd@@ snd::BUFFER_FMOD::`scalar deleting destructor'
 // @match 00787cf0 95 ??1BUFFER_FMOD@snd@@UAE@XZ snd::BUFFER_FMOD::~BUFFER_FMOD
@@ -211,5 +289,6 @@ snd::BUFFER_FMOD *volatile g_sndBuf;
 void LTCG_ROOTS_snd_buffer_fmod_gl()
 {
     g_sndBuf->snd::BUFFER_FMOD::~BUFFER_FMOD();
+    g_sndBuf->UpdatePosVel(g_sndBuf->channel);
     delete g_sndBuf;
 }

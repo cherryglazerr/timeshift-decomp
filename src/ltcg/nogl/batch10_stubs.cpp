@@ -18,7 +18,7 @@ int inpINPUT::vf01(unsigned int *c) { *c = 1; return 1; }
 void inpINPUT::vf02() { g_b10Sink = 2; }
 void inpINPUT::vf05(int a) { g_b10Sink = a; }
 void inpINPUT::vf06(int a) { g_b10Sink = a + 6; }
-void inpINPUT::vf07(int a, int b) { g_b10Sink = a + b; }
+void inpINPUT::vf07(float a, int b) { g_b10Sink = (int)a + b; }
 void inpINPUT::vf08(int a) { g_b10Sink = a + 8; }
 int inpINPUT::vf10() { return 10; }
 void inpINPUT::vf12(int a) { g_b10Sink = a + 12; }
@@ -63,7 +63,6 @@ cfg::USER::~USER() { g_b10Sink = 207; }                                      // 
 int USER_ROOT::vf01() { return 201; }
 
 txmMANAGER::~txmMANAGER() { g_b10Sink = 300; }                               // 00764b90
-void txmMANAGER::vf02() { g_b10Sink = 302; }
 void txmMANAGER::vf03() { g_b10Sink = 303; }
 int txmMANAGER::vf04(int a, int b, int c) { return a + b + c; }
 void txmMANAGER::vf05() { g_b10Sink = 305; }

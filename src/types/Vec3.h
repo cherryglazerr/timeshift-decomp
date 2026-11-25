@@ -1,6 +1,8 @@
 #ifndef TYPES_VEC3_H
 #define TYPES_VEC3_H
 
+inline float Sq(float a) { return a * a; }
+
 // A 3D vector of floats (12 bytes).
 struct Vec3 {
     float x, y, z;
@@ -11,6 +13,9 @@ struct Vec3 {
     Vec3 operator-() const { return Vec3(-x, -y, -z); }
     Vec3 operator*(float f) const { return Vec3(x * f, y * f, z * f); }
     float Dot(const Vec3 &o) const { return z * o.z + y * o.y + x * o.x; }
+    float LengthSq() const { return Sq(y) + Sq(x) + Sq(z); }
+    float Length() const;                       // 00403ad0 (SSE sqrt)
+    int IsFinite() const;                       // 00635a00 (this in eax under LTCG)
 };
 
 // out = a x b, all three components computed before any store.

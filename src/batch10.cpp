@@ -52,9 +52,9 @@ void CFG_MNG::vf04() {}
 int CFG_MNG::vf07() { return 1; }
 
 // @match 007e68f0 24 ?vf09@CFG_MNG@cfg@@ cfg::CFG_MNG::vf09
-SharedRef CFG_MNG::vf09()
+RegString CFG_MNG::vf09()
 {
-    SharedRef s;
+    RegString s;
     return s;
 }
 
@@ -216,6 +216,26 @@ void txmMANAGER::vf01(int)
 {
     frame++;
     frameTime = 0.0f;
+}
+
+// @match 007661f0 162 ?vf02@txmMANAGER@@ txmMANAGER::vf02
+int txmMANAGER::vf02()
+{
+    for (int i = 0; i < numTextures; i++) {
+        if (textures[i] != 0) {
+            txmTEXTURE *t = textures[i];
+            if (t->flags.IsBit16() || t->flags.IsBit20())
+                t->vf22();
+        }
+    }
+    for (int i = 0; i < numTextures; i++) {
+        if (textures[i] != 0) {
+            txmTEXTURE *t = textures[i];
+            if (!t->flags.IsBit16() && !t->flags.IsBit20())
+                t->vf22();
+        }
+    }
+    return 1;
 }
 
 // @match 00762fc0 3 ?vf09@txmMANAGER@@ txmMANAGER::vf09
