@@ -170,8 +170,6 @@ int InputDevice::vf33()
 // ---------------------------------------------------------------------------
 // Range
 
-extern "C" void FreeResourceHandle(void *p);    // 007e4700 (cdecl; batch2.cpp passes an int)
-
 // @match 009350e0 170 ?Clear@Range@@ Range::Clear
 bool Range::Clear()
 {
@@ -191,7 +189,7 @@ bool Range::Clear()
     count = 0;
     unk_10 = 0;
     if (entries != 0)
-        FreeResourceHandle(entries);
+        operator delete(entries);             // 007e4700
     entries = 0;
     return !IsBit6();
 }

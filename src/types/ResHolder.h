@@ -3,7 +3,7 @@
 
 struct ResHolder {
     int unk_00[41];
-    int handle;                                 // +0xa4
+    void *handle;                               // +0xa4: heap block (freed with operator delete)
 };
 
 #endif

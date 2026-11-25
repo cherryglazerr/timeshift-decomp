@@ -533,8 +533,8 @@ function,symbol,address,kind
 0092fdc0,?Register@RegHandle@@QAEXXZ,00402a90,rel32
 009335f0,?SetFrom@ValueSink@@QAEXPBUValueSrc@@@Z,009335f0,self
 009350e0,?Clear@Range@@QAE_NXZ,009350e0,self
+009350e0,??3@YAXPAX@Z,007e4700,rel32
 009350e0,?Write@Range@@QAEXPBXHH@Z,00934c80,rel32
-009350e0,_FreeResourceHandle,007e4700,rel32
 00935760,?Reset@Range@@QAEXXZ,00935760,self
 00935760,?Clear@Range@@QAE_NXZ,009350e0,rel32
 00939640,?Add@Elem48Array@@QAEPAUElem48@@PBU2@@Z,00939640,self
@@ -552,5 +552,5 @@ function,symbol,address,kind
 0096f740,?Find@LookupTable@@QAEPAULookupInfo@@H@Z,00951560,rel32
 0097eb50,?Set@Grid6@@QAEXHHABUCell6@@@Z,0097eb50,self
 009849a0,?ReleaseHandle@ResUser@@QAEXXZ,009849a0,self
-009849a0,_FreeResourceHandle,007e4700,rel32
+009849a0,??3@YAXPAX@Z,007e4700,rel32
 009b86d0,?Insert@NodeList@@QAE?AUListIter@@PAUListNode@@U2@@Z,009b86d0,self

@@ -128,13 +128,11 @@ void Grid6::Set(int x, int y, const Cell6 &v)
 // ---------------------------------------------------------------------------
 // 009849a0: free the resource handle held by the attached object.
 
-extern "C" void FreeResourceHandle(int h);      // 007e4700 (cdecl)
-
 // @match 009849a0 40 ?ReleaseHandle@ResUser@@ ResUser::ReleaseHandle
 void ResUser::ReleaseHandle()
 {
     if (res) {
-        FreeResourceHandle(res->handle);
+        operator delete(res->handle);         // 007e4700
         res->handle = 0;
     }
 }
