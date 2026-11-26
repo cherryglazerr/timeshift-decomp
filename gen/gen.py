@@ -419,7 +419,7 @@ def rtti_hierarchy(w, funcs):
         for i, s in enumerate(slots):
             if i < len(bslots) and bslots[i] == s:
                 continue                         # inherited unchanged
-            name = 'vf%02x' % i
+            name = 'vf%02d' % i
             if i in dtor_slots and s != PURECALL:
                 if not have_dtor:
                     lines.append(('virtual ~%s();' % ns_split(k)[1], 'slot %d: %08x (deleting)' % (i, s)))
@@ -491,7 +491,7 @@ def mangled_part(f):
     if f['template'] in ('A', 'A2'):
         return '??_G%s@@' % f['cls']
     if f['template'] == 'B':
-        return '?vf%02x@%s@@' % (f['slot'], mangle_scope(f['cls']))
+        return '?vf%02d@%s@@' % (f['slot'], mangle_scope(f['cls']))
     return '?Gen_fn_%s@@' % f['address']
 
 
@@ -499,7 +499,7 @@ def friendly(f):
     if f['template'] in ('A', 'A2'):
         return "%s::`scalar deleting destructor'" % f['cls']
     if f['template'] == 'B':
-        return '%s::vf%02x' % (f['cls'], f['slot'])
+        return '%s::vf%02d' % (f['cls'], f['slot'])
     return 'Gen_fn_%s' % f['address']
 
 
@@ -509,7 +509,7 @@ def variants(f):
         return [None]
     body = '{\n}' if f['expr'] is None else '{\n    return %s;\n}' % f['expr']
     if f['template'] == 'B':
-        return ['%s %s::%s(%s)\n%s' % (f['rettype'], f['cls'], 'vf%02x' % f['slot'], params(f['nargs']), body)]
+        return ['%s %s::%s(%s)\n%s' % (f['rettype'], f['cls'], 'vf%02d' % f['slot'], params(f['nargs']), body)]
     cc = '__stdcall ' if f['nargs'] else ''
     return ['%s %sGen_fn_%s(%s)\n%s' % (f['rettype'], cc, f['address'], params(f['nargs']), body)]
 

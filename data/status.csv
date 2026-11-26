@@ -94,7 +94,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 00403eb0,145,FUN_00403eb0,saber,near,TryNormalize,"batch4 src/batch4.cpp: intrinsics give and esp,-16; original plain ebp frame (same wall as 00403e00)",
 00404180,92,FUN_00404180,saber,unstarted,,,
 004041f0,105,FUN_004041f0,saber,near,RotateVec,batch4 retry src/batch4.cpp: do/while keeps the loop rolled (for always unrolls); 4 bytes: m[1][i] loaded before m[0][i],
-00404290,3,FUN_00404290,saber,unstarted,,,
+00404290,3,FUN_00404290,saber,matched,m3dVOL::vf05,,
 004042a0,29,FUN_004042a0,saber,unstarted,,,
 004042d0,24,FUN_004042d0,saber,unstarted,,,
 00404340,29,FUN_00404340,saber,unstarted,,,
@@ -724,8 +724,8 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 004325c0,69,FUN_004325c0,saber,unstarted,,,align16
 00432610,55,FUN_00432610,saber,unstarted,,,align16
 004326b0,24,FUN_004326b0,saber,matched,G::GetVec,,
-004326d0,3,FUN_004326d0,saber,unstarted,,,
-004326e0,3,FUN_004326e0,saber,unstarted,,,
+004326d0,3,FUN_004326d0,saber,matched,m3dSPHERE::vf10,,
+004326e0,3,FUN_004326e0,saber,matched,m3dSPHERE::vf11,,
 004326f0,6,FUN_004326f0,saber,unstarted,,,
 00432700,29,FUN_00432700,saber,unstarted,,,
 00432720,7,FUN_00432720,saber,unstarted,,,
@@ -3385,8 +3385,8 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 004e2c30,96,FUN_004e2c30,saber,unstarted,,,
 004e2d10,57,FUN_004e2d10,saber,unstarted,,,
 004e2d80,68,FUN_004e2d80,saber,unstarted,,,
-004e2dd0,1,FUN_004e2dd0,saber,unstarted,,,
-004e2de0,1,FUN_004e2de0,saber,unstarted,,,
+004e2dd0,1,FUN_004e2dd0,saber,matched,apCFG_HOLDER::vf12,,
+004e2de0,1,FUN_004e2de0,saber,matched,apCFG_HOLDER::vf13,,
 004e2e90,240,FUN_004e2e90,saber,unstarted,,,unaff_EDI
 004e3010,99,FUN_004e3010,saber,unstarted,,,
 004e30a0,251,FUN_004e30a0,saber,unstarted,,,
@@ -8000,17 +8000,17 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 006317d0,64,FUN_006317d0,saber,unstarted,,,
 00631810,349,FUN_00631810,saber,unstarted,,,align16
 00631970,127,FUN_00631970,saber,unstarted,,,
-006319f0,5,FUN_006319f0,saber,unstarted,,,
-00631a00,3,FUN_00631a00,saber,unstarted,,,
+006319f0,5,FUN_006319f0,saber,matched,m3dCAPSULE::vf04,,
+00631a00,3,FUN_00631a00,saber,matched,m3dCAPSULE::vf05,,
 00631a10,3,FUN_00631a10,saber,matched,return_0,,
-00631a20,3,FUN_00631a20,saber,unstarted,,,
-00631a30,5,FUN_00631a30,saber,unstarted,,,
-00631a40,3,FUN_00631a40,saber,unstarted,,,
-00631a50,3,FUN_00631a50,saber,unstarted,,,
-00631a60,3,FUN_00631a60,saber,unstarted,,,
-00631a70,3,FUN_00631a70,saber,unstarted,,,
-00631a80,5,FUN_00631a80,saber,unstarted,,,
-00631a90,3,FUN_00631a90,saber,unstarted,,,
+00631a20,3,FUN_00631a20,saber,matched,m3dCAPSULE::vf07,,
+00631a30,5,FUN_00631a30,saber,matched,m3dCAPSULE::vf08,,
+00631a40,3,FUN_00631a40,saber,matched,m3dCAPSULE::vf09,,
+00631a50,3,FUN_00631a50,saber,matched,m3dCAPSULE::vf10,,
+00631a60,3,FUN_00631a60,saber,matched,m3dCAPSULE::vf11,,
+00631a70,3,FUN_00631a70,saber,matched,m3dCAPSULE::vf12,,
+00631a80,5,FUN_00631a80,saber,matched,m3dCAPSULE::vf13,,
+00631a90,3,FUN_00631a90,saber,matched,m3dCAPSULE::vf14,,
 00631aa0,237,FUN_00631aa0,saber,unstarted,,,unaff_ESI+unaff_EDI+align16
 00631b90,87,FUN_00631b90,saber,unstarted,,,align16
 00631bf0,309,FUN_00631bf0,saber,unstarted,,,unaff_ESI+unaff_EDI+align16
@@ -8042,7 +8042,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 00634010,89,FUN_00634010,saber,unstarted,,,
 00634070,46,FUN_00634070,saber,unstarted,,,in_EAX
 006340b0,732,FUN_006340b0,saber,unstarted,,,
-006343b0,3,FUN_006343b0,saber,unstarted,,,
+006343b0,3,FUN_006343b0,saber,matched,m3dPRISM::vf11,,
 00634470,795,FUN_00634470,saber,unstarted,,,unaff_ESI+unaff_EDI+align16
 00634790,52,FUN_00634790,saber,unstarted,,,
 006347d0,51,FUN_006347d0,saber,unstarted,,,
@@ -12050,8 +12050,8 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 00768690,202,FUN_00768690,saber,unstarted,,,
 00768760,40,FUN_00768760,saber,attempted,PeerSession::Restart,"batch5 LTCG, 1 attempt: PeerTable::Reset inlined in our link, 66 vs 40",
 00768790,28,FUN_00768790,saber,unstarted,,,
-007687b0,3,FUN_007687b0,saber,unstarted,,,
-007687c0,3,FUN_007687c0,saber,unstarted,,,
+007687b0,3,FUN_007687b0,saber,matched,net::PEER_NETWORK::vf03,,
+007687c0,3,FUN_007687c0,saber,matched,net::PEER_NETWORK::vf04,,
 007687d0,242,FUN_007687d0,saber,unstarted,,,
 007688d0,71,FUN_007688d0,saber,unstarted,,,
 00768920,295,FUN_00768920,saber,unstarted,,,align8
@@ -14406,9 +14406,9 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 007eaaf0,47,FUN_007eaaf0,saber,unstarted,,,unaff_EDI
 007eab70,21,FUN_007eab70,saber,unstarted,,,in_EAX+align8
 007eab90,53,FUN_007eab90,saber,unstarted,,,
-007eabd0,5,FUN_007eabd0,saber,unstarted,,,
-007eabe0,1,FUN_007eabe0,saber,unstarted,,,
-007eabf0,1,FUN_007eabf0,saber,unstarted,,,
+007eabd0,5,FUN_007eabd0,saber,matched,con::MSG_PROTOCOL::vf01,,
+007eabe0,1,FUN_007eabe0,saber,matched,con::MSG_PROTOCOL::vf02,,
+007eabf0,1,FUN_007eabf0,saber,matched,con::MSG_PROTOCOL::vf03,,
 007eac00,172,FUN_007eac00,saber,unstarted,,,
 007eacb0,28,FUN_007eacb0,saber,unstarted,,,
 007eacd0,142,FUN_007eacd0,saber,unstarted,,,
