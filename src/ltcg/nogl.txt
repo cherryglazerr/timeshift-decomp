@@ -16,3 +16,4 @@ nogl\batch14_stubs.cpp
 ..\batch14.cpp
 nogl\gen1_stubs.cpp
 nogl\gen2_stubs.cpp
+nogl\gen3_stubs.cpp

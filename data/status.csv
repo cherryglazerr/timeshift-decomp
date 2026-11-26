@@ -886,7 +886,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 0043d990,186,FUN_0043d990,saber,unstarted,,,
 0043da50,186,FUN_0043da50,saber,unstarted,,,
 0043db90,18,FUN_0043db90,saber,unstarted,,,
-0043dc40,28,FUN_0043dc40,saber,unstarted,,,
+0043dc40,28,FUN_0043dc40,saber,matched,Gen_00d75800::`scalar,,
 0043dc90,136,FUN_0043dc90,saber,unstarted,,,
 0043dd40,186,FUN_0043dd40,saber,unstarted,,,unaff_ESI
 0043de20,603,FUN_0043de20,saber,unstarted,,,
@@ -2848,10 +2848,10 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 004b22e0,20,FUN_004b22e0,saber,unstarted,,,align8
 004b2320,23,FUN_004b2320,saber,unstarted,,,in_EAX+align8
 004b2360,125,FUN_004b2360,saber,unstarted,,,
-004b2460,28,FUN_004b2460,saber,unstarted,,,
+004b2460,28,FUN_004b2460,saber,matched,Gen_00d82748::`scalar,,
 004b2480,5,thunk_FUN_004b24a0,saber,unstarted,,,unaff_ESI
 004b24a0,74,FUN_004b24a0,saber,unstarted,,,unaff_ESI
-004b2530,28,FUN_004b2530,saber,unstarted,,,
+004b2530,28,FUN_004b2530,saber,matched,Gen_00d829f0::`scalar,,
 004b2550,5,thunk_FUN_004b24a0,saber,unstarted,,,unaff_ESI
 004b2560,44,FUN_004b2560,saber,unstarted,,,unaff_ESI+align8
 004b2590,42,FUN_004b2590,saber,unstarted,,,
@@ -2873,7 +2873,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 004b3190,90,FUN_004b3190,saber,unstarted,,,
 004b31f0,277,FUN_004b31f0,saber,unstarted,,,
 004b3320,110,FUN_004b3320,saber,unstarted,,,unaff_ESI+align8
-004b3390,28,FUN_004b3390,saber,unstarted,,,
+004b3390,28,FUN_004b3390,saber,matched,Gen_00d82480::`scalar,,
 004b33b0,56,FUN_004b33b0,saber,unstarted,,,
 004b3430,274,FUN_004b3430,saber,unstarted,,,
 004b3550,37,FUN_004b3550,saber,unstarted,,,
@@ -2996,7 +2996,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 004b9c10,206,FUN_004b9c10,saber,unstarted,,,unaff_ESI
 004b9ce0,113,FUN_004b9ce0,saber,unstarted,,,unaff_ESI
 004b9d60,102,FUN_004b9d60,saber,unstarted,,,in_EAX
-004b9dd0,28,FUN_004b9dd0,saber,unstarted,,,
+004b9dd0,28,FUN_004b9dd0,saber,matched,Gen_00d833f0::`scalar,,
 004b9df0,204,FUN_004b9df0,saber,unstarted,,,
 004b9ec0,140,FUN_004b9ec0,saber,unstarted,,,
 004b9f50,1187,FUN_004b9f50,saber,unstarted,,,
@@ -3172,7 +3172,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 004c6570,29,FUN_004c6570,saber,unstarted,,,
 004c65a0,254,FUN_004c65a0,saber,unstarted,,,
 004c66a0,67,FUN_004c66a0,saber,unstarted,,,unaff_ESI
-004c66f0,28,FUN_004c66f0,saber,unstarted,,,
+004c66f0,28,FUN_004c66f0,saber,matched,Gen_00d84d70::`scalar,,
 004c6830,884,FUN_004c6830,saber,unstarted,,,align8
 004c6c20,100,FUN_004c6c20,saber,unstarted,,,align8
 004c6ce0,116,FUN_004c6ce0,saber,unstarted,,,align8
@@ -3392,7 +3392,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 004e30a0,251,FUN_004e30a0,saber,unstarted,,,
 004e31a0,44,FUN_004e31a0,saber,unstarted,,,
 004e31e0,5,thunk_FUN_00643da0,saber,unstarted,,,
-004e31f0,28,FUN_004e31f0,saber,unstarted,,,
+004e31f0,28,FUN_004e31f0,saber,matched,Gen_00d8aa48::`scalar,,
 004e3230,283,FUN_004e3230,saber,unstarted,,,
 004e3350,165,FUN_004e3350,saber,unstarted,,,align8
 004e3440,251,FUN_004e3440,saber,unstarted,,,in_EAX+unaff_EDI
@@ -3715,7 +3715,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 004fc680,82,FUN_004fc680,saber,unstarted,,,
 004fc6e0,42,FUN_004fc6e0,saber,unstarted,,,in_EAX
 004fc710,87,FUN_004fc710,saber,unstarted,,,
-004fc770,28,FUN_004fc770,saber,unstarted,,,
+004fc770,28,FUN_004fc770,saber,matched,Gen_00d8cf4c::`scalar,,
 004fc7b0,159,FUN_004fc7b0,saber,unstarted,,,
 004fc860,28,FUN_004fc860,saber,matched,Gen_00d8cf68::`scalar,,
 004fc8a0,43,FUN_004fc8a0,saber,unstarted,,,
@@ -3728,7 +3728,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 004fcf30,28,FUN_004fcf30,saber,unstarted,,,
 004fcf50,44,FUN_004fcf50,saber,unstarted,,,
 004fcf80,28,FUN_004fcf80,saber,unstarted,,,
-004fcfb0,28,FUN_004fcfb0,saber,unstarted,,,
+004fcfb0,28,FUN_004fcfb0,saber,matched,Gen_00d8cfd4::`scalar,,
 004fd060,310,FUN_004fd060,saber,unstarted,,,
 004fd1f0,473,WinMain,saber,unstarted,,,align8
 004fd450,84,FUN_004fd450,saber,unstarted,,,
@@ -4100,7 +4100,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 005130e0,29,FUN_005130e0,saber,unstarted,,,
 00513110,510,FUN_00513110,saber,unstarted,,,
 00513310,145,FUN_00513310,saber,unstarted,,,unaff_ESI+align8
-005133b0,28,FUN_005133b0,saber,unstarted,,,
+005133b0,28,FUN_005133b0,saber,matched,Gen_00d8f580::`scalar,,
 005133d0,73,FUN_005133d0,saber,unstarted,,,
 00513420,80,FUN_00513420,saber,unstarted,,,
 00513470,1840,FUN_00513470,saber,unstarted,,,in_EAX+unaff_EDI
@@ -4162,7 +4162,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 00517180,68,FUN_00517180,saber,unstarted,,,
 00517230,145,FUN_00517230,saber,unstarted,,,
 005172e0,168,FUN_005172e0,saber,unstarted,,,unaff_ESI+align8
-00517390,28,FUN_00517390,saber,unstarted,,,
+00517390,28,FUN_00517390,saber,matched,Gen_00d909e8::`scalar,,
 005173b0,143,FUN_005173b0,saber,unstarted,,,unaff_ESI
 00517450,2120,FUN_00517450,saber,unstarted,,,
 00517ca0,27,FUN_00517ca0,saber,unstarted,,,unaff_ESI
@@ -4288,7 +4288,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 0051eb80,167,FUN_0051eb80,saber,unstarted,,,unaff_EDI
 0051ec80,29,FUN_0051ec80,saber,unstarted,,,
 0051ecb0,172,FUN_0051ecb0,saber,unstarted,,,
-0051ed80,28,FUN_0051ed80,saber,unstarted,,,
+0051ed80,28,FUN_0051ed80,saber,matched,Gen_00d90a68::`scalar,,
 0051ee20,502,FUN_0051ee20,saber,unstarted,,,
 0051f020,70,FUN_0051f020,saber,unstarted,,,
 0051f070,66,FUN_0051f070,saber,unstarted,,,
@@ -4356,7 +4356,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 005222e0,71,FUN_005222e0,saber,unstarted,,,
 005223a0,1044,FUN_005223a0,saber,unstarted,,,
 005227c0,266,FUN_005227c0,saber,unstarted,,,in_EAX
-005228d0,28,FUN_005228d0,saber,unstarted,,,
+005228d0,28,FUN_005228d0,saber,matched,Gen_00d918c0::`scalar,,
 00522900,923,FUN_00522900,saber,unstarted,,,
 00522ca0,192,FUN_00522ca0,saber,unstarted,,,unaff_EDI
 00522d60,78,FUN_00522d60,saber,unstarted,,,
@@ -4426,7 +4426,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 005274b0,146,FUN_005274b0,saber,unstarted,,,
 005275d0,1086,FUN_005275d0,saber,unstarted,,,align8
 00527a10,175,FUN_00527a10,saber,unstarted,,,in_EAX
-00527ac0,28,FUN_00527ac0,saber,unstarted,,,
+00527ac0,28,FUN_00527ac0,saber,matched,Gen_00d91c18::`scalar,,
 00527af0,756,FUN_00527af0,saber,unstarted,,,
 00527df0,127,FUN_00527df0,saber,unstarted,,,in_EAX+align8
 00527e80,553,FUN_00527e80,saber,unstarted,,,
@@ -4589,7 +4589,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 005361f0,74,FUN_005361f0,saber,unstarted,,,unaff_ESI+unaff_EDI
 00536330,19,FUN_00536330,saber,unstarted,,,
 00536350,28,FUN_00536350,saber,unstarted,,,
-00536450,28,FUN_00536450,saber,unstarted,,,
+00536450,28,FUN_00536450,saber,matched,Gen_00d92a28::`scalar,,
 00536480,268,FUN_00536480,saber,unstarted,,,
 005365c0,29,FUN_005365c0,saber,unstarted,,,
 005366b0,27,FUN_005366b0,saber,unstarted,,,
@@ -4702,7 +4702,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 0053be70,90,FUN_0053be70,saber,unstarted,,,
 0053bed0,43,FUN_0053bed0,saber,unstarted,,,unaff_EDI
 0053c590,250,FUN_0053c590,saber,unstarted,,,
-0053c6a0,28,FUN_0053c6a0,saber,unstarted,,,
+0053c6a0,28,FUN_0053c6a0,saber,matched,Gen_00d93cf0::`scalar,,
 0053c790,98,FUN_0053c790,saber,unstarted,,,
 0053c800,447,FUN_0053c800,saber,unstarted,,,unaff_ESI+unaff_EDI+align16
 0053c9c0,41,FUN_0053c9c0,saber,unstarted,,,
@@ -4714,7 +4714,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 0053ce00,99,FUN_0053ce00,saber,unstarted,,,
 0053ce70,137,FUN_0053ce70,saber,unstarted,,,unaff_ESI
 0053cf00,211,FUN_0053cf00,saber,unstarted,,,
-0053cfe0,28,FUN_0053cfe0,saber,unstarted,,,
+0053cfe0,28,FUN_0053cfe0,saber,matched,Gen_00d94008::`scalar,,
 0053d000,5,FUN_0053d000,saber,unstarted,,,
 0053d010,39,FUN_0053d010,saber,unstarted,,,
 0053d070,177,FUN_0053d070,saber,unstarted,,,
@@ -4800,15 +4800,15 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 00541180,77,FUN_00541180,saber,unstarted,,,unaff_ESI+unaff_EDI
 005412c0,78,FUN_005412c0,saber,unstarted,,,
 00541360,67,FUN_00541360,saber,unstarted,,,
-00541640,28,FUN_00541640,saber,unstarted,,,
-005416f0,28,FUN_005416f0,saber,unstarted,,,
+00541640,28,FUN_00541640,saber,matched,Gen_00d94980::`scalar,,
+005416f0,28,FUN_005416f0,saber,matched,Gen_00d948d4::`scalar,,
 00541710,205,FUN_00541710,saber,unstarted,,,
-00541880,28,FUN_00541880,saber,unstarted,,,
+00541880,28,FUN_00541880,saber,matched,Gen_00d94908::`scalar,,
 005418b0,229,FUN_005418b0,saber,unstarted,,,
 005419a0,951,FUN_005419a0,saber,unstarted,,,
 00541d60,1026,FUN_00541d60,saber,unstarted,,,align8
 00542170,137,FUN_00542170,saber,unstarted,,,unaff_ESI
-00542200,28,FUN_00542200,saber,unstarted,,,
+00542200,28,FUN_00542200,saber,matched,Gen_00d94940::`scalar,,
 00542220,515,FUN_00542220,saber,unstarted,,,
 00542590,88,FUN_00542590,saber,unstarted,,,
 005425f0,781,FUN_005425f0,saber,unstarted,,,unaff_ESI+align16
@@ -4977,7 +4977,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 0054c070,103,FUN_0054c070,saber,unstarted,,,
 0054c0e0,99,FUN_0054c0e0,saber,unstarted,,,
 0054c150,137,FUN_0054c150,saber,unstarted,,,unaff_ESI
-0054c1e0,28,FUN_0054c1e0,saber,unstarted,,,
+0054c1e0,28,FUN_0054c1e0,saber,matched,Gen_00d960e0::`scalar,,
 0054c230,100,FUN_0054c230,saber,unstarted,,,
 0054c2c0,82,FUN_0054c2c0,saber,unstarted,,,unaff_ESI+unaff_EDI
 0054c320,143,FUN_0054c320,saber,unstarted,,,
@@ -5053,7 +5053,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 00550af0,226,FUN_00550af0,saber,unstarted,,,
 00550be0,145,FUN_00550be0,saber,unstarted,,,in_EAX
 00550c80,144,FUN_00550c80,saber,unstarted,,,unaff_ESI
-00550d10,28,FUN_00550d10,saber,unstarted,,,
+00550d10,28,FUN_00550d10,saber,matched,Gen_00d97010::`scalar,,
 00550d40,131,FUN_00550d40,saber,unstarted,,,
 00550dd0,105,FUN_00550dd0,saber,unstarted,,,
 00550e50,299,FUN_00550e50,saber,unstarted,,,align8
@@ -5090,15 +5090,15 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 00552750,29,FUN_00552750,saber,unstarted,,,
 00552770,90,FUN_00552770,saber,unstarted,,,
 005527d0,215,FUN_005527d0,saber,unstarted,,,
-005528e0,28,FUN_005528e0,saber,unstarted,,,
+005528e0,28,FUN_005528e0,saber,matched,Gen_00d97430::`scalar,,
 00552950,46,FUN_00552950,saber,unstarted,,,
 00552980,10,FUN_00552980,saber,unstarted,,,
 005529b0,190,FUN_005529b0,saber,unstarted,,,unaff_ESI
 00552a70,532,FUN_00552a70,saber,unstarted,,,align8
 00552c90,426,FUN_00552c90,saber,unstarted,,,align8
-00552e80,28,FUN_00552e80,saber,unstarted,,,
+00552e80,28,FUN_00552e80,saber,matched,Gen_00d97a30::`scalar,,
 00552f10,109,FUN_00552f10,saber,unstarted,,,
-00552fc0,28,FUN_00552fc0,saber,unstarted,,,
+00552fc0,28,FUN_00552fc0,saber,matched,Gen_00d971b8::`scalar,,
 00553020,310,FUN_00553020,saber,unstarted,,,
 00553200,65,FUN_00553200,saber,unstarted,,,align8
 00553250,130,FUN_00553250,saber,unstarted,,,align8
@@ -5140,7 +5140,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 00555a50,130,FUN_00555a50,saber,unstarted,,,
 00555ae0,141,FUN_00555ae0,saber,unstarted,,,
 00555b70,137,FUN_00555b70,saber,unstarted,,,unaff_ESI
-00555c00,28,FUN_00555c00,saber,unstarted,,,
+00555c00,28,FUN_00555c00,saber,matched,Gen_00d97ce8::`scalar,,
 00555c30,100,FUN_00555c30,saber,unstarted,,,
 00555ca0,100,FUN_00555ca0,saber,unstarted,,,
 00555d10,100,FUN_00555d10,saber,unstarted,,,
@@ -5271,7 +5271,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 0055dbe0,91,FUN_0055dbe0,saber,unstarted,,,
 0055dc60,29,FUN_0055dc60,saber,unstarted,,,
 0055dc80,217,FUN_0055dc80,saber,unstarted,,,
-0055dd60,28,FUN_0055dd60,saber,unstarted,,,
+0055dd60,28,FUN_0055dd60,saber,matched,Gen_00d98ae8::`scalar,,
 0055dd80,97,FUN_0055dd80,saber,unstarted,,,unaff_ESI
 0055de00,7,FUN_0055de00,saber,unstarted,,,in_EAX
 0055de40,100,FUN_0055de40,saber,unstarted,,,
@@ -5358,7 +5358,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 005628c0,29,FUN_005628c0,saber,unstarted,,,
 005628e0,794,FUN_005628e0,saber,unstarted,,,
 00562c00,128,FUN_00562c00,saber,unstarted,,,
-00562c80,28,FUN_00562c80,saber,unstarted,,,
+00562c80,28,FUN_00562c80,saber,matched,Gen_00d99810::`scalar,,
 00562ca0,421,FUN_00562ca0,saber,unstarted,,,align8
 00562ea0,395,FUN_00562ea0,saber,unstarted,,,align8
 00563080,256,FUN_00563080,saber,unstarted,,,align8
@@ -5377,7 +5377,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 00564250,97,FUN_00564250,saber,unstarted,,,
 00564440,99,FUN_00564440,saber,unstarted,,,
 005644b0,91,FUN_005644b0,saber,unstarted,,,
-00564520,28,FUN_00564520,saber,unstarted,,,
+00564520,28,FUN_00564520,saber,matched,Gen_00d99a68::`scalar,,
 00564550,100,FUN_00564550,saber,unstarted,,,
 005645c0,100,FUN_005645c0,saber,unstarted,,,
 00564680,98,FUN_00564680,saber,unstarted,,,
@@ -5419,7 +5419,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 00566460,131,FUN_00566460,saber,unstarted,,,
 00566530,157,FUN_00566530,saber,unstarted,,,
 005665d0,197,FUN_005665d0,saber,unstarted,,,
-005666a0,28,FUN_005666a0,saber,unstarted,,,
+005666a0,28,FUN_005666a0,saber,matched,Gen_00d9a410::`scalar,,
 005666e0,197,FUN_005666e0,saber,unstarted,,,
 005667c0,110,FUN_005667c0,saber,unstarted,,,unaff_EDI
 00566830,47,FUN_00566830,saber,unstarted,,,
@@ -5692,7 +5692,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 00577ed0,157,FUN_00577ed0,saber,unstarted,,,
 00578000,7,FUN_00578000,saber,unstarted,,,in_EAX
 00578010,485,FUN_00578010,saber,unstarted,,,unaff_ESI
-00578200,28,FUN_00578200,saber,unstarted,,,
+00578200,28,FUN_00578200,saber,matched,Gen_00d9c460::`scalar,,
 00578230,572,FUN_00578230,saber,unstarted,,,
 00578470,179,FUN_00578470,saber,unstarted,,,
 00578530,881,FUN_00578530,saber,unstarted,,,align8
@@ -5738,7 +5738,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 0057d740,45,FUN_0057d740,saber,unstarted,,,
 0057d790,286,FUN_0057d790,saber,unstarted,,,
 0057d8b0,307,FUN_0057d8b0,saber,unstarted,,,
-0057d9f0,28,FUN_0057d9f0,saber,unstarted,,,
+0057d9f0,28,FUN_0057d9f0,saber,matched,Gen_00d9c760::`scalar,,
 0057da20,1462,FUN_0057da20,saber,unstarted,,,align8
 0057dfe0,74,FUN_0057dfe0,saber,unstarted,,,
 0057e030,333,FUN_0057e030,saber,unstarted,,,unaff_ESI+unaff_EDI
@@ -5765,7 +5765,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 00581730,96,FUN_00581730,saber,unstarted,,,in_EAX
 00581790,28,FUN_00581790,saber,matched,Gen_00d9cdb0::`scalar,,
 005817c0,332,FUN_005817c0,saber,unstarted,,,
-00581950,28,FUN_00581950,saber,unstarted,,,
+00581950,28,FUN_00581950,saber,matched,Gen_00d9cb78::`scalar,,
 00581980,83,FUN_00581980,saber,unstarted,,,unaff_ESI
 005819e0,517,FUN_005819e0,saber,unstarted,,,align8
 00581bf0,368,FUN_00581bf0,saber,unstarted,,,unaff_ESI
@@ -5800,14 +5800,14 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 00583630,100,FUN_00583630,saber,unstarted,,,
 00583730,139,FUN_00583730,saber,unstarted,,,
 00583820,106,FUN_00583820,saber,unstarted,,,
-005838b0,28,FUN_005838b0,saber,unstarted,,,
+005838b0,28,FUN_005838b0,saber,matched,Gen_00d9cfac::`scalar,,
 00583900,49,FUN_00583900,saber,unstarted,,,align8
 00583940,54,FUN_00583940,saber,unstarted,,,align8
 005839b0,151,FUN_005839b0,saber,unstarted,,,align8
 00583aa0,63,FUN_00583aa0,saber,unstarted,,,align8
 00583ae0,222,FUN_00583ae0,saber,unstarted,,,align8
-00583ca0,28,FUN_00583ca0,saber,unstarted,,,
-00583d10,28,FUN_00583d10,saber,unstarted,,,
+00583ca0,28,FUN_00583ca0,saber,matched,Gen_00d9d000::`scalar,,
+00583d10,28,FUN_00583d10,saber,matched,Gen_00d9d118::`scalar,,
 00583d50,149,FUN_00583d50,saber,unstarted,,,
 00583df0,122,FUN_00583df0,saber,unstarted,,,
 00583f50,42,FUN_00583f50,saber,unstarted,,,in_EAX
@@ -5926,7 +5926,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 005887d0,68,FUN_005887d0,saber,unstarted,,,
 00588820,45,FUN_00588820,saber,unstarted,,,unaff_ESI+align8
 00588850,29,FUN_00588850,saber,unstarted,,,
-005888a0,28,FUN_005888a0,saber,unstarted,,,
+005888a0,28,FUN_005888a0,saber,matched,Gen_00d9d548::`scalar,,
 005888d0,61,FUN_005888d0,saber,unstarted,,,in_EAX
 00588920,29,FUN_00588920,saber,unstarted,,,
 00588940,201,FUN_00588940,saber,unstarted,,,
@@ -5979,7 +5979,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 0058b1d0,148,FUN_0058b1d0,saber,unstarted,,,in_EAX
 0058b280,12,FUN_0058b280,saber,unstarted,,,in_EAX
 0058b2b0,76,FUN_0058b2b0,saber,unstarted,,,unaff_ESI
-0058b300,28,FUN_0058b300,saber,unstarted,,,
+0058b300,28,FUN_0058b300,saber,matched,Gen_00d9d730::`scalar,,
 0058b3c0,140,FUN_0058b3c0,saber,unstarted,,,align8
 0058b450,264,FUN_0058b450,saber,unstarted,,,unaff_ESI
 0058b580,41,FUN_0058b580,saber,unstarted,,,
@@ -6497,7 +6497,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 005a8f80,103,FUN_005a8f80,saber,unstarted,,,
 005a8ff0,165,FUN_005a8ff0,saber,unstarted,,,align8
 005a90a0,171,FUN_005a90a0,saber,unstarted,,,unaff_ESI+align8
-005a9150,28,FUN_005a9150,saber,unstarted,,,
+005a9150,28,FUN_005a9150,saber,matched,Gen_00da0760::`scalar,,
 005a9180,3141,FUN_005a9180,saber,unstarted,,,
 005a9e50,1797,FUN_005a9e50,saber,unstarted,,,align8
 005aa560,426,FUN_005aa560,saber,unstarted,,,
@@ -6525,7 +6525,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 005ac940,103,FUN_005ac940,saber,unstarted,,,
 005ac9b0,165,FUN_005ac9b0,saber,unstarted,,,align8
 005aca60,123,FUN_005aca60,saber,unstarted,,,unaff_ESI+align8
-005acae0,28,FUN_005acae0,saber,unstarted,,,
+005acae0,28,FUN_005acae0,saber,matched,Gen_00da0ad8::`scalar,,
 005acb10,1408,FUN_005acb10,saber,unstarted,,,
 005ad090,187,FUN_005ad090,saber,unstarted,,,align8
 005ad150,394,FUN_005ad150,saber,unstarted,,,align8
@@ -8243,7 +8243,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 00643a30,68,FUN_00643a30,saber,unstarted,,,
 00643b50,134,FUN_00643b50,saber,unstarted,,,
 00643c00,351,FUN_00643c00,saber,unstarted,,,
-00643d60,28,FUN_00643d60,saber,unstarted,,,
+00643d60,28,FUN_00643d60,saber,matched,Gen_00da7f40::`scalar,,
 00643d80,14,FUN_00643d80,saber,unstarted,,,in_EAX
 00643da0,236,FUN_00643da0,saber,unstarted,,,
 00643e90,60,FUN_00643e90,saber,unstarted,,,unaff_ESI
@@ -8365,7 +8365,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 0064b100,219,FUN_0064b100,saber,unstarted,,,
 0064b1e0,240,FUN_0064b1e0,saber,unstarted,,,
 0064b2d0,206,FUN_0064b2d0,saber,unstarted,,,unaff_ESI
-0064b3a0,28,FUN_0064b3a0,saber,unstarted,,,
+0064b3a0,28,FUN_0064b3a0,saber,matched,Gen_00da8510::`scalar,,
 0064b3c0,179,FUN_0064b3c0,saber,unstarted,,,
 0064b4c0,236,FUN_0064b4c0,saber,unstarted,,,in_EAX
 0064b5b0,300,FUN_0064b5b0,saber,unstarted,,,
@@ -9775,7 +9775,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 006ad360,37,FUN_006ad360,saber,unstarted,,,
 006ad3a0,264,FUN_006ad3a0,saber,unstarted,,,unaff_ESI
 006ad4c0,137,FUN_006ad4c0,saber,unstarted,,,
-006ad550,28,FUN_006ad550,saber,unstarted,,,
+006ad550,28,FUN_006ad550,saber,matched,Gen_00dac698::`scalar,,
 006ad580,61,FUN_006ad580,saber,unstarted,,,
 006ad620,126,FUN_006ad620,saber,unstarted,,,
 006ad6a0,359,FUN_006ad6a0,saber,unstarted,,,unaff_ESI
@@ -10785,7 +10785,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 00705550,103,FUN_00705550,saber,unstarted,,,
 007055c0,103,FUN_007055c0,saber,unstarted,,,
 00705630,817,FUN_00705630,saber,unstarted,,,
-00705970,28,FUN_00705970,saber,unstarted,,,
+00705970,28,FUN_00705970,saber,matched,Gen_00dafa10::`scalar,,
 00705a10,43,FUN_00705a10,saber,unstarted,,,unaff_ESI
 00705a70,1193,FUN_00705a70,saber,unstarted,,,align8
 00705f80,1153,FUN_00705f80,saber,unstarted,,,align8
@@ -11523,7 +11523,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 0073ac90,212,FUN_0073ac90,saber,unstarted,,,unaff_EDI
 0073ad70,189,FUN_0073ad70,saber,unstarted,,,unaff_ESI
 0073ae30,227,FUN_0073ae30,saber,unstarted,,,unaff_ESI+align8
-0073af20,28,FUN_0073af20,saber,unstarted,,,
+0073af20,28,FUN_0073af20,saber,matched,Gen_00db2a48::`scalar,,
 0073af50,238,FUN_0073af50,saber,unstarted,,,align8
 0073b040,151,FUN_0073b040,saber,unstarted,,,
 0073b0e0,103,FUN_0073b0e0,saber,unstarted,,,align8
@@ -11539,9 +11539,9 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 0073b780,90,FUN_0073b780,saber,unstarted,,,
 0073b7e0,267,FUN_0073b7e0,saber,unstarted,,,
 0073b920,90,FUN_0073b920,saber,unstarted,,,
-0073b9a0,28,FUN_0073b9a0,saber,unstarted,,,
+0073b9a0,28,FUN_0073b9a0,saber,matched,Gen_00db2b70::`scalar,,
 0073ba50,90,FUN_0073ba50,saber,unstarted,,,
-0073bad0,28,FUN_0073bad0,saber,unstarted,,,
+0073bad0,28,FUN_0073bad0,saber,matched,Gen_00db2c98::`scalar,,
 0073bb00,46,FUN_0073bb00,saber,unstarted,,,align8
 0073bb40,30,FUN_0073bb40,saber,unstarted,,,
 0073bb60,131,FUN_0073bb60,saber,unstarted,,,
@@ -14900,7 +14900,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 0080d680,41,FUN_0080d680,saber,unstarted,,,
 0080d6c0,72,FUN_0080d6c0,saber,unstarted,,,
 0080d7d0,91,FUN_0080d7d0,saber,unstarted,,,
-0080d840,28,FUN_0080d840,saber,unstarted,,,
+0080d840,28,FUN_0080d840,saber,matched,Gen_00dbdcd0::`scalar,,
 0080d870,100,FUN_0080d870,saber,unstarted,,,
 0080d910,91,FUN_0080d910,saber,unstarted,,,
 0080d980,29,FUN_0080d980,saber,unstarted,,,
@@ -18363,7 +18363,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 008e9510,297,FUN_008e9510,saber,unstarted,,,
 008e9690,47,FUN_008e9690,saber,unstarted,,,
 008e9730,29,FUN_008e9730,saber,unstarted,,,
-008e9770,28,FUN_008e9770,saber,unstarted,,,
+008e9770,28,FUN_008e9770,saber,matched,Gen_00dc8608::`scalar,,
 008e97a0,97,FUN_008e97a0,saber,unstarted,,,align8
 008e9870,59,FUN_008e9870,saber,unstarted,,,
 008e98c0,29,FUN_008e98c0,saber,unstarted,,,
@@ -19829,8 +19829,8 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 00943500,11,FUN_00943500,saber,unstarted,,,
 00943510,221,FUN_00943510,saber,unstarted,,,
 009435f0,17,FUN_009435f0,saber,unstarted,,,
-009436c0,30,FUN_009436c0,saber,unstarted,,,
-009436e0,30,FUN_009436e0,saber,unstarted,,,
+009436c0,30,FUN_009436c0,saber,matched,Gen_00d1ebd4::`scalar,,
+009436e0,30,FUN_009436e0,saber,matched,Gen_00d1ebf4::`scalar,,
 00943720,30,FUN_00943720,saber,unstarted,,,
 00943740,30,FUN_00943740,saber,unstarted,,,
 00943760,30,FUN_00943760,saber,unstarted,,,
