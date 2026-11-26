@@ -773,7 +773,8 @@ def cmd_finalize(name):
                 p = os.path.join(TYPES, hdr_name(k) + '.h')
                 if k not in keep_rtti and os.path.exists(p) and not used_elsewhere(k, name):
                     os.remove(p)
-    emit(name, model, ok, final=True, w=w)
+    failed = {f['address'] for f in chunk if f.get('result') != 'match'}
+    emit(name, [f for f in model if f['address'] not in failed], ok, final=True, w=w)
     if not any(f['template'] == 'F' for f in ok) and any(f['template'] == 'F' for f in chunk):
         if os.path.exists(GEN_FN_H):
             os.remove(GEN_FN_H)

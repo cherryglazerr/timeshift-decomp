@@ -398,3 +398,22 @@ address,template,variant,result
 007c3230,B,v1,match
 007c3240,B,v1,match
 007c3250,B,v1,match
+004a7b10,F,v1,match
+005e46d0,F,v1,match
+005e4ae0,F,v1,match
+0064a5c0,F,v1,match
+0066e580,F,v1,match
+007d1200,F,v1,match
+007e98d0,F,v1,match
+008f7c84,F,v1,size rule: the original bytes from 008f7c8a (008f7c84+6) to the next 16-byte boundary are n
+008f7e60,F,v1,match
+008f9ff0,F,v1,match
+00924720,F,v1,match
+009331b0,F,v1,match
+00946210,F,v1,match
+0095ffa0,F,v1,match
+0096dbb0,F,v1,match
+00983020,F,v1,match
+00990540,F,v1,match
+009b8020,F,v1,match
+009bb130,F,v1,match
