@@ -326,7 +326,26 @@ unstarted, identified, attempted, near, matched, matched_hint, matched_asm, libr
   - **operator new stand-in**: src/ltcg/batch14_gl.cpp defines the global operator new under /GL (same rules as the batch5b MemFree stand-in), so clone slots get the game's `mov eax,size / call 007f4eb0` (snd iterators 00787f40, 00787e50). No earlier record referenced operator new; all records still match.
   - A by-value parameter address-taken in an inline helper (`Range::WriteInt(int v) { Write(&v, 4, 4); }`) keeps the value in a register until the call and stores it in a dead argument slot (apLOG_CON_CB::vf05 007e71b0). Writing `Write(&r, ...)` with the local made the local live in memory from the start.
   - A shared `return result;` after `if (hr == 0) {...} else if (hr < 0) {...}` gives the game's `mov ecx,[r] / ... / mov eax,ecx` (d3dOCCLUSION_QUERY::vf04 007c7db0); `return r;` inside the branch loads straight into eax.
-  - **Two global free wrappers**: 007e45e0 (247 callers, used by plain scalar deleting destructors such as sslDATA_TYPE_REFOBJ 00905810 and the sslCT_* classes) and 007e4700 (590 callers, paired with `??3@YAXPAX@Z` in data/symbols.csv since batch2/batch11) have the same body (`mov eax,[esp+4] / jmp 007f5290`). A scalar deleting destructor calls only `operator delete`, so 007e45e0 is probably `??3@YAXPAX@Z` and 007e4700 `operator delete[]`; settling it means re-recording 009350e0 and 009849a0. 00905810 is left unstarted until then.
+  - **Allocator wrappers (non-LTCG modules; settled after batch14 from all 837 callers of 007e45e0/007e4700, data/symbols.csv updated):** 007e45e0 is `operator delete` (`??3@YAXPAX@Z`), 007e45f0 is `operator delete[]` (`??_V@YAXPAX@Z`) and 007e4700 is Saber's C-style free (placeholder name `apFree`, src/ap_alloc.h). All three have the same body (`mov eax,[esp+4] / jmp 007f5290`). Evidence: 145 of 007e45e0's 269 call sites free `this` after the deleting-flag test of a scalar deleting destructor and 83 are `delete obj` after a destructor call; none of 007e4700's 1,449 sites do (855 release refcounted blocks, 413 free member buffers). Every non-LTCG `delete[]` of an array with destructors (`__ehvec_dtor` 00a5db95 on `p`, then free `p-4`: 00902e10, 0095d940, 0098ce60, 0098cf30, 009a4180) frees through 007e45f0. 69 of the 92 callers of the malloc 007e4620 also call 007e4700. The libcmt `free`/`malloc`/`realloc`/`calloc` are linked separately (00a62aa4, 00a62bf6, 00a5f0f4, 00a7fc0d). The only vector deleting destructor found, 0079dd20, is LTCG and frees through 007f5290 directly. Range::Clear 009350e0 and ResUser::ReleaseHandle 009849a0 now call `apFree` (re-recorded).
+
+    | Address | Body | Callers | Role |
+    | --- | --- | --- | --- |
+    | 007e45a0 | `mov eax,[esp+4] / jmp 007f4eb0` | 2 | another operator new form |
+    | 007e45b0 | `mov eax,30d400h / jmp 007f4eb0` | 0 | fixed-size allocation |
+    | 007e45c0 | `mov eax,[esp+4] / jmp 007f4eb0` | 110 | `operator new` |
+    | 007e45d0 | same (callers compute the size with a `mul / seto / or` overflow guard, push two extra zeros) | 12 | `operator new[]` |
+    | 007e45e0 | `mov eax,[esp+4] / jmp 007f5290` | 247 | `operator delete` |
+    | 007e45f0 | same | 13 | `operator delete[]` |
+    | 007e4600, 007e4610 | same | 0 | further delete forms |
+    | 007e4620 | malloc: size 0 becomes 1, `jmp 007f4eb0` | 92 | malloc |
+    | 007e4640 | aligned malloc (size, alignment; calls 007e47b0) | 4 | aligned malloc |
+    | 007e4660 | calloc (count, size; `jmp 007f5950`) | 11 | calloc |
+    | 007e4680 | realloc: null pointer = malloc, size 0 = free (007f5290), else 007f48d0 | 252 | realloc |
+    | 007e46c0 | aligned realloc (block header pointer at `p-8`) | 2 | aligned realloc |
+    | 007e4700 | `mov eax,[esp+4] / jmp 007f5290` | 590 | free (`apFree`, placeholder) |
+    | 007e4710 | null test, `mov eax,[p-8] / jmp 007f5290` | 7 | aligned free |
+
+    00905810 (sslDATA_TYPE_REFOBJ's scalar deleting destructor, frees through 007e45e0) is still unstarted.
   - Names: 0xd19f08 is the string "object" (sslDATA_TYPE_REFOBJ::GetName); 010963ac a `__fastcall` function pointer used by apLOG's "Pick" command; 00ecbdb0 the scratch-buffer provider of the vidODQ queries (slot 16); 00933f60 is a Range method (string write); 007e4af0 / 007e4b00 InterlockedIncrement / InterlockedDecrement wrappers on a refcount at +0.
   - Near: vidODQ_VERT::vf00 007acd20 and vidODQ_NORM::vf00 007ace90 read the mesh flag bit as an int (`movzx / [shr al,1] / and eax,1 / je`); an int accessor on an `unsigned char` bitfield is folded into `test byte ptr`. Not retried (batch cap).
   - Skipped: d3dOCCLUSION_QUERY deleting destructor 007c7cc0 (destructor 007c7cf0 takes this on the stack, known wall; set near), apLOG_CON_CB vf01/vf02 (007ebae0 called with edx/edi) and vidOBJ_SPLIT's vector deleting destructor 0079dd20 (destructor called with this in esi) set to ltcg.
@@ -337,7 +356,7 @@ unstarted, identified, attempted, near, matched, matched_hint, matched_asm, libr
 - What reserves the unused 4-byte stack slot in 004274c0, 004215f0, 007e4f60, 0075e410 and 007a5870 (not a by-value return with a destructor, batch11).
 - Which part of the link decides whether our LTCG passes a trailing argument in ebx or on the stack. It changed for 007a0a10, 007ba520 and 00631dd0 when batch8 added vid_pass_gl.cpp (batch12 bisect); earlier experiments (address-taking, nogl or virtual callers, batch5/8/9) changed nothing. Batch13: no near miss in the current link still shows it; 007a63c0 and 007a7c70 turned out to be callee-pop (`ret N`) questions instead.
 - What decides cl's store order for `defs[id].name = ...; defs[id].kind = ...` (literal-dependent, batch9).
-- Which of 007e45e0 / 007e4700 is `operator delete` and which `operator delete[]` (batch14; data/symbols.csv currently pairs `??3@YAXPAX@Z` with 007e4700).
+- The real name of the C-style free wrapper 007e4700 (placeholder `apFree`, src/ap_alloc.h) and its malloc/realloc siblings 007e4620-007e4710; settled that it is neither `operator delete` (007e45e0) nor `operator delete[]` (007e45f0) (batch14 follow-up).
 - Which modules were built without /arch:SSE: 0077e890, and the array template module of IntArray::Insert 0046bba0 (matched with `// @flags`, batch11) and Elem48Array::Insert 00939500.
 
 - Whether /O2 (vs /Ox) and /GS are right: no function so far proves them. /Ob is per module: net_gamespy_transport_gl.cpp matches only with /Ob1, vid_pass_gl.cpp and the txmTEXTURE module only with /Ob2 (batch12).

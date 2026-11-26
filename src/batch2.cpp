@@ -10,6 +10,7 @@
 #include "types/LookupUser.h"
 #include "types/Grid6.h"
 #include "types/ResUser.h"
+#include "ap_alloc.h"
 
 // ---------------------------------------------------------------------------
 // 00910120: append -1 to an int array member and return its index.
@@ -132,7 +133,7 @@ void Grid6::Set(int x, int y, const Cell6 &v)
 void ResUser::ReleaseHandle()
 {
     if (res) {
-        operator delete(res->handle);         // 007e4700
+        apFree(res->handle);                  // 007e4700
         res->handle = 0;
     }
 }

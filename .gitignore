@@ -10,3 +10,4 @@ private/
 *.fsb
 *.asm
 __pycache__/
+scratch/

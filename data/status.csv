@@ -18801,7 +18801,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 009057c0,6,FUN_009057c0,saber,matched,sslDATA_TYPE_REFOBJ::GetName,,
 009057d0,5,FUN_009057d0,saber,matched,sslDATA_TYPE_REFOBJ::vf05,,
 009057e0,5,FUN_009057e0,saber,matched,sslDATA_TYPE_REFOBJ::vf06,,
-00905810,30,FUN_00905810,saber,unstarted,sslDATA_TYPE_REFOBJ::`scalar deleting destructor',"batch14, not attempted: plain module; frees through 007e45e0, a second copy of the global free wrapper (same body as 007e4700, which data/symbols.csv already pairs with ??3@YAXPAX@Z), so one of the two names must be settled first.",
+00905810,30,FUN_00905810,saber,unstarted,sslDATA_TYPE_REFOBJ::`scalar deleting destructor',"batch14, not attempted; still unstarted. Plain module: calls the destructor 009c8880, then frees this through 007e45e0, operator delete (??3@YAXPAX@Z).",
 00905830,10,FUN_00905830,saber,unstarted,,,
 00905840,14,FUN_00905840,saber,matched,sslDATA_TYPE_REFOBJ::vf02,,
 00905850,26,FUN_00905850,saber,matched,sslDATA_TYPE_REFOBJ::vf03,,

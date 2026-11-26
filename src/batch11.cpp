@@ -9,6 +9,7 @@
 #include "types/Range.h"
 #include "types/IdSet.h"
 #include "types/AdjGraph.h"
+#include "ap_alloc.h"
 
 // ---------------------------------------------------------------------------
 // _inpINPUT (vtable 00db7034), modelled by InputDevice. DirectInput cooperative
@@ -189,7 +190,7 @@ bool Range::Clear()
     count = 0;
     unk_10 = 0;
     if (entries != 0)
-        operator delete(entries);             // 007e4700
+        apFree(entries);                      // 007e4700
     entries = 0;
     return !IsBit6();
 }
