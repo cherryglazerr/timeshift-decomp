@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="760" height="250" viewBox="0 0 760 250" role="img" aria-labelledby="t d">
 <title id="t">TimeShift decompilation progress</title>
-<desc id="d">Saber region: 735 of 21814 functions matched (3.4%), 28488 of 4842080 bytes (0.6%). Last updated 2026-11-26.</desc>
+<desc id="d">Saber region: 735 of 21814 functions matched (3.4%), 28488 of 4842080 bytes (0.6%). Last updated 2026-12-01.</desc>
 <style>
   .card { fill: #ffffff; stroke: #d0d7de; }
   .track { fill: #eef0f3; }
@@ -21,7 +21,7 @@
 </style>
 <rect class="card" x="0.5" y="0.5" width="759" height="249" rx="8"/>
 <text class="h" x="24" y="32">TimeShift decompilation: Saber code</text>
-<text class="s muted" x="736" y="32" text-anchor="end">last updated 2026-11-26</text>
+<text class="s muted" x="736" y="32" text-anchor="end">last updated 2026-12-01</text>
 <text class="l" x="24" y="62">By functions</text>
 <text class="n" x="736" y="62" text-anchor="end">735 of 21,814 functions, 3.4%</text>
 <rect class="track" x="24" y="70" width="712" height="22" rx="4"/>
