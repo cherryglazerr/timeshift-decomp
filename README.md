@@ -17,13 +17,17 @@ It never holds the game, its assets, Microsoft's compiler or libraries, Havok or
 
 | Saber region (0x401000-0x9bd000) | Functions | % | Bytes | % |
 | --- | ---: | ---: | ---: | ---: |
-| matched | 227 | 1.04% | 14,634 | 0.30% |
-| matched_hint / matched_asm | 3 | 0.01% | 173 | 0.00% |
-| near / attempted | 100 | 0.46% | 13,989 | 0.29% |
-| unstarted / other | 21,484 | 98.49% | 4,813,259 | 99.41% |
-| total | 21,814 | | 4,842,055 | |
+| matched | 734 | 3.36% | 28,449 | 0.59% |
+| &nbsp;&nbsp;hand-written | 317 | 1.45% | 20,312 | 0.42% |
+| &nbsp;&nbsp;generated | 417 | 1.91% | 8,137 | 0.17% |
+| matched_hint / matched_asm | 1 | 0.00% | 39 | 0.00% |
+| near / attempted | 101 | 0.46% | 15,241 | 0.31% |
+| unstarted / other | 20,978 | 96.17% | 4,798,351 | 99.10% |
+| total | 21,814 | | 4,842,080 | |
 
-"Other" is identified 14, ltcg 7, patched 1. Numbers as of 2026-11-25; regenerate the chart
+"Generated" = matched functions written by `gen\gen.py` (class in `data\genclasses.csv`, a
+`Gen_fn_` name, or a `src\genN.cpp` / `src\ltcg\genN_gl.cpp` record); the generator started
+on 2026-11-26. "Other" is identified 11, ltcg 10, patched 1. Numbers as of 2026-12-01; regenerate the chart
 (and print these numbers) with:
 
 ```

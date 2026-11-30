@@ -9,7 +9,11 @@ Reads TimeShift.exe through tslib.original_exe() and finds:
   vtables                     the dword just before a vtable points to its locator;
                               slots are read while they point into code (.text or the
                               HATRED section) and stop at a slot the code references by
-                              address (the start of another table)
+                              address (the start of another table). Not references: a
+                              dword that starts at a call/jmp rel32 opcode landing on a
+                              known function (an address ending in e8/e9 read across a
+                              call), and the operand of call/jmp dword ptr [abs] (a call
+                              through one slot, as in m3dBOX)
 Writes:
   data\classes.csv             Saber classes
   data\classes_middleware.csv  Havok (hk*), FMOD, CRT / std (compiler library) classes
@@ -239,8 +243,12 @@ class Rtti:
             out.append(self.u32(bcd) if bcd else None)
         return out
 
-    def code_refs(self):
-        """Every dword-sized immediate in .text that points into .rdata/.data (any alignment)."""
+    def code_refs(self, fn_starts=()):
+        """Every dword-sized immediate in .text that points into .rdata/.data (any alignment),
+        except (1) a dword that starts at an E8/E9 byte whose call/jmp rel32 lands on a known
+        function start (fn_starts): that is a call instruction read as an address ending in
+        e8/e9, which cut 11 vtables short; (2) the operand of call/jmp dword ptr [abs]
+        (FF 15 / FF 25), which names one slot, not the start of a table."""
         refs = set()
         name, sva, size, roff, rsize = next(s for s in self.e.sections if s[0] == '.text')
         text = self.d[roff:roff + rsize]
@@ -250,7 +258,17 @@ class Rtti:
             part = part[:len(part) // 4 * 4]
             arr = array.array('I')
             arr.frombytes(part)
-            refs.update(v for v in arr if lo <= v < hi)
+            for j, v in enumerate(arr):
+                if not lo <= v < hi:
+                    continue
+                pos = k + 4 * j
+                if text[pos] in (0xe8, 0xe9) and pos + 5 <= len(text):
+                    rel = struct.unpack_from('<i', text, pos + 1)[0]
+                    if (sva + pos + 5 + rel) & 0xffffffff in fn_starts:
+                        continue
+                if pos >= 2 and text[pos - 2] == 0xff and text[pos - 1] in (0x15, 0x25):
+                    continue
+                refs.add(v)
         return refs
 
     def vtable_slots(self, vt, starts, refs):
@@ -303,7 +321,7 @@ def main():
                 col, off, td, chd = col_set[v]
                 vt_of[td].append((off, va + 4))
     starts = {vt for lst in vt_of.values() for _, vt in lst}
-    refs = r.code_refs()
+    refs = r.code_refs(fn_starts=set(st))
     chd_of = {}
     for col, off, td, chd in cols:
         chd_of.setdefault(td, chd)

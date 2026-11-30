@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="760" height="250" viewBox="0 0 760 250" role="img" aria-labelledby="t d">
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="272" viewBox="0 0 760 272" role="img" aria-labelledby="t d">
 <title id="t">TimeShift decompilation progress</title>
 <desc id="d">Saber region: 735 of 21814 functions matched (3.4%), 28488 of 4842080 bytes (0.6%). Last updated 2026-12-01.</desc>
 <style>
@@ -19,7 +19,7 @@
     .muted { fill: #9198a1; }
   }
 </style>
-<rect class="card" x="0.5" y="0.5" width="759" height="249" rx="8"/>
+<rect class="card" x="0.5" y="0.5" width="759" height="271" rx="8"/>
 <text class="h" x="24" y="32">TimeShift decompilation: Saber code</text>
 <text class="s muted" x="736" y="32" text-anchor="end">last updated 2026-12-01</text>
 <text class="l" x="24" y="62">By functions</text>
@@ -27,7 +27,8 @@
 <rect class="track" x="24" y="70" width="712" height="22" rx="4"/>
 <clipPath id="c70"><rect x="24" y="70" width="712" height="22" rx="4"/></clipPath>
 <g clip-path="url(#c70)">
-<rect x="24.00" y="70" width="23.96" height="22" fill="#2e9e4f"/>
+<rect x="24.00" y="70" width="10.35" height="22" fill="#2e9e4f"/>
+<rect x="34.35" y="70" width="13.61" height="22" fill="#7cc68e"/>
 <rect x="47.96" y="70" width="2.00" height="22" fill="#e0a020"/>
 <rect x="49.96" y="70" width="3.30" height="22" fill="#8a8f98"/>
 <rect class="rest" x="53.25" y="70" width="682.75" height="22"/>
@@ -37,18 +38,21 @@
 <rect class="track" x="24" y="134" width="712" height="22" rx="4"/>
 <clipPath id="c134"><rect x="24" y="134" width="712" height="22" rx="4"/></clipPath>
 <g clip-path="url(#c134)">
-<rect x="24.00" y="134" width="4.18" height="22" fill="#2e9e4f"/>
-<rect x="28.18" y="134" width="2.00" height="22" fill="#e0a020"/>
-<rect x="30.18" y="134" width="2.24" height="22" fill="#8a8f98"/>
-<rect class="rest" x="32.42" y="134" width="703.58" height="22"/>
+<rect x="24.00" y="134" width="2.99" height="22" fill="#2e9e4f"/>
+<rect x="26.99" y="134" width="2.00" height="22" fill="#7cc68e"/>
+<rect x="28.99" y="134" width="2.00" height="22" fill="#e0a020"/>
+<rect x="30.99" y="134" width="2.24" height="22" fill="#8a8f98"/>
+<rect class="rest" x="33.23" y="134" width="702.77" height="22"/>
 </g>
 <rect x="24" y="182" width="12" height="12" rx="2" fill="#2e9e4f"/>
-<text class="s" x="42" y="192">matched (734)</text>
-<rect x="149" y="182" width="12" height="12" rx="2" fill="#e0a020"/>
-<text class="s" x="167" y="192">matched_hint / matched_asm (1)</text>
-<rect x="387" y="182" width="12" height="12" rx="2" fill="#8a8f98"/>
-<text class="s" x="405" y="192">near / attempted (101)</text>
-<rect class="rest" x="572" y="182" width="12" height="12" rx="2"/>
-<text class="s" x="590" y="192">unstarted / other (20,978)</text>
-<text class="s muted" x="24" y="218">Saber region 0x401000-0x9bd000. Bytes = function sizes in data/status.csv. Green counts in status.py summary.</text>
+<text class="s" x="42" y="192">matched, hand-written (317)</text>
+<rect x="242" y="182" width="12" height="12" rx="2" fill="#7cc68e"/>
+<text class="s" x="260" y="192">matched, generated (417)</text>
+<rect x="440" y="182" width="12" height="12" rx="2" fill="#e0a020"/>
+<text class="s" x="458" y="192">matched_hint / matched_asm (1)</text>
+<rect x="24" y="204" width="12" height="12" rx="2" fill="#8a8f98"/>
+<text class="s" x="42" y="214">near / attempted (101)</text>
+<rect class="rest" x="209" y="204" width="12" height="12" rx="2"/>
+<text class="s" x="227" y="214">unstarted / other (20,978)</text>
+<text class="s muted" x="24" y="240">Saber region 0x401000-0x9bd000. Bytes = function sizes in data/status.csv. Both greens count in status.py summary.</text>
 </svg>

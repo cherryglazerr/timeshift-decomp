@@ -373,6 +373,11 @@ unstarted, identified, attempted, near, matched, matched_hint, matched_asm, libr
   2. `\bopen\s*\(` matches a read-only Python `open(path)` / `open(path, newline='')` in a snippet, when the same command also names a protected path (here `grep ... tools/match.py; python -c "... open('data/classes.csv', newline='') ..."`). Fix: treat `open(` as a writer only when its mode argument contains `w`, `a`, `x` or `+` (`open\s*\([^)]*,\s*(?:mode\s*=\s*)?['"][^'"]*[wax+]`), and only when the opened path is itself protected; keep `write_text`, `.write(`, `shutil`, `os.replace` as they are.
   Test cases (expected result): `grep -n x tools/tslib.py; echo scalar-del-dtor` allow; `grep -n x tools/match.py; python -c "open('data/classes.csv', newline='')"` allow; `python -c "open('data/verified.csv','w')"` block; `python -c "open('data/verified.csv', mode='a')"` block; `del data\verified.csv` block; `cd tools && del verify.py` block; `git status; rm data/attempts.csv` block; `echo tools/verify.py > x; cat x` allow (no writer); `python tools/verify.py src/x.cpp --record` allow (running a tool).
 
+- 2026-12-01 tools round (progress split, rtti.py vtable ends):
+  - tools/progress.py splits matched into hand-written and generated (class in data/genclasses.csv, a `Gen_fn_` name, or a verified record from `src/genN.cpp` / `src/ltcg/genN_gl.cpp`; the last rule catches template B, which names RTTI classes for real). 317 hand-written, 417 generated.
+  - rtti.py cut 12 vtables short: its code-reference scan read `call rel32` instructions as addresses ending in e8 (11 vtables) and stopped at a `call dword ptr [slot]` operand (m3dBOX). Both are no longer references; 117 slots added, none removed (vidREND_DRIVER 15 -> 53 slots, so 0079aac0 is its slot 26). inpINPUT and d3dINCLUDE_MANAGER stay cut where they are: the dwords after them are UTF-16 / format strings whose values fall in the code range.
+  - **Request for the next tools round:** 004042f0 (m3dBOX slot 14) and 00620c30 (m3dBOX slot 10) are real functions (16-aligned, after padding, in a vtable) with no row in data/status.csv; Ghidra never defined them. Add them to status.csv (and check for more slot targets without a row).
+
 ## Open questions
 
 - What reserves the unused 4-byte stack slot in 004274c0, 004215f0, 007e4f60, 0075e410 and 007a5870 (not a by-value return with a destructor, batch11).
