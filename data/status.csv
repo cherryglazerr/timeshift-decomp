@@ -12034,9 +12034,9 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 00768180,28,FUN_00768180,saber,unstarted,,,
 00768200,27,FUN_00768200,saber,unstarted,,,in_EAX+unaff_ESI
 00768220,51,FUN_00768220,saber,unstarted,,,in_EAX
-007682d0,7,FUN_007682d0,saber,unstarted,,,
+007682d0,7,FUN_007682d0,saber,matched,net::PEER_NETWORK::vf11,,
 007682e0,13,FUN_007682e0,saber,unstarted,,,
-007682f0,7,FUN_007682f0,saber,unstarted,,,
+007682f0,7,FUN_007682f0,saber,matched,net::PEER_NETWORK::vf14,,
 00768300,97,FUN_00768300,saber,unstarted,,,
 00768370,18,FUN_00768370,saber,unstarted,,,
 00768390,40,FUN_00768390,saber,near,SlotTable::GetSlotValue,"2 bytes: original loads record entity into eax, cl .762 picks ecx; tried 9 spellings",
@@ -12058,7 +12058,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 00768a50,330,FUN_00768a50,saber,unstarted,,,align8
 00768ba0,95,FUN_00768ba0,saber,unstarted,,,unaff_EDI
 00768c00,197,FUN_00768c00,saber,unstarted,,,
-00768cd0,7,FUN_00768cd0,saber,unstarted,,,
+00768cd0,7,FUN_00768cd0,saber,matched,net::PEER_NETWORK::vf13,,
 00768ce0,39,FUN_00768ce0,saber,unstarted,,,unaff_ESI
 00768de0,71,FUN_00768de0,saber,unstarted,,,
 00768e50,34,FUN_00768e50,saber,unstarted,,,in_EAX
@@ -12199,7 +12199,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 00770130,33,FUN_00770130,saber,unstarted,,,
 00770160,24,FUN_00770160,saber,unstarted,,,
 00770180,18,FUN_00770180,saber,unstarted,,,
-007701a0,11,FUN_007701a0,saber,unstarted,,,
+007701a0,11,FUN_007701a0,saber,matched,vidDRIVER::vf17,,
 007701d0,49,FUN_007701d0,saber,unstarted,,,
 00770210,178,FUN_00770210,saber,unstarted,,,
 007702d0,13,FUN_007702d0,saber,unstarted,,,
@@ -12464,16 +12464,16 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 00781110,6,FUN_00781110,saber,matched,netDRV::vf05,,
 00781120,3,FUN_00781120,saber,matched,netDRV::vf06,,
 00781130,17,FUN_00781130,saber,unstarted,,,
-00781150,8,FUN_00781150,saber,unstarted,,,
-00781160,4,FUN_00781160,saber,unstarted,,,
-00781170,10,FUN_00781170,saber,unstarted,,,
+00781150,8,FUN_00781150,saber,matched,netDRV::vf08,,
+00781160,4,FUN_00781160,saber,matched,netDRV::vf09,,
+00781170,10,FUN_00781170,saber,matched,netDRV::vf10,,
 00781180,3,FUN_00781180,saber,matched,netDRV::vf11,,
 00781190,26,FUN_00781190,saber,unstarted,,,
 007811b0,6,FUN_007811b0,saber,matched,netDRV::vf14,,
 007811c0,3,FUN_007811c0,saber,matched,netDRV::vf15,,
 007811d0,6,FUN_007811d0,saber,unstarted,,,
 007811e0,6,FUN_007811e0,saber,matched,netDRV::vf17,,
-007811f0,8,FUN_007811f0,saber,unstarted,,,
+007811f0,8,FUN_007811f0,saber,matched,netDRV::vf18,,
 00781200,42,FUN_00781200,saber,unstarted,,,
 00781230,257,FUN_00781230,saber,unstarted,,,unaff_EDI
 00781350,28,FUN_00781350,saber,unstarted,,,
@@ -12498,7 +12498,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 00781750,3,FUN_00781750,saber,matched,netDRV::vf40,,
 00781760,6,FUN_00781760,saber,unstarted,,,
 00781770,4,FUN_00781770,saber,matched,netDRV::vf42,,
-00781780,8,FUN_00781780,saber,unstarted,,,
+00781780,8,FUN_00781780,saber,matched,netDRV::vf43,,
 00781790,8,FUN_00781790,saber,matched,netDRV::vf79,,
 007817a0,3,FUN_007817a0,saber,matched,netDRV::vf80,,
 00781810,56,FUN_00781810,saber,unstarted,,,unaff_EDI
@@ -12517,10 +12517,10 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 00782350,57,FUN_00782350,saber,unstarted,,,unaff_EDI
 007823e0,3,FUN_007823e0,saber,matched,netDRV_GAMESPY_TRANSPORT::vf11,,
 007823f0,7,FUN_007823f0,saber,unstarted,,,
-00782400,11,FUN_00782400,saber,unstarted,,,
-00782410,11,FUN_00782410,saber,unstarted,,,
+00782400,11,FUN_00782400,saber,matched,netDRV_GAMESPY_TRANSPORT::vf58,,
+00782410,11,FUN_00782410,saber,matched,netDRV_GAMESPY_TRANSPORT::vf59,,
 00782420,13,FUN_00782420,saber,unstarted,,,
-00782450,7,FUN_00782450,saber,unstarted,,,
+00782450,7,FUN_00782450,saber,matched,netDRV_GAMESPY::vf71,,
 00782460,348,FUN_00782460,saber,unstarted,,,
 007825c0,94,FUN_007825c0,saber,unstarted,,,unaff_EDI
 00782620,505,FUN_00782620,saber,unstarted,,,unaff_EBX
@@ -12974,7 +12974,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 0079b0e0,29,FUN_0079b0e0,saber,unstarted,,,
 0079b120,99,FUN_0079b120,saber,unstarted,,,
 0079b190,18,FUN_0079b190,saber,unstarted,,,
-0079b1b0,11,FUN_0079b1b0,saber,unstarted,,,
+0079b1b0,11,FUN_0079b1b0,saber,matched,d3dDRIVER::vf17,,
 0079b1c0,1112,FUN_0079b1c0,saber,unstarted,,,align8
 0079b620,961,FUN_0079b620,saber,unstarted,,,align16
 0079b9f0,376,FUN_0079b9f0,saber,unstarted,,,
@@ -12991,7 +12991,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 0079be10,11,FUN_0079be10,saber,unstarted,,,
 0079be20,291,FUN_0079be20,saber,unstarted,,,
 0079bf50,668,FUN_0079bf50,saber,unstarted,,,align8
-0079c1f0,11,FUN_0079c1f0,saber,unstarted,,,
+0079c1f0,11,FUN_0079c1f0,saber,matched,d3dDRIVER::vf05,,
 0079c200,446,FUN_0079c200,saber,unstarted,,,
 0079c3c0,628,FUN_0079c3c0,saber,unstarted,,,
 0079c640,482,FUN_0079c640,saber,unstarted,,,
@@ -13004,7 +13004,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 0079d080,472,FUN_0079d080,saber,unstarted,,,unaff_ESI+align8
 0079d260,174,FUN_0079d260,saber,unstarted,,,
 0079d310,78,FUN_0079d310,saber,unstarted,,,
-0079d360,7,FUN_0079d360,saber,unstarted,,,
+0079d360,7,FUN_0079d360,saber,matched,d3dDRIVER::vf01,,
 0079d430,7,FUN_0079d430,saber,unstarted,,,
 0079d480,15,FUN_0079d480,saber,unstarted,,,align8
 0079d6a0,7,FUN_0079d6a0,saber,unstarted,,,
