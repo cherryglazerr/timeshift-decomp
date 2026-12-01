@@ -13,6 +13,13 @@ Templates
   B    empty (ret / ret N) and return-constant slots of RTTI classes, under the real class
        names (src/types/<ns>_<NAME>.h, vfNN placeholders, real bases from RTTI)
   F    empty / return-constant functions with no vtable reference: free functions Gen_fn_<address>
+  C    getters and setters of RTTI classes whose field offset and width the instruction fixes:
+         get   mov eax, dword ptr [ecx + X] / ret                          int vfNN()
+         set   mov eax, dword ptr [esp + 4] / mov dword ptr [ecx + X], eax / ret 4   void vfNN(int)
+         setc  mov dword ptr [ecx + X], imm / ret                          void vfNN() (store a constant)
+       The field is a typed member int unk_<X> (rule 16) of the slot's class, or of a base when X
+       lies below that base's known end (C++ layout puts it there); classes are generated RTTI
+       headers only (same exclusions as B). lea getters (width unknown) are not template C.
 
 Usage (from the repo root):
   python gen\gen.py plan                  build the model, print eligibility and exclusions,
@@ -241,6 +248,39 @@ def match_const(t):
     return None
 
 
+OFF = r'(0x[0-9a-f]+|\d+)'
+GET_RX = re.compile(r'^mov eax, dword ptr \[ecx \+ %s\]$' % OFF)
+SET_RX = re.compile(r'^mov dword ptr \[ecx \+ %s\], eax$' % OFF)
+SETC_RX = re.compile(r'^mov dword ptr \[ecx \+ %s\], %s$' % (OFF, OFF))
+
+
+def match_getset(t):
+    """(kind, offset, value, ret type, nargs) for a template-C getter / setter, else None."""
+    def ok(off):
+        return off % 4 == 0 and off >= 4
+    if len(t) == 2 and t[1] == 'ret':
+        m = GET_RX.match(t[0])
+        if m and ok(int(m.group(1), 0)):
+            return ('get', int(m.group(1), 0), None, 'int', 0)
+        m = SETC_RX.match(t[0])
+        if m and ok(int(m.group(1), 0)):
+            v = int(m.group(2), 0)
+            if 0x400000 <= v < 0x1200000:            # looks like an address: needs a symbol
+                return None
+            if v >= 0x80000000:
+                v -= 1 << 32
+            return ('setc', int(m.group(1), 0), v, 'void', 0)
+    if len(t) == 3 and t[0] == 'mov eax, dword ptr [esp + 4]' and t[2] == 'ret 4':
+        m = SET_RX.match(t[1])
+        if m and ok(int(m.group(1), 0)):
+            return ('set', int(m.group(1), 0), None, 'void', 1)
+    return None
+
+
+def field_name(off):
+    return 'unk_%02x' % off
+
+
 # ---------------------------------------------------------------------------------------
 # Names
 
@@ -332,38 +372,50 @@ def build_model(w):
     for k, r in w.classes.items():
         for i, s in enumerate(w.slots(k)):
             slot_owner[s].append((k, i))
+    def rtti_owner(a, tpl):
+        """(class, slot, root) of an RTTI slot function, or None after recording why not."""
+        own = slot_owner[a]
+        if any(w.classes[k]['middleware'] for k, i in own):
+            skipped[(tpl, 'Havok / middleware class')].append('%08x' % a)
+            return None
+        names = {k for k, i in own}
+        roots = [k for k in names if not (set(w.bases(k)) & names)]
+        slots_ = {i for k, i in own}
+        if len(roots) != 1 or len(slots_) != 1:
+            skipped[(tpl, 'owner class or slot ambiguous')].append('%08x' % a)
+            return None
+        k = roots[0]
+        chain = [k] + w.bases(k)
+        hand = [c2 for c2 in chain if re.sub(r'<.*', '', ns_split(c2)[1]) in w.decl]
+        if hand:
+            skipped[(tpl, 'class in a hand-written header (%s)' % hand[0])].append('%08x' % a)
+            return None
+        if any(w.classes.get(c2, {}).get('other_vtables') for c2 in chain):
+            skipped[(tpl, 'multiple inheritance')].append('%08x' % a)
+            return None
+        return k, list(slots_)[0], chain[-1]
+
     for a in sorted(shapes):
         if a in sdd or not open_func(a):
             continue
         c = match_const(shapes[a])
         if not c:
+            gs = match_getset(shapes[a])
+            if gs and a in w.rtti_slot and not w.named.get(a):
+                o = rtti_owner(a, 'C')
+                if o:
+                    kind, off, val, rt, n = gs
+                    funcs.append(dict(address='%08x' % a, size=int(w.by_addr[a]['size']), module='plain',
+                                      rettype=rt, expr=None, nargs=n, template='C', kind=kind, off=off,
+                                      value=val, cls=o[0], slot=o[1], root=o[2], group='H' + o[2]))
             continue
         rt, expr, n = c
         base = dict(address='%08x' % a, size=int(w.by_addr[a]['size']), module='plain',
                     rettype=rt, expr=expr, nargs=n // 4)
         if a in w.rtti_slot:
-            own = slot_owner[a]
-            if any(w.classes[k]['middleware'] for k, i in own):
-                skipped[('B', 'Havok / middleware class')].append('%08x' % a)
-                continue
-            names = {k for k, i in own}
-            roots = [k for k in names if not (set(w.bases(k)) & names)]
-            slots_ = {i for k, i in own}
-            if len(roots) != 1 or len(slots_) != 1:
-                skipped[('B', 'owner class or slot ambiguous')].append('%08x' % a)
-                continue
-            k = roots[0]
-            chain = [k] + w.bases(k)
-            hand = [c2 for c2 in chain if re.sub(r'<.*', '', ns_split(c2)[1]) in w.decl]
-            if hand:
-                skipped[('B', 'class in a hand-written header (%s)' % hand[0])].append('%08x' % a)
-                continue
-            if any(w.classes.get(c2, {}).get('other_vtables') for c2 in chain):
-                skipped[('B', 'multiple inheritance')].append('%08x' % a)
-                continue
-            root = chain[-1]
-            f = dict(base, template='B', cls=k, slot=list(slots_)[0], root=root, group='H' + root)
-            funcs.append(f)
+            o = rtti_owner(a, 'B')
+            if o:
+                funcs.append(dict(base, template='B', cls=o[0], slot=o[1], root=o[2], group='H' + o[2]))
             continue
         refs = w.refs.get(a, [])
         if refs:
@@ -377,18 +429,56 @@ def build_model(w):
             continue
         funcs.append(dict(base, template='F', cls=None, group='F'))
 
-    # ---- B: one signature per slot of a hierarchy; conflicts are skipped
+    # ---- B and C: one signature per slot of a hierarchy; conflicts are skipped
     sigs = collections.defaultdict(set)
     for f in funcs:
-        if f['template'] == 'B':
+        if f['template'] in ('B', 'C'):
             sigs[(f['root'], f['slot'])].add((f['rettype'], f['nargs']))
     keep = []
     for f in funcs:
-        if f['template'] == 'B' and len(sigs[(f['root'], f['slot'])]) > 1:
-            skipped[('B', 'signature conflict in the hierarchy slot')].append(f['address'])
+        if f['template'] in ('B', 'C') and len(sigs[(f['root'], f['slot'])]) > 1:
+            skipped[(f['template'], 'signature conflict in the hierarchy slot')].append(f['address'])
             continue
         keep.append(f)
+    c_layout(w, [f for f in keep if f['template'] == 'C'])
     return keep, skipped
+
+
+def class_start(w, k, fields):
+    """Offset where class k's own members begin: 4 (vptr) for a root, else the end of its base
+    (the base's start or its last known field, rounded up to 4)."""
+    bs = w.bases(k)
+    if not bs:
+        return 4
+    return class_end(w, bs[0], fields)
+
+
+def class_end(w, k, fields):
+    end = class_start(w, k, fields)
+    for off in fields.get(k, ()):
+        end = max(end, off + 4)
+    return (end + 3) & ~3
+
+
+def c_layout(w, cfuncs):
+    """Place every template-C field (f['field_cls']): in the slot's class, moved to the base
+    while the offset lies below that base's known end. Iterates until stable."""
+    for f in cfuncs:
+        f['field_cls'] = f['cls']
+    for _ in range(100):
+        fields = collections.defaultdict(set)
+        for f in cfuncs:
+            fields[f['field_cls']].add(f['off'])
+        moved = False
+        for f in cfuncs:
+            k = f['field_cls']
+            bs = w.bases(k)
+            if bs and f['off'] < class_end(w, bs[0], fields):
+                f['field_cls'] = bs[0]
+                moved = True
+        if not moved:
+            return
+    raise RuntimeError('template C layout did not settle')
 
 
 def rtti_hierarchy(w, funcs):
@@ -396,12 +486,18 @@ def rtti_hierarchy(w, funcs):
     all its bases)."""
     need = set()
     for f in funcs:
-        if f['template'] == 'B':
+        if f['template'] in ('B', 'C'):
             need.update([f['cls']] + w.bases(f['cls']))
     hsig = {}
     for f in funcs:
-        if f['template'] == 'B':
+        if f['template'] in ('B', 'C'):
             hsig[(f['root'], f['slot'])] = (f['rettype'], f['nargs'])
+    # template-C fields: class -> offset -> functions using it
+    fields = collections.defaultdict(lambda: collections.defaultdict(list))
+    for f in funcs:
+        if f['template'] == 'C':
+            fields[f['field_cls']][f['off']].append(f)
+    flat = {k: set(v) for k, v in fields.items()}
     out = {}
     for k in sorted(need):
         bs = w.bases(k)
@@ -430,6 +526,17 @@ def rtti_hierarchy(w, funcs):
                 lines.append(('virtual %s = 0;' % sig(rt, name, n), 'slot %d: pure' % i))
             else:
                 lines.append(('virtual %s;' % sig(rt, name, n), 'slot %d: %08x' % (i, s)))
+        if fields.get(k):
+            # typed members from template C (rule 16): unknown ranges as int unk_<off>[n]
+            pos = class_start(w, k, flat)
+            for off in sorted(fields[k]):
+                if off > pos:
+                    lines.append(('int %s[%d];' % (field_name(pos), (off - pos) // 4), '+0x%02x unknown' % pos))
+                use = ', '.join('%s vf%02d %s' % ({'get': 'read by', 'set': 'set by', 'setc': 'constant from'}[f['kind']],
+                                                  f['slot'], f['address'])
+                                for f in sorted(fields[k][off], key=lambda f: f['address']))
+                lines.append(('int %s;' % field_name(off), '+0x%02x (%s)' % (off, use)))
+                pos = off + 4
         out[k] = dict(base=base, lines=lines, vtable=w.classes[k]['vtable'], mangled=w.classes[k]['mangled'])
     return out
 
@@ -448,7 +555,7 @@ def cmd_plan():
         print('  %-3s %-62s %4d  %s' % (tpl, why, len(lst), ' '.join(lst[:8]) + (' ...' if len(lst) > 8 else '')))
     # chunks: whole groups, order A2 groups, then B hierarchies, then F; first-fit to CHUNK_SIZE
     groups = collections.OrderedDict()
-    order = {'A2': 0, 'B': 1, 'F': 2}
+    order = {'A': 0, 'A2': 1, 'B': 2, 'C': 3, 'F': 4}
     for f in sorted([f for f in open_ if f['template'] in order],
                     key=lambda f: (order[f['template']], f['group'], f['address'])):
         groups.setdefault((f['template'], f['group']), []).append(f)
@@ -490,7 +597,7 @@ def load_chunk(name):
 def mangled_part(f):
     if f['template'] in ('A', 'A2'):
         return '??_G%s@@' % f['cls']
-    if f['template'] == 'B':
+    if f['template'] in ('B', 'C'):
         return '?vf%02d@%s@@' % (f['slot'], mangle_scope(f['cls']))
     return '?Gen_fn_%s@@' % f['address']
 
@@ -498,7 +605,7 @@ def mangled_part(f):
 def friendly(f):
     if f['template'] in ('A', 'A2'):
         return "%s::`scalar deleting destructor'" % f['cls']
-    if f['template'] == 'B':
+    if f['template'] in ('B', 'C'):
         return '%s::vf%02d' % (f['cls'], f['slot'])
     return 'Gen_fn_%s' % f['address']
 
@@ -507,7 +614,12 @@ def variants(f):
     """Up to MAX_VARIANTS definitions, deterministic (None: emitted by the compiler)."""
     if f['template'] in ('A', 'A2'):
         return [None]
-    body = '{\n}' if f['expr'] is None else '{\n    return %s;\n}' % f['expr']
+    if f['template'] == 'C':
+        fld = field_name(f['off'])
+        body = {'get': 'return %s;' % fld, 'set': '%s = a0;' % fld,
+                'setc': '%s = %s;' % (fld, f['value'])}[f['kind']]
+        return ['%s %s::vf%02d(%s)\n{\n    %s\n}' % (f['rettype'], f['cls'], f['slot'], params(f['nargs']), body)]
+    body ='{\n}' if f['expr'] is None else '{\n    return %s;\n}' % f['expr']
     if f['template'] == 'B':
         return ['%s %s::%s(%s)\n%s' % (f['rettype'], f['cls'], 'vf%02d' % f['slot'], params(f['nargs']), body)]
     cc = '__stdcall ' if f['nargs'] else ''
@@ -558,7 +670,9 @@ def rtti_header(k, info):
     lines = ['// Generated by gen\\gen.py from RTTI: %s (%s), vtable %s%s.' % (
                  k, info['mangled'], info['vtable'] or 'not found', ', base ' + base if base else ', no base classes'),
              '// Slots whose signature is unknown are declared virtual void vfNN(); slots inherited',
-             '// unchanged are not repeated. Members unknown.',
+             '// unchanged are not repeated. ' + (
+                 'Members: only the fields generated getters/setters use.'
+                 if any(not d.startswith('virtual') for d, c in info['lines']) else 'Members unknown.'),
              '#ifndef %s' % g, '#define %s' % g]
     if base:
         lines.append('#include "%s.h"' % hdr_name(base))
@@ -602,10 +716,10 @@ def emit(name, model, chunk, final, w=None):
                 ('// implicit destructor', 'scalar deleting destructor %s (slot %d)' % (f['address'], f['slot'])))
     for (k, base, vt), mem in gen_members.items():
         write(os.path.join(TYPES_GEN, k + '.h'), gen_header(k, base, mem, name, vt))
-    hier = rtti_hierarchy(w, [f for f in model if f['template'] == 'B'])
+    hier = rtti_hierarchy(w, [f for f in model if f['template'] in ('B', 'C')])
     need = set()
     for f in chunk:
-        if f['template'] == 'B':
+        if f['template'] in ('B', 'C'):
             need.update([f['cls']] + w.bases(f['cls']))
     for k in sorted(need):
         write(os.path.join(TYPES, hdr_name(k) + '.h'), rtti_header(k, hier[k]))
@@ -625,7 +739,7 @@ def emit(name, model, chunk, final, w=None):
          '// factories call operator new, and a caller outside /GL makes LTCG drop the stand-in\'s',
          '// eax convention: src/ltcg/batch14_gl.cpp clone slots).']
     incs = sorted({'types/gen/%s.h' % f['cls'] for f in plain if f['template'] in ('A', 'A2')} |
-                  {'types/%s.h' % hdr_name(f['cls']) for f in plain if f['template'] == 'B'})
+                  {'types/%s.h' % hdr_name(f['cls']) for f in plain if f['template'] in ('B', 'C')})
     L += ['#include "%s"' % i for i in incs]
     if any(f['template'] == 'F' for f in plain):
         L.append('#include "gen_fn.h"')
@@ -765,10 +879,10 @@ def cmd_finalize(name):
                     os.remove(p)
     keep_rtti = set()
     for f in ok:
-        if f['template'] == 'B':
+        if f['template'] in ('B', 'C'):
             keep_rtti.update([f['cls']] + w.bases(f['cls']))
     for f in chunk:
-        if f['template'] == 'B':
+        if f['template'] in ('B', 'C'):
             for k in [f['cls']] + w.bases(f['cls']):
                 p = os.path.join(TYPES, hdr_name(k) + '.h')
                 if k not in keep_rtti and os.path.exists(p) and not used_elsewhere(k, name):

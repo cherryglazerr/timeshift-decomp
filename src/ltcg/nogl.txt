@@ -20,3 +20,4 @@ nogl\gen3_stubs.cpp
 nogl\gen4_stubs.cpp
 nogl\gen5_stubs.cpp
 nogl\gen6_stubs.cpp
+nogl\gen11_stubs.cpp
