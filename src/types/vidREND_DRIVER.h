@@ -21,6 +21,44 @@ struct vidREND_DRIVER : rendDRIVER {
     virtual void vf12();                         // slot 12: 007c0f70
     virtual void vf13();                         // slot 13: 0079e100
     virtual int vf14();                          // slot 14: 0079aad0
+    virtual int vf15();                          // slot 15: 0079aae0
+    virtual void vf16();                         // slot 16: 0079aaf0
+    virtual void vf17();                         // slot 17: 0079ab00
+    virtual void vf18(int a0, int a1, int a2, int a3, int a4); // slot 18: 007c2560
+    virtual void vf19();                         // slot 19: 0079a990
+    virtual void vf20();                         // slot 20: 0079a9a0
+    virtual void vf21();                         // slot 21: 0079a9b0
+    virtual void vf22(int a0, int a1, int a2, int a3); // slot 22: 007c0480
+    virtual void vf23(int a0);                   // slot 23: 007c0490
+    virtual void vf24();                         // slot 24: 007c04a0
+    virtual void vf25();                         // slot 25: 007c05e0
+    virtual void vf26(int a0, int a1, int a2, int a3); // slot 26: 0079aac0
+    virtual void vf27();                         // slot 27: 0079e800
+    virtual void vf28();                         // slot 28: 0079e8f0
+    virtual void vf29();                         // slot 29: 0079e910
+    virtual void vf30();                         // slot 30: 007bf530
+    virtual void vf31();                         // slot 31: 007bf450
+    virtual void vf32();                         // slot 32: 007c1780
+    virtual void vf33();                         // slot 33: 00955ba0
+    virtual void vf34();                         // slot 34: 00956180
+    virtual void vf35();                         // slot 35: 0079de70
+    virtual void vf36();                         // slot 36: 007bfb90
+    virtual void vf37();                         // slot 37: 007bfbc0
+    virtual void vf38();                         // slot 38: 0079dee0
+    virtual void vf39();                         // slot 39: 0079dfc0
+    virtual void vf40();                         // slot 40: 0079dfe0
+    virtual void vf41();                         // slot 41: 00956250
+    virtual void vf42();                         // slot 42: 009562a0
+    virtual void vf43(int a0);                   // slot 43: 00955c00
+    virtual void vf44();                         // slot 44: 00957d60
+    virtual void vf45();                         // slot 45: 00956fe0
+    virtual void vf46();                         // slot 46: 009561a0
+    virtual void vf47(int a0);                   // slot 47: 00955c60
+    virtual void vf48();                         // slot 48: 00956220
+    virtual void vf49();                         // slot 49: 00955c70
+    virtual void vf50() = 0;                     // slot 50: pure
+    virtual void vf51();                         // slot 51: 0079ab10
+    virtual void vf52();                         // slot 52: 0079ab20
 };
 
 #endif

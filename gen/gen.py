@@ -384,6 +384,11 @@ def build_model(w):
         if len(roots) != 1 or len(slots_) != 1:
             skipped[(tpl, 'owner class or slot ambiguous')].append('%08x' % a)
             return None
+        if len(w.refs.get(a, [])) > len(own) and '%08x' % a not in w.genlog:
+            # each owner's vtable refers to it once; any further .rdata reference is a table of
+            # another class (not checked before gen12, so earlier runs are left as they are)
+            skipped[(tpl, 'also in a non-RTTI vtable (multi-vtable slot)')].append('%08x' % a)
+            return None
         k = roots[0]
         chain = [k] + w.bases(k)
         hand = [c2 for c2 in chain if re.sub(r'<.*', '', ns_split(c2)[1]) in w.decl]
