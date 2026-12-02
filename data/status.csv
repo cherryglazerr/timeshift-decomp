@@ -205,7 +205,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 0040e860,4981,FUN_0040e860,saber,unstarted,,,align16
 0040fbe0,667,FUN_0040fbe0,saber,unstarted,,,
 0040fe80,1089,FUN_0040fe80,saber,unstarted,,,unaff_EDI+align8
-004102e0,161,FUN_004102e0,saber,unstarted,,,
+004102e0,161,FUN_004102e0,saber,matched,Gen_00d72f78::vf150,,
 00410630,607,FUN_00410630,saber,unstarted,,,
 00410890,150,FUN_00410890,saber,unstarted,,,in_EAX+unaff_ESI
 00410970,340,FUN_00410970,saber,unstarted,,,unaff_ESI
@@ -12189,7 +12189,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 0076fb50,169,FUN_0076fb50,saber,unstarted,,,in_EAX
 0076fc70,17,FUN_0076fc70,saber,unstarted,,,
 0076fc90,55,FUN_0076fc90,saber,unstarted,,,
-0076fcd0,245,FUN_0076fcd0,saber,unstarted,,,
+0076fcd0,245,FUN_0076fcd0,saber,matched,vidDRIVER::vf08,,
 0076fdd0,293,FUN_0076fdd0,saber,unstarted,,,align8
 0076ff00,73,FUN_0076ff00,saber,unstarted,,,
 0076ff50,101,FUN_0076ff50,saber,unstarted,,,
@@ -12558,10 +12558,10 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 00784950,224,FUN_00784950,saber,unstarted,,,
 00784a30,74,FUN_00784a30,saber,unstarted,,,in_EAX
 00784a80,67,FUN_00784a80,saber,unstarted,,,in_EAX
-00784ad0,161,FUN_00784ad0,saber,unstarted,,,
+00784ad0,161,FUN_00784ad0,saber,matched,netDRV_GAMESPY::vf87,,
 00784b80,190,FUN_00784b80,saber,unstarted,,,
 00784c40,557,FUN_00784c40,saber,unstarted,,,
-00784e70,226,FUN_00784e70,saber,unstarted,,,
+00784e70,226,FUN_00784e70,saber,ltcg,,batch15: calls 007825c0 with its buffer in edi (LTCG register convention); not attempted,
 00784f60,47,FUN_00784f60,saber,unstarted,,,
 00784f90,61,FUN_00784f90,saber,unstarted,,,
 00785060,394,FUN_00785060,saber,unstarted,,,
@@ -12983,7 +12983,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 0079bc70,21,FUN_0079bc70,saber,unstarted,,,
 0079bc90,13,FUN_0079bc90,saber,unstarted,,,
 0079bca0,5,thunk_FUN_007c2b10,saber,unstarted,,,
-0079bcb0,180,FUN_0079bcb0,saber,unstarted,,,
+0079bcb0,180,FUN_0079bcb0,saber,matched,d3dDRIVER::vf21,,
 0079bd70,80,FUN_0079bd70,saber,unstarted,,,
 0079bdc0,33,FUN_0079bdc0,saber,unstarted,,,
 0079bdf0,3,FUN_0079bdf0,saber,matched,d3dDRIVER::vf28,,
@@ -12995,7 +12995,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 0079c200,446,FUN_0079c200,saber,unstarted,,,
 0079c3c0,628,FUN_0079c3c0,saber,unstarted,,,
 0079c640,482,FUN_0079c640,saber,unstarted,,,
-0079c830,161,FUN_0079c830,saber,unstarted,,,
+0079c830,161,FUN_0079c830,saber,matched,d3dDRIVER::vf37,,
 0079c8e0,431,FUN_0079c8e0,saber,unstarted,,,unaff_ESI
 0079ca90,513,FUN_0079ca90,saber,unstarted,,,
 0079ccb0,436,FUN_0079ccb0,saber,unstarted,,,
@@ -13435,7 +13435,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 007b2fe0,13,FUN_007b2fe0,saber,unstarted,,,
 007b2ff0,30,FUN_007b2ff0,saber,unstarted,,,
 007b3010,71,FUN_007b3010,saber,unstarted,,,
-007b3060,269,FUN_007b3060,saber,unstarted,,,
+007b3060,269,FUN_007b3060,saber,near,netDRV_GAMESPY_TRANSPORT::vf13,batch15: identical except that cl saves ebx inside the main path where the game saves it in the prologue; NetJoinMsg size 92 inferred from the /GS frame,
 007b3170,24,FUN_007b3170,saber,unstarted,,,
 007b3190,20,FUN_007b3190,saber,unstarted,,,
 007b31b0,10,FUN_007b31b0,saber,unstarted,,,
@@ -13451,7 +13451,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 007b34d0,66,FUN_007b34d0,saber,unstarted,,,
 007b3520,13,FUN_007b3520,saber,unstarted,,,
 007b3530,32,FUN_007b3530,saber,unstarted,,,
-007b3550,196,FUN_007b3550,saber,unstarted,,,
+007b3550,196,FUN_007b3550,saber,matched,netDRV_GAMESPY_TRANSPORT::vf38,,
 007b3620,13,FUN_007b3620,saber,unstarted,,,
 007b3630,30,FUN_007b3630,saber,unstarted,,,
 007b3650,73,FUN_007b3650,saber,unstarted,,,
@@ -13673,8 +13673,8 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 007c2ca0,185,FUN_007c2ca0,saber,unstarted,,,
 007c2d70,493,FUN_007c2d70,saber,unstarted,,,
 007c2f60,71,FUN_007c2f60,saber,unstarted,,,
-007c2fd0,228,FUN_007c2fd0,saber,unstarted,,,
-007c30c0,191,FUN_007c30c0,saber,unstarted,,,
+007c2fd0,228,FUN_007c2fd0,saber,matched,d3dVBUF_MNG::vf03,,
+007c30c0,191,FUN_007c30c0,saber,matched,d3dVBUF_MNG::vf05,,
 007c3180,104,FUN_007c3180,saber,unstarted,,,unaff_EDI
 007c31f0,51,FUN_007c31f0,saber,unstarted,,,
 007c3230,5,FUN_007c3230,saber,matched,d3dVBUF_MNG::vf07,,
@@ -13683,7 +13683,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 007c32c0,35,FUN_007c32c0,saber,unstarted,,,align16
 007c32f0,32,FUN_007c32f0,saber,unstarted,,,align16
 007c3310,21,FUN_007c3310,saber,unstarted,,,align16
-007c33b0,189,FUN_007c33b0,saber,unstarted,,,
+007c33b0,189,FUN_007c33b0,saber,matched,d3dDRIVER::vf62,,
 007c3470,72,FUN_007c3470,saber,unstarted,,,
 007c34c0,54,FUN_007c34c0,saber,unstarted,,,
 007c3500,54,FUN_007c3500,saber,unstarted,,,
@@ -13694,13 +13694,13 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 007c3850,279,FUN_007c3850,saber,unstarted,,,align16
 007c3970,531,FUN_007c3970,saber,matched,FlushShaderConstants,,
 007c3b90,139,FUN_007c3b90,saber,unstarted,,,
-007c3c20,153,FUN_007c3c20,saber,unstarted,,,
+007c3c20,153,FUN_007c3c20,saber,matched,d3dDRIVER::vf55,,
 007c3cc0,48,FUN_007c3cc0,saber,unstarted,,,
 007c3cf0,103,FUN_007c3cf0,saber,unstarted,,,
 007c3d60,63,FUN_007c3d60,saber,unstarted,,,
 007c3da0,49,FUN_007c3da0,saber,unstarted,,,
 007c3de0,302,FUN_007c3de0,saber,unstarted,,,align8
-007c3f10,310,FUN_007c3f10,saber,unstarted,,,
+007c3f10,310,FUN_007c3f10,saber,near,d3dDRIVER::vf61,"batch15: identical except g_renderer in edx instead of eax in the ZENABLE=0 block (+1 byte); helper as inline function, macro or g_rsValue compare give the same code",
 007c4050,2118,FUN_007c4050,saber,unstarted,,,
 007c4900,1221,FUN_007c4900,saber,unstarted,,,
 007c4dd0,1055,FUN_007c4dd0,saber,unstarted,,,
@@ -13713,7 +13713,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 007c5ce0,24,FUN_007c5ce0,saber,unstarted,,,
 007c5d40,28,FUN_007c5d40,saber,unstarted,,,
 007c5d60,95,FUN_007c5d60,saber,unstarted,,,
-007c5dc0,240,FUN_007c5dc0,saber,unstarted,,,
+007c5dc0,240,FUN_007c5dc0,saber,near,txmD3D_TEX::vf17,"batch15: identical up to the size rounding; the game keeps h in ebp and reloads w, ours the reverse (+5 bytes); pointer locals and a positive end block change nothing",
 007c5eb0,346,FUN_007c5eb0,saber,unstarted,,,unaff_ESI
 007c6010,63,FUN_007c6010,saber,unstarted,,,unaff_ESI
 007c6050,1414,FUN_007c6050,saber,unstarted,,,
@@ -13735,7 +13735,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 007c7540,89,FUN_007c7540,saber,unstarted,,,
 007c75a0,42,FUN_007c75a0,saber,unstarted,,,
 007c75d0,20,FUN_007c75d0,saber,unstarted,,,
-007c75f0,189,FUN_007c75f0,saber,unstarted,,,
+007c75f0,189,FUN_007c75f0,saber,ltcg,,batch15: calls 007a1940 with arguments in eax/ecx (LTCG register convention); not attempted,
 007c76b0,321,FUN_007c76b0,saber,unstarted,,,
 007c7800,72,FUN_007c7800,saber,unstarted,,,
 007c7850,344,FUN_007c7850,saber,unstarted,,,align8
@@ -13824,7 +13824,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 007cabb0,67,FUN_007cabb0,saber,unstarted,,,
 007cac00,127,FUN_007cac00,saber,unstarted,,,
 007cac80,77,FUN_007cac80,saber,unstarted,,,
-007cacd0,167,FUN_007cacd0,saber,unstarted,,,
+007cacd0,167,FUN_007cacd0,saber,near,vidODQ_TREE_LEAF_TEX::vf01,"batch15: inlined vidSTREAM_TABLE::At(0) clamp is setge/sub/and in the game, cmov (SSE) or a branch (no SSE) in ours: the batch8 vidPASS::vf01 wall",
 007cad80,120,FUN_007cad80,saber,unstarted,,,
 007cae00,50,FUN_007cae00,saber,unstarted,,,
 007cae40,410,FUN_007cae40,saber,unstarted,,,align8
@@ -20192,7 +20192,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 00953100,47,FUN_00953100,saber,unstarted,,,
 00953290,140,FUN_00953290,saber,unstarted,,,
 00953320,214,FUN_00953320,saber,unstarted,,,align16
-00953400,232,FUN_00953400,saber,unstarted,,,
+00953400,232,FUN_00953400,saber,matched,Gen_00dad958::vf11,,
 009536a0,60,FUN_009536a0,saber,unstarted,,,
 009536e0,19,FUN_009536e0,saber,unstarted,,,
 00953930,173,FUN_00953930,saber,unstarted,,,
@@ -20955,7 +20955,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 00981c60,134,FUN_00981c60,saber,unstarted,,,
 00981d80,135,FUN_00981d80,saber,unstarted,,,
 00981e10,85,FUN_00981e10,saber,unstarted,,,
-00981fb0,325,FUN_00981fb0,saber,unstarted,,,
+00981fb0,325,FUN_00981fb0,saber,matched,Gen_0095e780::vf34,,
 00982100,24,FUN_00982100,saber,unstarted,,,
 00982120,84,FUN_00982120,saber,unstarted,,,
 00982180,133,FUN_00982180,saber,unstarted,,,
@@ -21323,7 +21323,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 00994170,54,FUN_00994170,saber,unstarted,,,
 009941f0,70,FUN_009941f0,saber,unstarted,,,
 00994320,131,FUN_00994320,saber,unstarted,,,
-009943b0,218,FUN_009943b0,saber,unstarted,,,
+009943b0,218,FUN_009943b0,saber,matched,Gen_00d1fd0c::vf01,,
 00994490,75,FUN_00994490,saber,unstarted,,,
 00994610,243,FUN_00994610,saber,unstarted,,,
 00994770,677,FUN_00994770,saber,unstarted,,,unaff_ESI+unaff_EDI

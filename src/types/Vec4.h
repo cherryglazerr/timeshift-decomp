@@ -1,0 +1,11 @@
+#ifndef TYPES_VEC4_H
+#define TYPES_VEC4_H
+
+// Four floats (16 bytes), e.g. the (0, 0, 0, 1) default of LookupSlot.
+struct Vec4 {
+    float x, y, z, w;
+    Vec4() {}
+    Vec4(float ax, float ay, float az, float aw) : x(ax), y(ay), z(az), w(aw) {}
+};
+
+#endif

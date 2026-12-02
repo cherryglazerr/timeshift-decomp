@@ -6,6 +6,7 @@
 #include "Gen_009937d0.h"
 
 struct Gen_00d1fd0c : Gen_009937d0 {
+    virtual int vf01(DataValue *a, DataValue *b);   // slot 1: 009943b0 (compare two lists)
     // implicit destructor; scalar deleting destructor 0098e570 (slot 3)
 };
 

@@ -4,9 +4,14 @@
 #ifndef TYPES_GEN_00DAD958_H
 #define TYPES_GEN_00DAD958_H
 #include "Gen_0099eee0.h"
+#include "../ProxWorld.h"
+#include "../ProxObj.h"
 
 struct Gen_00dad958 : Gen_0099eee0 {
     // implicit destructor; scalar deleting destructor 006c6aa0 (slot 0)
+    virtual int vf11(int idx, ProxObj *o);   // slot 11: 00953400 (object within entry idx's radius)
+    int unk_04[37];                          // +0x04 unknown
+    ProxWorld *world;                        // +0x98
 };
 
 #endif

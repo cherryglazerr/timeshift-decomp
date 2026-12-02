@@ -1,5 +1,6 @@
 #ifndef TYPES_ODQMESHDATA_H
 #define TYPES_ODQMESHDATA_H
+#include "vidSTREAM_TABLE.h"
 
 // Vertex stream ids into OdqMeshData::streams (vidODQ_* slot 1).
 enum {
@@ -11,7 +12,8 @@ enum {
 
 // Mesh data the vidODQ_* queries read (through StampArg::mesh->data).
 struct OdqMeshData {
-    int unk_00[7];
+    vidSTREAM_TABLE *streamTable;               // +0x00 (as vidVERTEX_LAYOUT::streams)
+    int unk_04[6];
     void *streams[ODQ_STREAM_COUNT];            // +0x1c
     unsigned char dynVert : 1;                  // +0x6c bit 0 (vidODQ_VERT 007acd20)
     unsigned char dynNorm : 1;                  // +0x6c bit 1 (vidODQ_NORM 007ace90)
