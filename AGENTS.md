@@ -103,6 +103,21 @@ Paths are set in `config.ini`.
 
 Ghidra output is exported to `decomp_dir` (config.ini, outside the repo, NEVER commit it: it is derived from the game). One file per function, `00463880.txt`.
 
+## brief.py: start every function with a brief
+
+`python tools\brief.py ADDR` (draft in `scratch\brief.py` until it is installed) prints about 150 lines or less, read-only, from any current directory. Batch prompts start each function with it.
+
+- **header**: the status.csv row; `build:` plain obj or LTCG with the reason (Ghidra signs, registers read on entry, `mov eax,X / call 007f5290`, `and esp,-8`); `neighbour flags:` the recorded flags of the 3 matched functions nearest by address.
+- **class / name hints**: RTTI class and slot, or the vtable reached from its .rdata references (RTTI or data/genclasses.csv), with bases and headers (generated or hand-written); strings it references that look like function or class names (`A::B`, `Name()`, a known class name).
+- **disassembly**: the original, with calls, imports, named globals, stored vtables and virtual-call slots annotated.
+- **this**: field table for `this` (ecx on entry, or the register an LTCG caller uses): offset, width, R/W/A (A = address taken), type hint, member name from the headers' `// +0xNN` comments or `unknown`; virtual calls with slot numbers, on this and on other objects (`g_renderer+0x88c slot 57`).
+- **globals**: address, name (relocation rows of matched functions in data/symbols.csv, kinds data and dir32, a dir32 name only when the identifier is in that function's source), width, access, type or string literal.
+- **callees**: signature from our matched sources or symbols.csv (undname); for callees without one: stack arguments and who pops them, registers set before the call and read by the callee on entry (thiscall or an LTCG register convention), how the return value is used, its first 8 instructions.
+- **linked types**: own class and bases, vtables it stores, classes of its callees: header, matched methods (name, file:line), source of at most 2.
+- **nearest**: up to 3 matched functions ranked by shared callees and globals (weighted by rarity), shared class or vtable, address within 16 KB, shape as a minor term, each with a one-line why and its source; it says so when nothing is related.
+
+Feature cache: `C:\timeshift-work\brief_cache.json` (the folder above build_dir; rebuilt when verified.csv or symbols.csv changes, about 1 s). Register tracking follows forward branches, not loops.
+
 ## Recognising whole-program (LTCG) functions: skip them, set status `ltcg`
 
 - Ghidra shows `in_EAX`, `in_EDX`, `unaff_ESI`, `unaff_EDI`, `unaff_EBX`.
