@@ -13,7 +13,8 @@ struct IDirect3DDevice9 {
     VPAD10(b) VPAD10(c) VPAD1(d0) VPAD1(d1) VPAD1(d2) VPAD1(d3)
     virtual long __stdcall StretchRect(IDirect3DSurface9 *src, const void *srcRect, IDirect3DSurface9 *dst,
                                        const void *dstRect, int filter);                        // slot 34
-    VPAD1(e0) VPAD1(e1) VPAD1(e2) VPAD1(e3) VPAD1(e4) VPAD1(e5)
+    VPAD1(e0) VPAD1(e1) VPAD1(e2) VPAD1(e3) VPAD1(e4)
+    virtual long __stdcall GetDepthStencilSurface(IDirect3DSurface9 **surface);                 // slot 40
     virtual long __stdcall BeginScene();                                                        // slot 41
     VPAD10(f) VPAD1(g0) VPAD1(g1) VPAD1(g2) VPAD1(g3) VPAD1(g4)
     virtual long __stdcall SetRenderState(int state, unsigned long value);                      // slot 57

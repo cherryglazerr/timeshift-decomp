@@ -1,5 +1,5 @@
 // Saber's C-style heap wrappers (007e4620-007e4710, next to the global operator new /
-// delete wrappers at 007e45a0-007e4610). Only the free is declared so far.
+// delete wrappers at 007e45a0-007e4610).
 // apFree is a PLACEHOLDER name: the real name is unknown. It is the C-style free at
 // 007e4700 (`mov eax,[esp+4] / jmp 007f5290`), paired with the malloc 007e4620 and the
 // realloc 007e4680; it is not operator delete (007e45e0) or operator delete[] (007e45f0).
@@ -7,5 +7,8 @@
 #define AP_ALLOC_H
 
 void __cdecl apFree(void *p);                   // 007e4700
+// 007e4620, PLACEHOLDER name: size 0 becomes 1. Callers push two more zeros (probably a
+// source file and line in debug builds); the body reads only the size.
+void *__cdecl apMalloc(unsigned int size, const char *file, int line);
 
 #endif

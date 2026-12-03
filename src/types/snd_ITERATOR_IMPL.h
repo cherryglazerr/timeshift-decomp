@@ -1,6 +1,7 @@
 #ifndef TYPES_SND_ITERATOR_IMPL_H
 #define TYPES_SND_ITERATOR_IMPL_H
 #include "SndInfoEntry.h"
+#include "SndInfo.h"
 #include "SndPlaying.h"
 
 namespace snd {
@@ -13,7 +14,7 @@ class ITERATOR_IMPL {
 public:
     virtual void vf00() = 0;                    // slot 0: advance
     virtual bool vf01() = 0;                    // slot 1: true at the end
-    virtual bool GetInfo(int a) = 0;            // slot 2
+    virtual bool GetInfo(SndInfo *info) = 0;            // slot 2
     virtual SndInfoEntry *vf03() = 0;           // slot 3
     virtual ITERATOR_IMPL *vf04() = 0;          // slot 4: clone
     virtual SndPlaying *vf05() = 0;             // slot 5

@@ -22,8 +22,6 @@ void Range::Write(const void *, int size, int align) { g_b14Sink = size + align;
 int Range::WriteString(const char *s) { return s != 0; }
 void StampArg::FillNormals(void *dst) { g_b14Sink = dst != 0; }
 
-bool snd::INFO_ITERATOR_IMPL::GetInfo(int a) { return a == g_b14Sink; }
-
 void apLOG_CON_CB::vf01() { g_b14Sink = 1401; }
 void apLOG_CON_CB::vf02() { g_b14Sink = 1402; }
 

@@ -17,6 +17,7 @@ void snd::BUFFER_FMOD::Prepare() { channel = 1; }                        // 0077
 void snd::BUFFER_FMOD::Advance(float dt) { panLevel = dt; }              // 00776cd0
 
 extern "C" int __stdcall fmod_00a4c730(int channel, int a, int b, snd_FMOD_INFO *info) { info->time = a + b; return channel; }
+extern "C" int __stdcall fmod_00a4c880(int sound, int what, unsigned int *value, int d) { *value = what + d; return sound; }
 extern "C" int __stdcall fmod_00a4c760(int channel) { return channel; }
 extern "C" int __stdcall fmod_00a4c790(int channel, int a) { return channel + a; }
 extern "C" int __stdcall fmod_00a4c9a0(int channel, float volume) { return channel + (int)volume; }

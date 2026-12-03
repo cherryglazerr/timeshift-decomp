@@ -177,16 +177,16 @@ void Gen_0095e780::vf14() { g_batch15Sink = 1014; }
 void Gen_0095e780::vf15() { g_batch15Sink = 1015; }
 void Gen_0095e780::vf16() { g_batch15Sink = 1016; }
 void Gen_0095e780::vf17() { g_batch15Sink = 1017; }
-void Gen_0095e780::vf18() { g_batch15Sink = 1018; }
-void Gen_0095e780::vf19() { g_batch15Sink = 1019; }
+int Gen_0095e780::vf18() { return 1018; }
+void Gen_0095e780::vf19(int kind, LookupOut *) { g_batch15Sink = 1019 + kind; }
 void Gen_0095e780::vf20() { g_batch15Sink = 1020; }
 void Gen_0095e780::vf21() { g_batch15Sink = 1021; }
 void Gen_0095e780::vf22() { g_batch15Sink = 1022; }
-void Gen_0095e780::vf23() { g_batch15Sink = 1023; }
+void Gen_0095e780::vf23(int arg, LookupOut *, BlendPose *) { g_batch15Sink = 1023 + arg; }
 void Gen_0095e780::vf24() { g_batch15Sink = 1024; }
 void Gen_0095e780::vf25() { g_batch15Sink = 1025; }
 void Gen_0095e780::vf26() { g_batch15Sink = 1026; }
-void Gen_0095e780::vf27() { g_batch15Sink = 1027; }
+int Gen_0095e780::vf27(int arg, BlendPose *) { return 1027 + arg; }
 void Gen_0095e780::vf28() { g_batch15Sink = 1028; }
 void Gen_0095e780::vf29() { g_batch15Sink = 1029; }
 void Gen_0095e780::vf30() { g_batch15Sink = 1030; }

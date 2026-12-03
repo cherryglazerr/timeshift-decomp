@@ -11,7 +11,7 @@ class INFO_ITERATOR_IMPL : public ITERATOR_IMPL {
 public:
     virtual void vf00();                        // 00787de0
     virtual bool vf01();                        // 00787e00
-    virtual bool GetInfo(int a);                // 0078c610
+    virtual bool GetInfo(SndInfo *info);              // 0078c610
     virtual SndInfoEntry *vf03();               // 00787e20
     virtual ITERATOR_IMPL *vf04();              // 00787e50
     virtual SndPlaying *vf05();                 // 00787e40

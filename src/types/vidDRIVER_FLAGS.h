@@ -13,7 +13,9 @@ struct vidDRIVER_FLAGS {
     bool Bit8() const { return (bits >> 8) & 1; }
     bool Bit9() const { return (bits >> 9) & 1; }
     bool Bit25() const { return (bits >> 25) & 1; }
+    bool Bit30() const { return (bits >> 30) & 1; }      // d3dDRIVER::vf02: depth textures wanted
     void Set(unsigned int mask) { bits |= mask; }
+    void Clear(unsigned int mask) { bits &= ~mask; }
 };
 
 #endif

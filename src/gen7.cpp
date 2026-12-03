@@ -77,7 +77,7 @@ void m3dCAPSULE::vf12(int a0)
 }
 
 // @match 00631a80 5 ?vf13@m3dCAPSULE@@ m3dCAPSULE::vf13
-int m3dCAPSULE::vf13(int a0, int a1)
+int m3dCAPSULE::vf13(const Vec3 *a, const Vec3 *b)
 {
     return 0;
 }

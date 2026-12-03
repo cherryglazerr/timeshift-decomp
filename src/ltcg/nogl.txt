@@ -22,3 +22,4 @@ nogl\gen5_stubs.cpp
 nogl\gen6_stubs.cpp
 nogl\gen11_stubs.cpp
 nogl\batch15_stubs.cpp
+nogl\batch16_stubs.cpp

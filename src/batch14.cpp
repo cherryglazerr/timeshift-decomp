@@ -42,7 +42,7 @@ bool PLAYING_ITERATOR_IMPL::vf01()
 }
 
 // @match 00787f10 5 ?GetInfo@PLAYING_ITERATOR_IMPL@snd@@ snd::PLAYING_ITERATOR_IMPL::GetInfo
-bool PLAYING_ITERATOR_IMPL::GetInfo(int)
+bool PLAYING_ITERATOR_IMPL::GetInfo(SndInfo *)
 {
     return false;
 }

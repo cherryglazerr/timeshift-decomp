@@ -11,6 +11,8 @@
 #include "../types/Mat3.h"
 #include "../types/HeadingCtl.h"
 #include "../types/harness/SseRoots.h"
+#include "../types/gen/Gen_00d9bcb8.h"
+#include "../placement_new.h"
 
 
 // ---------------------------------------------------------------------------
@@ -114,6 +116,20 @@ void HeadingCtl::SetHeading(float h)
     }
 }
 
+// ---------------------------------------------------------------------------
+// 00571790 (batch16): constructor of the class with vtable 00d9bcb8 (this in eax).
+
+// @match 00571790 170 ??0Gen_00d9bcb8@@ Gen_00d9bcb8::Gen_00d9bcb8
+Gen_00d9bcb8::Gen_00d9bcb8()
+    : unk_04(0), unk_08(0.0f, 0.0f, 0.0f), unk_2c(0), unk_40(0), unk_294(1.0f, 0.0f, 0.0f), unk_2a4(0),
+      unk_2a8(g_baseDir), unk_2b4(0), unk_2b8(0), unk_2bc(0), unk_2c0(0), unk_2c4(0), unk_2c8(0)
+{
+    for (int i = 0; i < 4; i++) {
+        unk_30[i] = 0;
+        unk_18[i] = 0;
+    }
+}
+
 // ---- definitions the link needs (not part of the comparison) ----
 
 NetStatus *g_netStatus;
@@ -131,7 +147,11 @@ void SseRoots::Go()
 typedef void (SseRoots::*FnSseRoots)();
 volatile FnSseRoots g_rootSse = &SseRoots::Go;
 
+void *volatile g_gen00d9bcb8Buf[2];
+
 void LTCG_ROOTS_batch3_sse()
 {
     (((SseRoots *)0)->*g_rootSse)();
+    new (g_gen00d9bcb8Buf[0]) Gen_00d9bcb8;
+    new (g_gen00d9bcb8Buf[1]) Gen_00d9bcb8;
 }

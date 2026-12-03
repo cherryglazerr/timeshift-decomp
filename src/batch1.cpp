@@ -39,6 +39,25 @@ double Random::Next()
 }
 
 // ---------------------------------------------------------------------------
+// 006233b0 (batch16): a uniform point in a triangle as two barycentric weights; pairs past
+// the diagonal are folded back (Next inlined twice, as in the game's module).
+
+// @match 006233b0 173 ?NextBarycentric@Random@@ Random::NextBarycentric
+void Random::NextBarycentric(float *a, float *b)
+{
+    float v;
+    float u = (float)Next();
+    v = (float)Next();
+    if (1.0f >= u + v) {
+        *a = u;
+        *b = v;
+    } else {
+        *a = 1.0f - v;
+        *b = 1.0f - u;
+    }
+}
+
+// ---------------------------------------------------------------------------
 // 00768390: look up a slot's record index and return a value from that record's entity.
 
 // @match 00768390 40 ?GetSlotValue@SlotTable@@ SlotTable::GetSlotValue

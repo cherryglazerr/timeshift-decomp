@@ -8,6 +8,9 @@ void Gen_fn_004a7b10();                          // 004a7b10
 void Gen_fn_005e46d0();                          // 005e46d0
 void Gen_fn_005e4ae0();                          // 005e4ae0
 int Gen_fn_0064a5c0();                           // 0064a5c0
+struct Vec3;
+// 006322e0 (batch16): two points and an array of 8 box corners; __fastcall (a in ecx, b in edx)
+int __fastcall Gen_fn_006322e0(const Vec3 *a, const Vec3 *b, const Vec3 *corners);
 void Gen_fn_0066e580();                          // 0066e580
 void Gen_fn_007d1200();                          // 007d1200
 void Gen_fn_007e98d0();                          // 007e98d0

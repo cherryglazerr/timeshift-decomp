@@ -4,7 +4,7 @@
 // Row table reached from P (00463880).
 struct Q {
     int unk_00[7];
-    int *rows[1];                               // +0x1c
+    int *rows[20];                              // +0x1c (rows[3] freed by L::ReleaseData)
 };
 
 #endif

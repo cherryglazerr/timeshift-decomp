@@ -33,7 +33,7 @@ struct vidDRIVER {
     virtual void vf19();                         // slot 19: 0076f660
     virtual void vf20();                         // slot 20: 0076f670
     virtual void vf21();                         // slot 21: 007701d0
-    virtual void vf22();                         // slot 22: 00770210
+    virtual void vf22();                         // slot 22: 00770210 (end a frame)
     virtual void vf23(int a0);                   // slot 23: 00770120
     virtual void vf24() = 0;                     // slot 24: pure
     virtual void vf25() = 0;                     // slot 25: pure
@@ -46,7 +46,7 @@ struct vidDRIVER {
     virtual void vf32();                         // slot 32: 007702d0
     virtual void vf33();                         // slot 33: 007702e0
     virtual void vf34();                         // slot 34: 0076fff0
-    virtual void vf35() = 0;                     // slot 35: pure
+    virtual void vf35(int x, int y, int w, int h, float minZ, float maxZ) = 0;   // slot 35: pure (viewport)
     virtual void vf36() = 0;                     // slot 36: pure
     virtual int vf37(txmD3D_TEX *dst, txmD3D_TEX *src) = 0;   // slot 37: pure (d3dDRIVER: StretchRect)
     virtual void vf38() = 0;                     // slot 38: pure
@@ -58,8 +58,8 @@ struct vidDRIVER {
     virtual void vf44() = 0;                     // slot 44: pure
     virtual void vf45() = 0;                     // slot 45: pure
     virtual void vf46() = 0;                     // slot 46: pure
-    virtual void vf47() = 0;                     // slot 47: pure
-    virtual void vf48() = 0;                     // slot 48: pure
+    virtual void vf47(int a) = 0;                // slot 47: pure
+    virtual void vf48(int a, int b) = 0;         // slot 48: pure
     virtual void vf49() = 0;                     // slot 49: pure
     virtual void vf50();                         // slot 50: 0076f710
     virtual void vf51() = 0;                     // slot 51: pure

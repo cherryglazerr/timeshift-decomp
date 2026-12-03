@@ -11,7 +11,7 @@ class PLAYING_ITERATOR_IMPL : public ITERATOR_IMPL {
 public:
     virtual void vf00();                        // 00787ef0
     virtual bool vf01();                        // 00787f00
-    virtual bool GetInfo(int a);                // 00787f10
+    virtual bool GetInfo(SndInfo *info);              // 00787f10
     virtual SndInfoEntry *vf03();               // 00787f20
     virtual ITERATOR_IMPL *vf04();              // 00787f40
     virtual SndPlaying *vf05();                 // 00787f30

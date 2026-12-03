@@ -1,20 +1,27 @@
 #ifndef TYPES_VIDRENDERER_H
 #define TYPES_VIDRENDERER_H
 #include "../vpad.h"
+#include "txmTEXTURE.h"
+#include "vidBIND_MODE.h"
 
 // The renderer at 010363ec (batch5c.cpp SeekKeyFrame tests it). Name
 // unknown; only the slots and fields the passes use.
 class vidRENDERER {
 public:
-    VPAD10(a) VPAD10(b) VPAD10(c) VPAD10(d) VPAD1(e0) VPAD1(e1) VPAD1(e2)
+    VPAD10(a) VPAD10(b) VPAD10(c) VPAD1(d0) VPAD1(d1) VPAD1(d2) VPAD1(d3)
+    virtual void vf34(int stage, txmTEXTURE *tex, vidBIND_MODE mode);         // slot 34 (+0x88; d3dDRIVER::vf02)
+    VPAD1(d5) VPAD1(d6) VPAD1(d7) VPAD1(d8) VPAD1(d9) VPAD1(e0) VPAD1(e1) VPAD1(e2)
     virtual void SetVSConsts(int start, const float *data, int count);     // slot 43 (+0xac)
     virtual void *Alloc(int size, int align);                               // slot 44 (+0xb0)
     virtual void vf45();
     virtual void vf46();                                                    // slot 46 (+0xb8)
+    VPAD10(f) VPAD1(g0) VPAD1(g1) VPAD1(g2) VPAD1(g3) VPAD1(g4)
+    virtual void vf62(int stage, int a);                                    // slot 62 (+0xf8; vidDRIVER::vf22 clears 16 stages)
 
     int unk_04[155];                            // +0x04
     int unk_270;                                // +0x270
     int unk_274;                                // +0x274
+    unsigned int caps;                          // +0x278 (bit 0x200: low-res depth texture without format, d3dDRIVER::vf02)
 };
 
 #endif

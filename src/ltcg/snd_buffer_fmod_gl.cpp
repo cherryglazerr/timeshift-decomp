@@ -3,20 +3,25 @@
 // the constant 1 differently from the game. Every method first checks the calling thread
 // (SND_CHECK_THREAD). The FMOD entry points are the game's FMOD build (middleware),
 // named by address; stand-ins in nogl/snd_stubs.cpp.
+// @flags /O2 /Ob1 /Oy /GS /Gy /arch:SSE /fp:fast
 #include "../types/snd_BUFFER_FMOD.h"
 #include "../types/snd_SYSTEM.h"
 #include "../types/snd_BANK.h"
 #include "../types/snd_FMOD_INFO.h"
 #include "../types/snd_FMOD_VECTOR.h"
+#include "../types/snd_SYSTEM_FMOD.h"
+#include "../types/snd_INFO_ITERATOR_IMPL.h"
 #include "../win32_api.h"
 
 extern snd::SYSTEM *g_sndSystem;                // 0107f8b8
 extern DWORD g_sndThread;                       // 0107f8e4
 extern snd_BANK *g_sndBank;                     // 0107f8e8
+extern Vec3 g_baseDir;                          // 01095f64
 
 void SndWarning(const char *fmt, ...);          // 007e9710
 
 extern "C" int __stdcall fmod_00a4c730(int channel, int a, int b, snd_FMOD_INFO *info);
+extern "C" int __stdcall fmod_00a4c880(int sound, int what, unsigned int *value, int d);
 extern "C" int __stdcall fmod_00a4c760(int channel);
 extern "C" int __stdcall fmod_00a4c790(int channel, int a);
 extern "C" int __stdcall fmod_00a4c9a0(int channel, float volume);
@@ -282,13 +287,115 @@ BUFFER_FMOD::~BUFFER_FMOD()
 }
 
 // ---------------------------------------------------------------------------
+// snd::SYSTEM_FMOD (batch16): the listener. Same module as BUFFER_FMOD (thread check, warning).
+
+namespace snd {
+
+// @match 0078c0e0 327 ?SetListener@SYSTEM_FMOD@snd@@ snd::SYSTEM_FMOD::SetListener
+void SYSTEM_FMOD::SetListener(Vec3 pos, Vec3 vel, Vec3 fwd, Vec3 up)
+{
+    if (!(flags & 1))
+        return;
+    SND_CHECK_THREAD(;)
+    listenerPos = pos;
+    if (!pos.IsFinite() || !up.IsFinite())
+        return;
+    snd_FMOD_VECTOR p, v, f, u;
+    p.x = pos.x;
+    p.y = pos.y;
+    p.z = pos.z;
+    v.x = g_baseDir.x;
+    v.y = g_baseDir.y;
+    v.z = g_baseDir.z;
+    f.x = fwd.x;
+    f.y = fwd.y;
+    f.z = fwd.z;
+    u.x = up.x;
+    u.y = up.y;
+    u.z = up.z;
+    fmod->set3DListenerAttributes(0, &p, &v, &f, &u);
+}
+
+// @match 0078c230 282 ?GetListener@SYSTEM_FMOD@snd@@ snd::SYSTEM_FMOD::GetListener
+void SYSTEM_FMOD::GetListener(snd_FMOD_VECTOR *pos, snd_FMOD_VECTOR *vel, snd_FMOD_VECTOR *fwd, snd_FMOD_VECTOR *up)
+{
+    if (!(flags & 1))
+        return;
+    SND_CHECK_THREAD(;)
+    snd_FMOD_VECTOR p, v, f, u;
+    fmod->get3DListenerAttributes(0, &p, &v, &f, &u);
+    if (pos) {
+        pos->x = p.x;
+        pos->y = p.y;
+        pos->z = p.z;
+    }
+    if (vel) {
+        vel->x = v.x;
+        vel->y = v.y;
+        vel->z = v.z;
+    }
+    if (fwd) {
+        fwd->x = f.x;
+        fwd->y = f.y;
+        fwd->z = f.z;
+    }
+    if (up) {
+        up->x = u.x;
+        up->y = u.y;
+        up->z = u.z;
+    }
+}
+
+}
+
+// ---------------------------------------------------------------------------
+// snd::INFO_ITERATOR_IMPL slot 2 (batch16): length and 3D flag of the current record's sound.
+
+namespace snd {
+
+// @match 0078c610 253 ?GetInfo@INFO_ITERATOR_IMPL@snd@@ snd::INFO_ITERATOR_IMPL::GetInfo
+bool INFO_ITERATOR_IMPL::GetInfo(SndInfo *out)
+{
+    if (!(g_sndSystem->flags & 1))
+        return false;
+    SND_CHECK_THREAD(false)
+    SndInfoEntry *e = &list->data[index];
+    int sound = 0;
+    if (e->source->GetSound(e->id, 4, &sound) != 0)
+        return false;
+    snd_FMOD_INFO info;
+    fmod_00a4c730(sound, 0, 0, &info);
+    if (e->kind != 1)
+        out->length = info.time;
+    else
+        out->length = e->length;
+    unsigned int mode = 0;
+    if (fmod_00a4c880(sound, 8, &mode, 0) == 0)
+        out->is3D = (mode >> 4) & 1;
+    else
+        out->is3D = true;
+    out->unk_08 = info.unk_0c[2];
+    return true;
+}
+
+}
+
+// ---------------------------------------------------------------------------
 // Harness.
 
 snd::BUFFER_FMOD *volatile g_sndBuf;
+snd::SYSTEM_FMOD *volatile g_sndSysFmod;
+snd_FMOD_VECTOR *volatile g_sndVec;
+snd::INFO_ITERATOR_IMPL *volatile g_sndInfoIt;
+SndInfo *volatile g_sndInfo;
+Vec3 *volatile g_sndVec3;
 
 void LTCG_ROOTS_snd_buffer_fmod_gl()
 {
     g_sndBuf->snd::BUFFER_FMOD::~BUFFER_FMOD();
     g_sndBuf->UpdatePosVel(g_sndBuf->channel);
     delete g_sndBuf;
+    g_sndSysFmod->snd::SYSTEM_FMOD::SetListener(*g_sndVec3, *g_sndVec3, *g_sndVec3, *g_sndVec3);
+    g_sndSysFmod->snd::SYSTEM_FMOD::GetListener(g_sndVec, g_sndVec, g_sndVec, g_sndVec);
+    g_sndInfoIt->snd::INFO_ITERATOR_IMPL::GetInfo(g_sndInfo);
 }

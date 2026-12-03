@@ -7,6 +7,7 @@
 #include "vidDRIVER.h"
 #include "IDirect3DDevice9.h"
 #include "IDirect3DQuery9.h"
+#include "txmTEXTURE.h"
 
 struct d3dDRIVER : vidDRIVER {
     virtual ~d3dDRIVER();                        // slot 0: 0079aea0 (deleting)
@@ -35,7 +36,7 @@ struct d3dDRIVER : vidDRIVER {
     virtual void vf32();                         // slot 32: 0079be00
     virtual void vf33();                         // slot 33: 0079be10
     virtual void vf34();                         // slot 34: 0079c3c0
-    virtual void vf35();                         // slot 35: 0079c640
+    virtual void vf35(int x, int y, int w, int h, float minZ, float maxZ);   // slot 35: 0079c640
     virtual void vf36();                         // slot 36: 0079c8e0
     virtual int vf37(txmD3D_TEX *dst, txmD3D_TEX *src);   // slot 37: 0079c830 (StretchRect level 0)
     virtual void vf38();                         // slot 38: 0079ca90
@@ -47,8 +48,8 @@ struct d3dDRIVER : vidDRIVER {
     virtual void vf44();                         // slot 44: 007c37e0
     virtual void vf45();                         // slot 45: 007c3800
     virtual void vf46();                         // slot 46: 007c3830
-    virtual void vf47();                         // slot 47: 007c34c0
-    virtual void vf48();                         // slot 48: 007c3500
+    virtual void vf47(int a);                    // slot 47: 007c34c0
+    virtual void vf48(int a, int b);             // slot 48: 007c3500
     virtual void vf49();                         // slot 49: 0079abf0
     virtual void vf50();                         // slot 50: 007c51f0
     virtual void vf51();                         // slot 51: 007c4900
@@ -71,11 +72,17 @@ struct d3dDRIVER : vidDRIVER {
     virtual void vf68();                         // slot 68: 007c7ee0
     virtual void vf69();                         // slot 69: 0079b120
     virtual void vf70();                         // slot 70: 0079b0b0
-    int unk_2a0[306];                            // +0x2a0 unknown
+    int unk_2a0[2];                              // +0x2a0 unknown
+    txmTEXTURE *depthTex;                        // +0x2a8 "__DRV_REND_D24S__" (vf02)
+    int unk_2ac;                                 // +0x2ac unknown
+    txmTEXTURE *depthTexLow;                     // +0x2b0 "__DRV_REND_D24S_LOWRES__" (vf02)
+    int unk_2b4[301];                            // +0x2b4 unknown
     int unk_768;                                 // +0x768 (read by vf01 0079d360)
     int unk_76c[72];                             // +0x76c unknown
     IDirect3DDevice9 *device;                    // +0x88c (as ShaderRenderer::device)
-    int unk_890[4];                              // +0x890 unknown
+    int unk_890;                                 // +0x890 unknown
+    IDirect3DSurface9 *depthSurface;             // +0x894 (GetDepthStencilSurface in vf02)
+    int unk_898[2];                              // +0x898 unknown
     int unk_8a0;                                 // +0x8a0 (constant from vf05 0079c1f0)
     int unk_8a4[10];                             // +0x8a4 unknown
     IDirect3DQuery9 *frameQuery;                 // +0x8cc (Issue(D3DISSUE_END) in vf21)

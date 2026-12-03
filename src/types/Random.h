@@ -5,6 +5,7 @@
 struct Random {
     unsigned int seed;
     double Next();
+    void NextBarycentric(float *a, float *b);   // 006233b0
 };
 
 #endif
