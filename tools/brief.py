@@ -42,7 +42,7 @@ import tslib  # noqa: E402
 import capstone  # noqa: E402
 
 DATA = os.path.join(ROOT, 'data')
-CACHE_VERSION = 4
+CACHE_VERSION = 5
 md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32)
 
 
@@ -163,7 +163,7 @@ for r32, parts in (('eax', 'al ah ax'), ('ecx', 'cl ch cx'), ('edx', 'dl dh dx')
 WIDTH = {'byte': 1, 'word': 2, 'dword': 4, 'qword': 8, 'xmmword': 16, 'tbyte': 10}
 FLOAT_OPS = re.compile(r'^(movss|addss|subss|mulss|divss|comiss|ucomiss|minss|maxss|sqrtss|cvtss2sd|'
                        r'f(ld|stp?|add|sub|subr|mul|div|divr|com|comp|ucom|ucomp))$')
-WRITE_FIRST = re.compile(r'^(mov|movss|movsd|movaps|movups|movzx|movsx|lea|pop|set\w+|cmov\w+|xchg)$')
+WRITE_FIRST = re.compile(r'^(mov|movss|movsd|movaps|movups|movzx|movsx|movd|lea|pop|set\w+|cmov\w+|xchg|cvt\w+|bsf|bsr)$')
 RMW = re.compile(r'^(add|sub|and|or|xor|inc|dec|neg|not|shl|shr|sar|sal|rol|ror|adc|sbb|imul)$')
 MEM_RX = re.compile(r'(byte|word|dword|qword|xmmword|tbyte) ptr (?:[a-z]s:)?\[([^\]]+)\]')
 
@@ -242,26 +242,50 @@ def regs_read(i):
             out |= {r for r in mm[1:3] if r}
         elif x in REG32 and (k > 0 or access(i, 0) != 'W'):
             out.add(REG32[x])
-    if i.mnemonic == 'xor' and len(o) == 2 and o[0] == o[1]:
-        out.discard(REG32.get(o[0]))
+    if i.mnemonic in ('xor', 'sub', 'sbb') and len(o) == 2 and o[0] == o[1] and i.mnemonic != 'sbb':
+        out.discard(REG32.get(o[0]))               # xor r,r / sub r,r: a constant
+    if len(o) == 2 and o[0] in REG32 and ((i.mnemonic == 'or' and o[1] in ('0xffffffff', '-1')) or
+                                         (i.mnemonic == 'and' and o[1] == '0')):
+        out.discard(REG32[o[0]])                   # or r,-1 / and r,0: a constant
+    if i.mnemonic == 'imul' and len(o) == 3 and o[0] in REG32 and o[0] not in o[1]:
+        out.discard(REG32[o[0]])                   # imul r, r/m, imm writes r only
     return out
 
 
-def entry_reads(ins, limit=40):
-    """Registers read before written (pushes of callee-saved registers are saves)."""
+def entry_reads(ins):
+    """Registers read before their first write, scanning the whole function in address order
+    (not stopping at jumps or calls; a call writes eax/ecx/edx). A push of a register that the
+    function pops again is a save, and a leading push ecx reserves a stack slot."""
+    popped = {ops(i)[0] for i in ins if i.mnemonic == 'pop' and ops(i)}
     written, out = set(), []
-    for k, i in enumerate(ins[:limit]):
-        if i.mnemonic == 'push' and ops(i) and ops(i)[0] in ('ebx', 'esi', 'edi', 'ebp'):
+    for k, i in enumerate(ins):
+        if i.mnemonic == 'push' and ops(i) and ops(i)[0] in popped and ops(i)[0] in REG32:
             continue
         if k == 0 and i.mnemonic == 'push' and i.op_str == 'ecx':
-            continue                                # reserves a stack slot, not an argument
+            continue
         for r in sorted(regs_read(i)):
             if r not in written and r not in out and r not in ('esp',):
                 out.append(r)
         written |= regs_written(i)
-        if i.mnemonic in ('ret', 'jmp', 'call'):
+        if len(written | set(out)) >= 7:
             break
     return out
+
+
+def regs_set_before(ins, k):
+    """Registers written in the straight-line run before instruction k and still live at it
+    (not consumed by a push in between)."""
+    setr, consumed = set(), set()
+    for j in range(k - 1, max(-1, k - 10), -1):
+        pj = ins[j]
+        if pj.mnemonic in ('call', 'ret') or pj.mnemonic.startswith('j'):
+            break
+        for rr in regs_written(pj):
+            if rr in ('eax', 'ecx', 'edx', 'ebx', 'esi', 'edi') and rr not in consumed:
+                setr.add(rr)
+        if pj.mnemonic == 'push':
+            consumed |= regs_read(pj)
+    return setr
 
 
 # ---------------------------------------------------------------- names
@@ -335,6 +359,41 @@ def data_symbol(a):
     g = GNAMES.get(a)
     if g:
         return g[0]
+
+
+# What is known about a global beyond its symbol (shown wherever the global is named).
+GLOBAL_NOTES = {
+    '0107f838': 'the d3dDRIVER object (ShaderRenderer view): device at +0x88c, D3DCAPS9 at +0x70c',
+}
+GLOBAL_SHORT = {'0107f838': 'd3dDRIVER'}
+_named = sorted(int(x, 16) for x in GNAMES)
+GROUP_SPAN = 0x10
+
+
+def glob_base(g):
+    """(base address, offset): an unnamed address up to 16 bytes above a named global is a
+    member of it (g_baseDir+4, +8); otherwise the address itself."""
+    import bisect
+    if '%08x' % g in GNAMES:
+        return g, 0
+    k = bisect.bisect_left(_named, g) - 1
+    if k >= 0 and 0 < g - _named[k] < GROUP_SPAN:
+        return _named[k], g - _named[k]
+    return g, 0
+
+
+def glob_label(g, und=None):
+    """Short name of a global for annotations: g_x, g_x+8, g_renderer(d3dDRIVER), or None."""
+    b, off = glob_base(g)
+    n = data_symbol('%08x' % b)
+    if not n:
+        return None
+    nm = var_ident(n)
+    if n.startswith('__real@'):
+        nm = var_name(n, und or {}).split(' :')[0]
+    if '%08x' % b in GLOBAL_SHORT:
+        nm += '(%s)' % GLOBAL_SHORT['%08x' % b]
+    return nm + ('+%d' % off if off else '')
     return None
 
 
@@ -365,7 +424,7 @@ def var_name(m, und):
     if m and m.startswith('__real@'):
         h = m[7:]
         v = struct.unpack('<f' if len(h) == 8 else '<d', bytes.fromhex(h)[::-1])[0]
-        return '%s : %s constant' % (repr(v), 'float' if len(h) == 8 else 'double')
+        return '%s : %s constant' % ('%.7g' % v, 'float' if len(h) == 8 else 'double')
     u = und.get(m, m) if m else ''
     mm = re.match(r'^(.*?)\s*([\w:]+)$', u)
     if mm and mm.group(1):
@@ -390,7 +449,7 @@ def bases_of(k):
 def header_members(k):
     """offset -> (name, width or None) from the headers of k and its bases (// +0xNN comments)."""
     out = {}
-    for c in [k] + bases_of(k):
+    for c in [k] + class_bases(k):
         p_, _ = header_of(c)
         if not p_:
             continue
@@ -407,19 +466,80 @@ def header_members(k):
 
 # ---------------------------------------------------------------- analysis of one function
 
-def owner_classes(a):
+def owner_slots(a):
+    """[(class or None, slot, vtable)] for every vtable that holds the function: RTTI slots,
+    then .rdata references walked back to a known vtable start (RTTI or data/genclasses.csv);
+    an unknown start is the first slot of the run of code pointers (class None)."""
     va = int(a, 16)
-    out = [k for k, i in slot_of.get(a, [])]
+    out = []
+    for k, i in slot_of.get(a, []):
+        out.append((k, i, int(classes[k]['vtable'], 16) if classes[k]['vtable'] else None))
     pk = struct.pack('<I', va)
     for m in re.finditer(re.escape(pk), RDATA):
         if m.start() % 4:
             continue
-        q = RLO + m.start()
+        ref = RLO + m.start()
+        q = ref
         while q not in vt_class and is_code(rd_dword(q - 4)):
             q -= 4
-        if q in vt_class and vt_class[q] not in out:
-            out.append(vt_class[q])
+        k = vt_class.get(q)
+        if not any(o[2] == q for o in out):
+            out.append((k, (ref - q) // 4, q))
     return out
+
+
+def owner_classes(a):
+    return [k for k, i, v in owner_slots(a) if k]
+
+
+_gen_base = {}
+
+
+def class_bases(k):
+    """Bases of an RTTI class (classes.csv) or of a Gen_ placeholder (its header)."""
+    if k in classes:
+        return bases_of(k)
+    if k not in _gen_base:
+        chain, c = [], k
+        while c and c.startswith('Gen_'):
+            p_ = os.path.join(ROOT, 'src', 'types', 'gen', c + '.h')
+            m = re.search(r'struct\s+%s\s*:\s*(?:public\s+)?(\w+)' % c, open(p_).read()) if os.path.exists(p_) else None
+            c = m.group(1) if m else None
+            if c:
+                chain.append(c)
+        _gen_base[k] = chain
+    return _gen_base[k]
+
+
+def declaring_class(owners):
+    """The class that declares an inherited slot: the owner none of whose bases is also an
+    owner; with several such roots, their nearest common base (or None)."""
+    names = set(owners)
+    roots = [k for k in owners if not (set(class_bases(k)) & names)]
+    roots = list(dict.fromkeys(roots))
+    if len(roots) <= 1:
+        return roots[0] if roots else None, roots
+    chains = [class_bases(k) for k in roots]
+    for c in chains[0]:
+        if all(c in ch for ch in chains[1:]):
+            return c, roots
+    return None, roots
+
+
+SDD_KIND = {}                                   # class -> [(sdd address, record kind)]
+for _a, _r in verified.items():
+    if _r['symbol'].startswith('??_G'):
+        _parts = _r['symbol'][4:].split('@@')[0].split('@')
+        SDD_KIND.setdefault('::'.join(reversed(_parts)), []).append((_a, _r['kind']))
+
+
+def module_kinds(k):
+    """Recorded deleting destructors of k, or of the classes derived from it."""
+    own = SDD_KIND.get(k, [])
+    if own:
+        return own, 'own'
+    derived = [(a_, kd) for c, lst in SDD_KIND.items() for a_, kd in lst if k in class_bases(c)]
+    return derived, 'derived'
 
 
 def analyse(a, this_regs):
@@ -458,24 +578,34 @@ def analyse(a, this_regs):
                 if d in IMPORTS:
                     notes[i.address] = IMPORTS[d]
                     continue
-                g = glob.setdefault(d, dict(w=w, acc=set(), types=set()))
+                g = glob.setdefault(d, dict(w=w, acc=set(), types=set(), idx=set()))
                 g['acc'].add(acc)
                 g['types'].add(type_hint(i, w))
-            elif b and val.get(b, ('',))[0] == 'this' and ix is None:
-                f = fields.setdefault(d, dict(w=set(), acc=set(), types=set(), reg=val[b][1]))
+            elif d and in_sec(d, '.data', '.rdata', 'CONST') and \
+                    (b is None or val.get(b, ('',))[0] != 'this'):
+                # a global table indexed by a register: [reg + table], [reg*n + table]
+                g = glob.setdefault(d, dict(w=w, acc=set(), types=set(), idx=set()))
+                g['w'] = g['w'] or w
+                g['acc'].add(acc)
+                g['types'].add(type_hint(i, w))
+                g['idx'].add(ix or b)
+            elif b and val.get(b, ('',))[0] == 'this':
+                f = fields.setdefault(d, dict(w=set(), acc=set(), types=set(), reg=val[b][1], idx=set()))
                 f['w'].add(w)
                 f['acc'].add(acc)
                 f['types'].add(type_hint(i, w))
+                if ix:
+                    f['idx'].add(ix)                # this->member[i]
         # this + X taken as an address: lea r, [this + X] or add/sub on a copy of this
         if len(o) == 2 and o[0] in REG32 and val.get(REG32[o[0]], ('',))[0] == 'this' and \
                 i.mnemonic in ('add', 'sub') and re.fullmatch(r'0x[0-9a-f]+|\d+', o[1]):
             d = int(o[1], 0) * (1 if i.mnemonic == 'add' else -1)
-            fx = fields.setdefault(d, dict(w=set(), acc=set(), types=set(), reg=val[REG32[o[0]]][1]))
+            fx = fields.setdefault(d, dict(w=set(), acc=set(), types=set(), reg=val[REG32[o[0]]][1], idx=set()))
             fx['acc'].add('A')
         if i.mnemonic == 'lea' and len(o) == 2:
             mm = parse_mem(o[1].replace('[', 'dword ptr [', 1)) if 'ptr' not in o[1] else parse_mem(o[1])
             if mm and mm[1] and val.get(mm[1], ('',))[0] == 'this' and mm[2] is None:
-                fx = fields.setdefault(mm[3], dict(w=set(), acc=set(), types=set(), reg=val[mm[1]][1]))
+                fx = fields.setdefault(mm[3], dict(w=set(), acc=set(), types=set(), reg=val[mm[1]][1], idx=set()))
                 fx['acc'].add('A')
         # immediates: globals by address, vtables stored, strings
         for k, x in enumerate(o):
@@ -485,7 +615,7 @@ def analyse(a, this_regs):
                     vtables.append(v)
                     notes[i.address] = 'vtable %s' % vt_class.get(v, '(class unknown)')
                 elif in_sec(v, '.rdata', '.data', 'CONST'):
-                    g = glob.setdefault(v, dict(w=0, acc=set(), types=set()))
+                    g = glob.setdefault(v, dict(w=0, acc=set(), types=set(), idx=set()))
                     g['acc'].add('addr')
         # calls
         if i.mnemonic in ('call', 'jmp') and re.fullmatch(r'0x[0-9a-f]+', i.op_str):
@@ -539,8 +669,7 @@ def describe(v):
             return describe(v[1])
         return str(v)
     if isinstance(v, str) and v.startswith('g:'):
-        n = data_symbol(v[2:])
-        return var_ident(n) if n else '[%s]' % v[2:]
+        return glob_label(int(v[2:], 16)) or '[%s]' % v[2:]
     return str(v)
 
 
@@ -627,11 +756,16 @@ def brief(addr):
     f = analyse(a, this_regs)
     ins, notes = f['ins'], f['notes']
     feat = matched_features()
-    cl_own = owner_classes(a)
+    slots_ = owner_slots(a)
+    cl_all = [k for k, i, v in slots_ if k]
+    decl, roots = declaring_class(cl_all)
+    # the declaring class first (its chain names the members); the other owners after it
+    cl_own = ([decl] if decl else []) + [k for k in cl_all if k != decl]
 
     # callee names
     callee_list = list(collections.OrderedDict((t, m) for _, t, m in f['calls']).items())
-    mangled = [symbol_of(t)[0] for t, _ in callee_list] + [data_symbol('%08x' % g) for g in f['glob']]
+    mangled = [symbol_of(t)[0] for t, _ in callee_list] + \
+        [data_symbol('%08x' % glob_base(g)[0]) for g in f['glob']]
     und = undname_all(mangled)
     for idx, t, m in f['calls']:
         s = symbol_of(t)[0]
@@ -644,10 +778,12 @@ def brief(addr):
             g = mm[3] if mm and mm[1] is None and mm[2] is None else None
             if g is None and re.fullmatch(r'0x[0-9a-f]{6,8}', x) and not i.mnemonic.startswith(('j', 'call')):
                 g = int(x, 16)
+            if g is None and mm and mm[3] and in_sec(mm[3], '.data', '.rdata', 'CONST'):
+                g = mm[3]                           # indexed table
             if g is not None and i.address not in notes:
-                n = data_symbol('%08x' % g)
-                if n:
-                    notes[i.address] = short_name(n, und).split(' ')[-1]
+                lb = glob_label(g, und)
+                if lb:
+                    notes[i.address] = lb
 
     # ---- header + build path
     p('=== %s  %s  %d bytes  %s  %s' % (a, r['name'] or r['ghidra_name'], int(r['size']), r['region'], r['status']))
@@ -655,7 +791,8 @@ def brief(addr):
     if sign:
         reasons.append('Ghidra signs ' + sign)
     odd = [x for x in ereads if x not in ('ecx',)]
-    if odd:
+    fastcall = odd == ['edx'] and 'ecx' in ereads
+    if odd and not fastcall:
         reasons.append('reads %s on entry' % '/'.join(odd))
     for k, i in enumerate(ins):
         if i.op_str == '0x7f5290' and k and re.match(r'mov eax, ', '%s %s' % (ins[k - 1].mnemonic, ins[k - 1].op_str)):
@@ -663,24 +800,66 @@ def brief(addr):
             break
     if any(i.mnemonic == 'and' and i.op_str == 'esp, 0xfffffff8' for i in ins):
         reasons.append('and esp,-8 frame')
+    # callees that take arguments in registers other than ecx (LTCG custom conventions)
+    for idx, t, how in f['calls']:
+        if thunk_import(int(t, 16)) or t in ('007f5290', '007f4eb0') or                 status.get(t, {}).get('region') != 'saber':
+            continue                                # imports, allocator, CRT/middleware assembly
+        cr = [x for x in entry_reads(insns(int(t, 16), size_of(t))) if x not in ('esp', 'ebp', 'ecx')]
+        regargs = sorted(set(cr) & regs_set_before(ins, idx))
+        if regargs:
+            reasons.append('calls %s with %s set (it reads them on entry: LTCG register arguments)'
+                           % (t, '/'.join(regargs)))
+    # the module of the class: its recorded deleting destructor (or those of derived classes)
+    modinfo = ''
+    if decl:
+        lst, whose = module_kinds(decl)
+        kinds = collections.Counter(kd for _, kd in lst)
+        if lst:
+            modinfo = '%s deleting destructor%s: %s' % (
+                'its' if whose == 'own' else 'derived classes\'', '' if len(lst) == 1 else 's',
+                ', '.join('%d %s' % (n, kd) for kd, n in sorted(kinds.items())))
+            if kinds.get('ltcg') and not kinds.get('obj'):
+                reasons.append('class %s: %s record (LTCG module)' % (decl, '/'.join(a_ for a_, _ in lst[:2])))
     lt = bool(reasons)
+    no_calls = not f['calls'] or all(thunk_import(int(t, 16)) for _, t, _ in f['calls'])
     p('build: %s (%s)' % ('LTCG: src/ltcg/*_gl.cpp, callees modelled in /GL or nogl files' if lt else 'plain obj',
                           '; '.join(reasons) if reasons else 'no LTCG signs; standard entry'))
-    nb = sorted(verified, key=lambda b: abs(int(b, 16) - va))[:3]
+    if lt and no_calls and not sign and not odd:
+        p('       no direct calls and a standard entry: a plain build should give the same bytes')
+    if fastcall:
+        p('       reads ecx and edx on entry: __fastcall (standard) or an LTCG register convention')
+    if modinfo:
+        p('module: ' + modinfo)
+    nb = sorted((b for b in verified if b != a), key=lambda b: abs(int(b, 16) - va))[:3]
     common = '/c /EHsc /MT '
     p('neighbour flags: ' + '; '.join('%s %+#x %s %s' % (b, int(b, 16) - va, verified[b]['kind'],
                                                        verified[b]['flags'].replace('/c ', '').replace(' /EHsc /MT', '')
                                                        .replace(' | link /LTCG /OPT:NOREF /OPT:NOICF', ' +LTCG link'))
                                       for b in nb))
 
-    # ---- class
-    for k in cl_own:
-        h, hk = header_of(k)
-        sl = [i for c, i in slot_of.get(a, []) if c == k]
-        p('class: %s%s; header %s; bases %s' % (k, (' slot %d' % sl[0]) if sl else ' (vtable)',
-                                               '%s (%s)' % (h, hk) if h else 'none',
-                                               ', '.join('%s [%s]' % (b, header_of(b)[0] or 'no header') for b in bases_of(k)) or '-'))
-    if not cl_own:
+    # ---- class: the declaring class with its slot, then the vtables that inherit it
+    slot_txt = lambda k: ', '.join('slot %d' % i for c, i, v in slots_ if c == k) or 'slot ?'
+    if decl:
+        h, hk = header_of(decl)
+        if decl in cl_all:
+            why = '' if len(roots) <= 1 and set(cl_all) == {decl} else ' (declares the slot)'
+            where = slot_txt(decl)
+        else:
+            sl = sorted({i for c, i, v in slots_ if c in roots})
+            why = ' (common base of %s, declares the slot)' % ', '.join(roots)
+            where = 'slot %s' % '/'.join(str(i) for i in sl)
+        p('class: %s %s%s; header %s; bases %s' % (
+            decl, where, why, '%s (%s)' % (h, hk) if h else 'none',
+            ', '.join('%s [%s]' % (b, header_of(b)[0] or 'no header') for b in class_bases(decl)) or '-'))
+        inh = [k for k in cl_all if k != decl]
+        if inh:
+            p('       also in the vtables of %s' % '; '.join('%s %s' % (k, slot_txt(k)) for k in inh)[:150])
+    elif cl_all:
+        p('class: unrelated owners %s' % '; '.join('%s %s' % (k, slot_txt(k)) for k in cl_all))
+    for k, i, v in slots_:
+        if not k:
+            p('vtable: %08x (class unknown, start inferred) slot %d' % (v, i))
+    if not slots_:
         p('class: none (no RTTI slot, no reference from a known vtable)')
     hints = name_hints(f['glob'])
     p('name hints: ' + ('; '.join(hints)[:160] if hints else 'none (no referenced string looks like a function or class name)'))
@@ -705,7 +884,7 @@ def brief(addr):
     p('')
     p('--- this: %s; ecx on entry: %s' % (
         ', '.join('%s on entry' % x for x in this_regs) or 'not passed in a register we track',
-        'read (thiscall this)' if 'ecx' in ereads else ('this of a virtual slot, never read' if slot_of.get(a) else 'not read')))
+        'read (thiscall this)' if 'ecx' in ereads else ('this of a virtual slot, never read' if slots_ else 'not read')))
     k_for_names = cl_own[0] if cl_own else None
     mem = header_members(k_for_names) if k_for_names else {}
     if f['fields']:
@@ -713,7 +892,10 @@ def brief(addr):
         for off in sorted(f['fields']):
             x = f['fields'][off]
             acc = ''.join(c for c in 'RWA' if any(c in s for s in x['acc']))
-            nm = 'vptr' if off == 0 else mem.get(off, ('unknown',))[0]
+            nm = 'vptr' if off == 0 and not x['idx'] else mem.get(off, ('unknown',))[0]
+            if x['idx']:
+                nm = nm[:-2] if nm.endswith('[]') else nm
+                nm += '[%s]' % '/'.join(sorted(x['idx']))     # indexed: this->member[i]
             p('  +0x%-4x %-5s %-3s %-10s %s%s' % (off, '/'.join(str(w) for w in sorted(x['w'])), acc,
                                                '/'.join(sorted(x['types']))[:10], nm,
                                                '' if x['reg'] == 'ecx' else '  (via %s)' % x['reg']))
@@ -728,18 +910,35 @@ def brief(addr):
 
     # ---- globals
     p('')
-    p('--- globals (%d)' % len(f['glob']))
+    groups = collections.OrderedDict()
     for g, x in f['glob'].items():
-        n = data_symbol('%08x' % g)
-        nm = var_name(n, und) if n else ''
+        bg, off = glob_base(g)
+        groups.setdefault(bg, []).append((off, g, x))
+
+    def gdesc(g, x):
         desc = ''
         if 'addr' in x['acc']:
             s_ = string_at(g)
             if s_:
                 desc = 'string "%s"' % s_[:48]
         acc = '/'.join(sorted(x['acc']))
-        p('  %08x %-34s %s %s %s' % (g, nm[:34] or '(no name)', ('%dB' % x['w']) if x['w'] else '  ',
-                                     acc, desc or ('/'.join(sorted(x['types'])) or 'address taken')))
+        ix = (' indexed by %s' % '/'.join(sorted(x['idx']))) if x.get('idx') else ''
+        return '%s %s %s%s' % (('%dB' % x['w']) if x['w'] else '  ', acc,
+                               desc or ('/'.join(sorted(x['types'])) or 'address taken'), ix)
+
+    p('--- globals (%d)' % len(groups))
+    for bg, mem in groups.items():
+        n = data_symbol('%08x' % bg)
+        nm = var_name(n, und) if n else ''
+        if len(mem) == 1 and mem[0][0] == 0:
+            p('  %08x %-34s %s' % (bg, nm[:34] or '(no name)', gdesc(mem[0][1], mem[0][2])))
+        else:
+            p('  %08x %-34s members %s' % (bg, nm[:34] or '(no name)',
+                                           ', '.join('+%d' % off for off, g, x in sorted(mem))))
+            for off, g, x in sorted(mem):
+                p('      +%-3d %08x %s' % (off, g, gdesc(g, x)))
+        if '%08x' % bg in GLOBAL_NOTES:
+            p('           = %s' % GLOBAL_NOTES['%08x' % bg])
 
     # ---- callees
     p('')
@@ -907,8 +1106,7 @@ def notes_name(c, und):
 
 
 def glob_name(g, und):
-    n = data_symbol(g)
-    return (short_name(n, und).split(' ')[-1] if n else g)
+    return glob_label(int(g, 16), und) or g
 
 
 def src_line(b):
