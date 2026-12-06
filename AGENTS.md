@@ -423,6 +423,17 @@ unstarted, identified, attempted, near, matched, matched_hint, matched_asm, libr
   - Brief v2 gaps seen: offset 0 of a non-polymorphic class is labelled vptr (00984ac0); "class: none" for a constructor whose stored vtable is a member's (m3dBOX at +0x4c); no hint that 00460fd0's size ends before a jump table; the fastcall callee 006322e0 shows as "reads ecx/edx, not set here", which was enough to declare `__fastcall`.
   - Guard: two blocks on commands that wrote under src\ and ran or named a tools\ script in the same call (the known false positive); both were split.
 
+- 2026-12-06 batch17 (src/batch17.cpp, src/ltcg/batch17_gl.cpp + nogl/batch17_stubs.cpp): 20 functions from their briefs (12 of 150-300 bytes, 8 of 300-600; 3 LTCG); 10 matched (2,153 bytes: 9 plain, 1 LTCG), 9 near, 1 not attempted (00582020: secondary-base override with unknown layout); 49 of 70 attempts (header-only reruns counted).
+  - **/GS is proven**: Range::ReadPackedInt 00933960 (a `unsigned char b[5]` local, cookie and check) matched with the project flags.
+  - **The L loop wall (batch16 L::ReleaseData) is an iterator**: the game re-tests the loop-invariant head every iteration because the child walk is a small struct (`LChildIter` {head, started, cur} with inline More/Next); plain locals let cl hoist the test. The flag clear must go through an inline member of its own type (`LFlags::Clear`) or cl loads the children pointer above it. 00985310 and 009858f0 matched; 00984f40, 00985570 and 00985b80 (same family) were not retried.
+  - **Inline helpers that end with dead stores**: Range::EndChunk resets the chunk's start/index; cl keeps the resets for the first of two chunks (they share no slot, frame 0x20) and drops them for the last (00989ca0). Explicit resets in the caller gave the same bytes.
+  - Vec3::Dot (z, y, x order) fixed the dot product of 00989e90; Mat4 point transform written x, y, z + translation reassociates into the game's order under /fp:fast (0091c150).
+  - LTCG: a virtual method using a double temporary gets an `and esp,-8` frame (its callers are unknown); taking the random value as `(float)g_random.Next()` removes it, because /fp:fast drops the rounding and nothing spills (007f7c90). A global the game never takes the address of must not escape in the harness (g_session), or LTCG keeps its load below unrelated stores. Inline `FindTexture(name)` fixed the argument order of 00670700.
+  - Types: Gen_00615140 is m3dSPL (00615140 stores m3dSPL's vtable; key helpers Stride/Time/SetTime there now); merging with src/types/m3dSPL.h is open. P is 17 {0,-1} slots + a level byte at +0x93; Q is a table of owned blocks from +0x08. g_vidRenderer +0x10c is the VtxEntry (as vidDRIVER). 00d1d610 = 100.0f (`g_hundred`, used only by the parked 0093ab00, no symbol row). 00ecf5fc is a Vec3 (`g_lightPos`), 00e273cc an int flag.
+  - Walls: register choice (00934f30, 00947d70, 00623ad0, 00989e90), a stack-slot result kept where cl propagates (009515c0), scheduling (0093ab00, 00939fc0), LTCG block order (007f7c90), the inlined string constructor (00910870).
+  - Brief gaps: no class inferred from the callee's class when `this` goes straight to a known method (L::Touch, Range::Write); "plain" verdict despite `mov eax,size / call 007f4eb0` (00414460, 00632490); negative this-offsets printed `+0x-1f8` with no hint of a secondary-base override; `push esi` in a callee counted as reading esi on entry (00404180); `or ecx,0xffffff` listed as a global address; offset 0 labelled vptr when read as a float (00953930).
+  - Guard: a read-only `open()` in a command naming a protected file is blocked (the known false positive 2); a src edit whose comment text named a protected file was blocked too. Src edits now go through the Edit/Write tools only.
+
 ## Open questions
 
 - What reserves the unused 4-byte stack slot in 004274c0, 004215f0, 007e4f60, 0075e410 and 007a5870 (not a by-value return with a destructor, batch11).
@@ -432,7 +443,7 @@ unstarted, identified, attempted, near, matched, matched_hint, matched_asm, libr
 - The real name of the C-style free wrapper 007e4700 (placeholder `apFree`, src/ap_alloc.h) and its malloc/realloc siblings 007e4620-007e4710; settled that it is neither `operator delete` (007e45e0) nor `operator delete[]` (007e45f0) (batch14 follow-up).
 - Which modules were built without /arch:SSE: 0077e890, and the array template module of IntArray::Insert 0046bba0 (matched with `// @flags`, batch11) and Elem48Array::Insert 00939500.
 
-- Whether /O2 (vs /Ox) and /GS are right: no function so far proves them. /Ob is per module: net_gamespy_transport_gl.cpp matches only with /Ob1, vid_pass_gl.cpp and the txmTEXTURE module only with /Ob2 (batch12).
+- Whether /O2 (vs /Ox) is right: no function so far proves it (/GS is proven by 00933960, batch17). /Ob is per module: net_gamespy_transport_gl.cpp matches only with /Ob1, vid_pass_gl.cpp and the txmTEXTURE module only with /Ob2 (batch12).
 - Share of Saber code built with LTCG (lower bound 38.5%, see the ltcg_scan finding).
 - How to reproduce LTCG inlining decisions without the whole program (see the LTCG pilot finding).
 - How to link Havok and FMOD for an eventual full build.

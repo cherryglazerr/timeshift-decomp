@@ -8,7 +8,15 @@ struct ColorF {
     float b;                                    // +0x08
     float a;                                    // +0x0c
 
-    ColorF() { r = 0.0f; g = 0.0f; b = 0.0f; a = 0.0f; }
+    ColorF() : r(0.0f), g(0.0f), b(0.0f), a(0.0f) {}
+    ColorF(float ar, float ag, float ab, float aa) : r(ar), g(ag), b(ab), a(aa) {}  // 0093ab00
+    void Clear()                                // 00939fc0 (stores r, b, g, a)
+    {
+        r = 0.0f;
+        b = 0.0f;
+        g = 0.0f;
+        a = 0.0f;
+    }
     void SetARGB(unsigned int argb);            // 005a5cc0 (x87 module)
 };
 

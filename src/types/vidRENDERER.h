@@ -3,6 +3,7 @@
 #include "../vpad.h"
 #include "txmTEXTURE.h"
 #include "vidBIND_MODE.h"
+#include "VtxEntry.h"
 
 // The renderer at 010363ec (batch5c.cpp SeekKeyFrame tests it). Name
 // unknown; only the slots and fields the passes use.
@@ -18,7 +19,9 @@ public:
     VPAD10(f) VPAD1(g0) VPAD1(g1) VPAD1(g2) VPAD1(g3) VPAD1(g4)
     virtual void vf62(int stage, int a);                                    // slot 62 (+0xf8; vidDRIVER::vf22 clears 16 stages)
 
-    int unk_04[155];                            // +0x04
+    int unk_04[66];                             // +0x04
+    VtxEntry *curEntry;                         // +0x10c (as vidDRIVER; 00670700 reads its size)
+    int unk_110[88];                            // +0x110
     int unk_270;                                // +0x270
     int unk_274;                                // +0x274
     unsigned int caps;                          // +0x278 (bit 0x200: low-res depth texture without format, d3dDRIVER::vf02)

@@ -49,7 +49,9 @@ public:
     int nameHash;                               // +0x14
     short unk_18;                               // +0x18
     short id;                                   // +0x1a
-    int unk_1c;                                 // +0x1c
+    int unk_1c;                                 // +0x1c (use count: AddUser / RemoveUser, 00670700)
+    void AddUser() { unk_1c++; }
+    void RemoveUser() { unk_1c--; }
     txmFLAGS flags;                             // +0x20
     int unk_24;                                 // +0x24
     signed char unk_28;                         // +0x28

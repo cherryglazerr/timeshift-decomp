@@ -8,7 +8,7 @@
 // Only what batch16 used.
 struct sslCT_FUNC : sslCT_FUNC_BASE {
     virtual apSTRING vf03();                    // slot 3: 00910c70 (the name, "any" without a source)
-    int unk_04[27];                             // +0x04 unknown
+    int unk_64[3];                              // +0x64 unknown
     sslCT_NAME_SOURCE *nameSource;              // +0x70
 };
 

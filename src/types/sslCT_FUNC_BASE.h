@@ -2,6 +2,7 @@
 // Slots whose signature is unknown are declared virtual void vfNN(); slots inherited
 // unchanged are not repeated. Members unknown. Hand-edited in batch16 (slot 3 returns a
 // string by value, as its override sslCT_FUNC::vf03 does), so gen.py no longer owns it.
+// batch17: the constructor 00910870 and the members it sets.
 #ifndef TYPES_SSLCT_FUNC_BASE_H
 #define TYPES_SSLCT_FUNC_BASE_H
 #include "apSTRING.h"
@@ -14,6 +15,31 @@ struct sslCT_FUNC_BASE {
     virtual void vf04();                         // slot 4: 0090e8a0
     virtual int vf05() = 0;                      // slot 5: pure
     virtual int vf06() = 0;                      // slot 6: pure
+    sslCT_FUNC_BASE();                           // 00910870
+    int unk_04;                                  // +0x04
+    int unk_08;                                  // +0x08
+    apSTRING name;                               // +0x0c (set to "" by the constructor)
+    int unk_10;                                 // +0x10
+    int unk_14;                                 // +0x14
+    int unk_18;                                 // +0x18
+    int unk_1c;                                 // +0x1c
+    int unk_20;                                 // +0x20
+    int unk_24;                                 // +0x24
+    int unk_28;                                 // +0x28
+    int unk_2c;                                 // +0x2c
+    int unk_30;                                 // +0x30
+    int unk_34;                                 // +0x34
+    int unk_38;                                 // +0x38
+    int unk_3c;                                 // +0x3c
+    int unk_40;                                 // +0x40
+    int unk_44;                                 // +0x44
+    int unk_48;                                 // +0x48
+    int unk_4c;                                 // +0x4c
+    int unk_50;                                 // +0x50
+    int unk_54;                                 // +0x54
+    int unk_58;                                 // +0x58
+    int unk_5c;                                 // +0x5c
+    int unk_60;                                 // +0x60
 };
 
 #endif

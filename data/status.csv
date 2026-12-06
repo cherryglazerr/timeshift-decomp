@@ -7825,7 +7825,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 006236e0,190,FUN_006236e0,saber,unstarted,,,in_EAX+unaff_ESI
 006237a0,414,FUN_006237a0,saber,unstarted,,,unaff_ESI+unaff_EDI+align16
 006239d0,196,FUN_006239d0,saber,unstarted,,,unaff_ESI+unaff_EDI
-00623ad0,394,FUN_00623ad0,saber,unstarted,,,
+00623ad0,394,FUN_00623ad0,saber,near,Gen_00d1ebd4::vf06,batch17: only the register holding n differs (ecx vs eax). 2 attempts.,
 00623cd0,67,FUN_00623cd0,saber,unstarted,,,
 00623d20,137,FUN_00623d20,saber,unstarted,,,in_EAX+unaff_ESI
 00623db0,280,FUN_00623db0,saber,unstarted,,,align16
@@ -8873,7 +8873,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 00670050,14,FUN_00670050,saber,unstarted,,,in_EAX
 00670060,789,FUN_00670060,saber,unstarted,,,
 00670380,854,FUN_00670380,saber,unstarted,,,
-00670700,171,FUN_00670700,saber,unstarted,,,
+00670700,171,FUN_00670700,saber,matched,Gen_00daa210::vf126,,
 006707d0,218,FUN_006707d0,saber,unstarted,,,
 006708d0,782,FUN_006708d0,saber,unstarted,,,align8
 00670be0,621,FUN_00670be0,saber,unstarted,,,
@@ -14603,7 +14603,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 007f79d0,417,FUN_007f79d0,saber,unstarted,,,
 007f7b80,97,FUN_007f7b80,saber,unstarted,,,align8
 007f7bf0,152,FUN_007f7bf0,saber,unstarted,,,
-007f7c90,525,FUN_007f7c90,saber,unstarted,,,
+007f7c90,525,FUN_007f7c90,saber,near,Gen_00dbd03c::vf23,batch17: all instructions match; block order of the two branches differs (LTCG layout). 5 attempts.,
 007f7ee0,579,FUN_007f7ee0,saber,unstarted,,,align8
 007f81e0,90,FUN_007f81e0,saber,unstarted,,,unaff_ESI+align8
 007f8240,43,FUN_007f8240,saber,unstarted,,,
@@ -18985,7 +18985,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 00910590,197,FUN_00910590,saber,unstarted,,,
 00910660,342,FUN_00910660,saber,unstarted,,,
 009107c0,80,FUN_009107c0,saber,unstarted,,,
-00910870,179,FUN_00910870,saber,unstarted,,,
+00910870,179,FUN_00910870,saber,near,sslCT_FUNC_BASE::sslCT_FUNC_BASE,batch17: needs apSTRING(const char *) inlined (the batch16 wall); ours also gets an EH frame. 1 attempt.,
 00910930,115,FUN_00910930,saber,unstarted,,,
 009109b0,76,FUN_009109b0,saber,unstarted,,,
 00910a00,18,FUN_00910a00,saber,unstarted,,,
@@ -19160,7 +19160,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 0091bcb0,66,FUN_0091bcb0,saber,unstarted,,,
 0091bd00,1032,FUN_0091bd00,saber,unstarted,,,align16
 0091c110,61,FUN_0091c110,saber,unstarted,,,
-0091c150,224,FUN_0091c150,saber,unstarted,,,
+0091c150,224,FUN_0091c150,saber,matched,Ray::Ray,,
 0091c230,77,FUN_0091c230,saber,unstarted,,,
 0091c2f0,135,FUN_0091c2f0,saber,unstarted,,,
 0091c380,89,FUN_0091c380,saber,unstarted,,,align16
@@ -19268,7 +19268,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 00922c60,239,FUN_00922c60,saber,unstarted,,,align16
 00922db0,151,FUN_00922db0,saber,unstarted,,,
 00922e50,129,FUN_00922e50,saber,unstarted,,,
-00922f90,410,FUN_00922f90,saber,unstarted,,,
+00922f90,410,FUN_00922f90,saber,matched,Gen_00d1e5d8::vf28,,
 00923130,120,FUN_00923130,saber,unstarted,,,
 009231b0,607,FUN_009231b0,saber,unstarted,,,align16
 00923430,173,FUN_00923430,saber,unstarted,,,
@@ -19342,7 +19342,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 00929da0,559,FUN_00929da0,saber,unstarted,,,align16
 00929fe0,48,FUN_00929fe0,saber,unstarted,,,
 0092a010,48,FUN_0092a010,saber,unstarted,,,
-0092a050,165,FUN_0092a050,saber,unstarted,,,
+0092a050,165,FUN_0092a050,saber,matched,Gen_00d1e5d8::WriteFrame,,
 0092a100,89,FUN_0092a100,saber,unstarted,,,
 0092a160,142,FUN_0092a160,saber,unstarted,,,
 0092a1f0,70,FUN_0092a1f0,saber,unstarted,,,align16
@@ -19532,7 +19532,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 00933850,128,FUN_00933850,saber,unstarted,,,
 009338d0,77,FUN_009338d0,saber,unstarted,,,
 00933920,52,FUN_00933920,saber,unstarted,,,
-00933960,349,FUN_00933960,saber,unstarted,,,
+00933960,349,FUN_00933960,saber,matched,Range::ReadPackedInt,,
 00933ac0,23,FUN_00933ac0,saber,unstarted,,,
 00933ae0,25,FUN_00933ae0,saber,unstarted,,,
 00933b00,25,FUN_00933b00,saber,unstarted,,,
@@ -19575,7 +19575,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 00934df0,41,FUN_00934df0,saber,unstarted,,,
 00934e20,200,FUN_00934e20,saber,unstarted,,,
 00934ef0,58,FUN_00934ef0,saber,unstarted,,,
-00934f30,341,FUN_00934f30,saber,unstarted,,,
+00934f30,341,FUN_00934f30,saber,near,Range::WritePackedInt,batch17: game keeps this in edi and builds the sign in ecx; ours keeps this in ecx (18 bytes shorter). 5 attempts.,
 00935090,5,thunk_FUN_00934f30,saber,unstarted,,,
 009350a0,14,FUN_009350a0,saber,unstarted,,,
 009350b0,14,FUN_009350b0,saber,unstarted,,,
@@ -19689,11 +19689,11 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 00939e70,18,FUN_00939e70,saber,unstarted,,,
 00939e90,19,FUN_00939e90,saber,unstarted,,,
 00939ed0,17,FUN_00939ed0,saber,unstarted,,,
-00939fc0,339,FUN_00939fc0,saber,unstarted,,,
+00939fc0,339,FUN_00939fc0,saber,near,FrameState::FrameState,batch17: only the memset size push is scheduled differently (tie-break). 4 attempts.,
 0093a120,154,FUN_0093a120,saber,unstarted,,,
 0093a1c0,746,FUN_0093a1c0,saber,unstarted,,,
 0093a4b0,1196,FUN_0093a4b0,saber,unstarted,,,
-0093ab00,264,FUN_0093ab00,saber,unstarted,,,
+0093ab00,264,FUN_0093ab00,saber,near,FrameOwner::InitState,batch17: same size; scheduling of the g_half colour temporary around the 200-byte state assignment. 3 attempts.,
 0093ac10,11,FUN_0093ac10,saber,unstarted,,,
 0093ac20,98,FUN_0093ac20,saber,unstarted,,,
 0093acb0,243,FUN_0093acb0,saber,unstarted,,,
@@ -19949,7 +19949,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 00947c60,22,FUN_00947c60,saber,unstarted,,,
 00947c80,47,FUN_00947c80,saber,unstarted,,,
 00947cb0,178,FUN_00947cb0,saber,unstarted,,,
-00947d70,173,FUN_00947d70,saber,unstarted,,,
+00947d70,173,FUN_00947d70,saber,near,GroupTable::Remove,batch17: same flow and size; this/group registers swapped (esi/edi). 3 attempts.,
 00947e90,106,FUN_00947e90,saber,unstarted,,,
 00947f20,127,FUN_00947f20,saber,unstarted,,,
 00947fa0,71,FUN_00947fa0,saber,unstarted,,,
@@ -20150,7 +20150,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 00951520,30,FUN_00951520,saber,unstarted,,,
 00951540,30,FUN_00951540,saber,unstarted,,,
 00951560,96,FUN_00951560,saber,unstarted,,,
-009515c0,156,FUN_009515c0,saber,unstarted,,,
+009515c0,156,FUN_009515c0,saber,near,LookupTable::FindIndex,batch17: game keeps result in a stack slot; cl propagates -1 and returns directly. 1 attempt.,
 00951660,39,FUN_00951660,saber,unstarted,,,
 00951690,126,FUN_00951690,saber,unstarted,,,
 00951710,17,FUN_00951710,saber,unstarted,,,
@@ -20195,7 +20195,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 00953400,232,FUN_00953400,saber,matched,Gen_00dad958::vf11,,
 009536a0,60,FUN_009536a0,saber,unstarted,,,
 009536e0,19,FUN_009536e0,saber,unstarted,,,
-00953930,173,FUN_00953930,saber,unstarted,,,
+00953930,173,FUN_00953930,saber,matched,SaveRec::Save,,
 009539e0,125,FUN_009539e0,saber,unstarted,,,
 00953a60,179,FUN_00953a60,saber,unstarted,,,
 00953c30,257,FUN_00953c30,saber,unstarted,,,
@@ -20763,7 +20763,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 00973020,64,FUN_00973020,saber,unstarted,,,
 00973060,43,FUN_00973060,saber,unstarted,,,
 00973090,83,FUN_00973090,saber,unstarted,,,
-009730f0,150,FUN_009730f0,saber,unstarted,,,
+009730f0,150,FUN_009730f0,saber,matched,L::ReleaseBufSet,,
 00973190,97,FUN_00973190,saber,unstarted,,,
 00973200,166,FUN_00973200,saber,unstarted,,,
 009732b0,333,FUN_009732b0,saber,unstarted,,,
@@ -21028,7 +21028,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 009851e0,70,FUN_009851e0,saber,unstarted,,,
 00985230,132,FUN_00985230,saber,unstarted,,,
 009852c0,70,FUN_009852c0,saber,unstarted,,,
-00985310,181,FUN_00985310,saber,unstarted,,,
+00985310,181,FUN_00985310,saber,matched,L::ReleaseBuf,,
 009853d0,216,FUN_009853d0,saber,unstarted,,,
 009854b0,181,FUN_009854b0,saber,unstarted,,,
 00985570,181,FUN_00985570,saber,unstarted,,,
@@ -21038,7 +21038,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 009857d0,80,FUN_009857d0,saber,unstarted,,,
 00985820,75,FUN_00985820,saber,unstarted,,,
 00985870,114,FUN_00985870,saber,unstarted,,,
-009858f0,152,FUN_009858f0,saber,unstarted,,,
+009858f0,152,FUN_009858f0,saber,matched,L::ReleaseRow4,,
 00985990,178,FUN_00985990,saber,unstarted,,,
 00985a50,166,FUN_00985a50,saber,unstarted,,,
 00985b00,128,FUN_00985b00,saber,unstarted,,,
@@ -21133,12 +21133,12 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 00989ba0,101,FUN_00989ba0,saber,unstarted,,,
 00989c10,16,FUN_00989c10,saber,unstarted,,,
 00989c20,30,FUN_00989c20,saber,matched,Gen_00d1fb0c::`scalar,,
-00989ca0,178,FUN_00989ca0,saber,unstarted,,,
+00989ca0,178,FUN_00989ca0,saber,matched,Gen_00d1fb0c::vf08,,
 00989d60,33,FUN_00989d60,saber,unstarted,,,
 00989d90,16,FUN_00989d90,saber,unstarted,,,
 00989db0,30,FUN_00989db0,saber,matched,Gen_00d1fb34::`scalar,,
 00989e70,30,FUN_00989e70,saber,matched,Gen_00d1fb5c::`scalar,,
-00989e90,331,FUN_00989e90,saber,unstarted,,,
+00989e90,331,FUN_00989e90,saber,near,Gen_00d1fb5c::vf07,batch17: mesh pointer register only (eax then ebx in the game). 4 attempts.,
 00989fe0,85,FUN_00989fe0,saber,unstarted,,,
 0098a050,30,FUN_0098a050,saber,matched,Gen_00d1fb84::`scalar,,
 0098a170,199,FUN_0098a170,saber,unstarted,,,

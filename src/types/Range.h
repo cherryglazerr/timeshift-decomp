@@ -2,6 +2,7 @@
 #define TYPES_RANGE_H
 #include "../vpad.h"
 #include "RangeEntry.h"
+#include "RangeChunk.h"
 
 // 00935760, 009350e0. A polymorphic writer-like object; slot names unknown.
 struct Range {
@@ -28,8 +29,22 @@ struct Range {
     bool Clear();                               // 009350e0
     void Reset();                               // 00935760
     void Write(const void *p, int size, int align);   // 00934c80
+    void Read(void *p, int size, int align);    // 00933680
+    void WritePackedInt(int v);                 // 00934f30 (name guessed)
+    void ReadPackedInt(int *v);                 // 00933960 (name guessed)
     int WriteString(const char *s);             // 00933f60 (name guessed)
     void WriteInt(int v) { Write(&v, sizeof(v), 4); }   // apLOG_CON_CB 007e71b0
+    void WriteByte(unsigned char v) { Write(&v, 1, 1); }    // 00953930
+    void WriteShort(int v) { Write(&v, 2, 2); }   // 00953930 (low half of an int)
+    void WriteFloat(float v) { Write(&v, sizeof(v), 4); }   // 00953930
+    void BeginChunk(unsigned short tag, RangeChunk *c);     // 004035b0 (name guessed)
+    void EndChunk(RangeChunk *c)                // 00989ca0 (inline; name guessed)
+    {
+        if (!IsBit4())
+            entries[c->index].value = start;
+        c->start = -1;
+        c->index = -1;
+    }
 };
 
 #endif

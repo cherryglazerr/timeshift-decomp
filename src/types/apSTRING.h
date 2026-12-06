@@ -42,11 +42,21 @@ struct apSTRING : RegHandle {
             memcpy(r->text, s, len);
         }
     }
-    ~apSTRING()
+    ~apSTRING() { Release(); }
+    void Release()
     {
         SharedRep *r = rep;
         if (--r->refs == 0)
             apFree(r);
+    }
+    apSTRING &operator=(const apSTRING &o)      // as SharedRef's (00910870)
+    {
+        if (&o != this) {
+            Release();
+            rep = o.rep;
+            rep->refs++;
+        }
+        return *this;
     }
 };
 

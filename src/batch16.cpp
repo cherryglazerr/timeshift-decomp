@@ -72,7 +72,7 @@ void L::ReleaseData()
     Touch();
     p->q->rows[3] = 0;
     unk_14 = 0;
-    flags &= ~2;
+    flags.Clear(2);
     L *first = children;
     L *c = first;
     int started = 0;

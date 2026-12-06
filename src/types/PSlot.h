@@ -1,0 +1,15 @@
+#ifndef TYPES_PSLOT_H
+#define TYPES_PSLOT_H
+
+// One {0, -1} pair of P (00984f40, 009730f0, 00985310...). Meaning unknown.
+struct PSlot {
+    int unk_00;                                 // +0x00 (cleared on release)
+    int unk_04;                                 // +0x04 (set to -1 on release)
+    void Reset()
+    {
+        unk_00 = 0;
+        unk_04 = -1;
+    }
+};
+
+#endif
