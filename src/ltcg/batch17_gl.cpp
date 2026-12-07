@@ -49,13 +49,11 @@ extern Session *g_session;                      // 00fcab34 (nogl/batch17_stubs.
 extern Random g_random;                         // 01096c68 (nogl/batch17_stubs.cpp)
 extern const Vec3 g_unitY;                      // 00ec0144 (batch4a.cpp)
 
-// (near, parked: every instruction is the game's (both branches identical, the Random::Next
-// inlining included) but the block order: the game lays out the fixed branch after the mode tests
-// and the random one after it, our LTCG the other way round. `||` via IsRemote, three inline
-// compares and the inverted test all gave our order. Notes: no `and esp,-8` frame once the random
+// The mode test goes into an int first: testing the `||` directly makes our LTCG lay out the
+// random branch first (found by the permuter, cond_temp). No `and esp,-8` frame once the random
 // value is taken as a float (cl drops the rounding under /fp:fast); g_session must not escape in
-// the harness or its load cannot move above the particle stores. 5 attempts.)
-// 007f7c90 525 ?vf23@Gen_00dbd03c@@ Gen_00dbd03c::vf23
+// the harness or its load cannot move above the particle stores.
+// @match 007f7c90 525 ?vf23@Gen_00dbd03c@@ Gen_00dbd03c::vf23
 EmitParticle *Gen_00dbd03c::vf23(EmitDesc *d)
 {
     EmitParticle *p = vf09();
@@ -71,7 +69,8 @@ EmitParticle *Gen_00dbd03c::vf23(EmitDesc *d)
     p->name = name;
     p->unk_84 = 0x40000;
     p->unk_88 = 0x40;
-    if (g_session->IsRemote() || g_session->mode == 3) {
+    int remoteOrMode3 = g_session->IsRemote() || g_session->mode == 3;
+    if (remoteOrMode3) {
         float s = sizeBase;
         p->vel.x = d->dir.x * s;
         p->vel.y = d->dir.y * s;

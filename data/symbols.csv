@@ -1478,6 +1478,16 @@ function,symbol,address,kind
 007f7410,??_GGen_00dbd03c@@UAEPAXI@Z,007f7410,self
 007f7410,??1Gen_007f7440@@UAE@XZ,007f7440,branch
 007f7410,?MemFree@@YAXPAX@Z,007f5290,branch
+007f7c90,?vf23@Gen_00dbd03c@@UAEPAUEmitParticle@@PAUEmitDesc@@@Z,007f7c90,self
+007f7c90,?MemFree@@YAXPAX@Z,007f5290,branch
+007f7c90,?g_random@@3URandom@@A,01096c68,data
+007f7c90,?g_session@@3PAUSession@@A,00fcab34,data
+007f7c90,?g_unitY@@3UVec3@@B,00ec0144,data
+007f7c90,__real@358637bd,00d7037c,data
+007f7c90,__real@3df0000000000000,00dc90b8,data
+007f7c90,__real@41f0000000000000,00dc90c0,data
+007f7c90,__real@80000000,00dc8e6c,data
+007f7c90,__real@bf800000,00d726e0,data
 007f8a40,??_GGen_00dbd0d4@@UAEPAXI@Z,007f8a40,self
 007f8a40,??1Gen_00937850@@UAE@XZ,00937850,branch
 007f8a40,?MemFree@@YAXPAX@Z,007f5290,branch

@@ -14603,7 +14603,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 007f79d0,417,FUN_007f79d0,saber,unstarted,,,
 007f7b80,97,FUN_007f7b80,saber,unstarted,,,align8
 007f7bf0,152,FUN_007f7bf0,saber,unstarted,,,
-007f7c90,525,FUN_007f7c90,saber,near,Gen_00dbd03c::vf23,batch17: all instructions match; block order of the two branches differs (LTCG layout). 5 attempts.,
+007f7c90,525,FUN_007f7c90,saber,matched,Gen_00dbd03c::vf23,found by permuter (cond_temp),
 007f7ee0,579,FUN_007f7ee0,saber,unstarted,,,align8
 007f81e0,90,FUN_007f81e0,saber,unstarted,,,unaff_ESI+align8
 007f8240,43,FUN_007f8240,saber,unstarted,,,
