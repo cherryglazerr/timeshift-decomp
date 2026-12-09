@@ -18,13 +18,13 @@ struct Gen_00d1e5d8 {
     virtual void vf03();
     virtual void vf04();
     virtual void vf05();
-    virtual void vf06();
-    virtual void vf07();
+    virtual int vf06();                      // slot 6 (slots 32/34/35 stop when 0)
+    virtual int vf07();                      // slot 7 (slot 29 sets flags bit 1 when nonzero)
     virtual void vf08(int on);               // slot 8 (vf28 passes flags bit 2 / a global's state)
     virtual void vf09();
     virtual void vf10(int i, Mat4 *frame);   // slot 10 (vf28: each element's frame)
-    virtual void vf11();
-    virtual void vf12();
+    virtual void vf11(int i, Mat4 *frame);   // slot 11 (slot 29: get each element's frame)
+    virtual void vf12(int i, Vec3 *a, Vec3 *b);  // slot 12 (slots 29/32: get the two vectors)
     virtual void vf13(int i, const Vec3 *a, const Vec3 *b);  // slot 13 (vf28)
     virtual void vf14();
     virtual void vf15();
@@ -41,14 +41,24 @@ struct Gen_00d1e5d8 {
     virtual void vf26();
     virtual void vf27();
     virtual void vf28(int a);                // slot 28: 00922f90
-    virtual void vf29();
+    virtual void vf29();                     // slot 29: 00922e50 (capture the elements' state)
     virtual void vf30(int a);                // slot 30: 00922ee0
+    virtual void vf31();                     // slot 31: 00922c40
+    virtual void vf32(Range *r, int a);      // slot 32: 0092a160 (write the element vectors)
+    virtual void vf33();                     // slot 33: 0092a620
+    virtual void vf34(Range *r, int a);      // slot 34: 0092a590 (read the element vectors)
+    virtual void vf35(Range *r, int a);      // slot 35: 0092a720 (read flags and frames)
+    virtual void vf36();                     // slot 36: 00924e50
+    virtual void vf37();                     // slot 37: 0091fb90
     void Refresh();                          // 0092a990 (placeholder name)
     void WriteFrame(Range *r, const Mat4 *m); // 0092a050 (placeholder name; this unused)
+    void ReadFrame(Range *r, Mat4 *m);       // 0092a100 (placeholder name)
     int mode;                                // +0x04
-    unsigned char flags;                     // +0x08 (bit 0: active, bit 1: use element vectors)
+    unsigned char flags;                     // +0x08 (bit 0: active, bit 1: use element vectors,
+                                             // bit 2: frames saved)
     unsigned char unk_09[3];                 // +0x09 unknown
-    int unk_0c[2];                           // +0x0c unknown
+    int unk_0c;                              // +0x0c unknown
+    int unk_10;                              // +0x10 (cleared by slot 35)
     int unk_14;                              // +0x14 (slot 28 does nothing while 0)
     int unk_18[3];                           // +0x18 unknown
     NodeStateRef *stateRef;                  // +0x24

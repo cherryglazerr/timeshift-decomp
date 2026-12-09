@@ -135,3 +135,22 @@ __int64 GetTimerTicks()
         return t.QuadPart;
     return timeGetTime();
 }
+
+// ---------------------------------------------------------------------------
+// 00624070 (batch20): one of four values, each with chance 1/4 (g_random.Next inlined, so it
+// lives in this file with Next).
+
+extern Random g_random;                         // 01096c68
+
+// @match 00624070 118 ?RandomPick4@@ RandomPick4
+int __stdcall RandomPick4(int a, int b, int c, int d)
+{
+    float r = (float)g_random.Next();
+    if (r < 0.25f)
+        return a;
+    if (r < 0.5f)
+        return b;
+    if (r < 0.75f)
+        return c;
+    return d;
+}

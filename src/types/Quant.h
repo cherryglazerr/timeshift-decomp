@@ -18,6 +18,24 @@ struct Quant {
         offset = mn;
         inv = mx / half;
     }
+    // Code of a value to send (Range::WriteQuant 009354b0); values outside min..max clamp.
+    unsigned int Quantize(float v) const
+    {
+        if (v < min)
+            return qmin;
+        if (v > max)
+            return qmax;
+        return (unsigned int)(v * scale + half);
+    }
+    // Value of a received code (Range::ReadQuant 009344c0); codes outside qmin..qmax clamp.
+    float Dequant(unsigned int v) const
+    {
+        if (v < (unsigned int)qmin)
+            return min;
+        if (v > (unsigned int)qmax)
+            return max;
+        return v * inv + offset;
+    }
 };
 
 #endif

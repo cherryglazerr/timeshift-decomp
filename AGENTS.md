@@ -458,6 +458,16 @@ unstarted, identified, attempted, near, matched, matched_hint, matched_asm, libr
   - Globals: 0108211c cached D3DRS_FILLMODE, 01082218 cached D3DRS_COLORWRITEENABLE. d3dDRIVER +0xef0 is the occlusion query list (QueryPtrArray; slot 67 inserts through 007c8080 with the array in eax). 00949a40 / 00949a70 are L setters of rows[5 + i] / bufs[i] (declared, not matched: below the band).
   - Process: one src edit (two headers) was made with a PowerShell string replace, which also added a BOM; both files were restored with git checkout and the change redone with the Edit tool.
 
+- 2026-12-10 batch20 (src/batch20.cpp, batch20_nosse.cpp, batch20_range.cpp, src/batch1.cpp): 20 plain functions; 19 matched (2,574 bytes), 1 near (Gen_00d1f390 constructor 00965340, vptr/constant scheduling).
+  - **The 238-byte array Insert is one template with 23 instances** (0090fcc0 matched as SslPtrArray::Insert; 008fb270, 00913700, 00914cc0, 0091e380, 00922250, 00926a50, 009366e0, 009367d0, 00947b10, 00948200, 0095f710, 00964a90, 0097b380, 00980940, 00980a30, 00983c20, 00991340, 0099fb10, 009a67e0, 009ab200, 009b92d0, 009bc250 have the same instructions apart from call targets). Same body as IntArray::Insert with apRealloc inline; built without /arch:SSE (jg/mov clamp). Element types unknown (all callers unstarted): a generator template candidate.
+  - IntArray::Resize 00798da0 needs an empty `if (n < count) {}` branch before `else if (n > count)` (the game's jl/jle pair; the destroy loop of int elements is empty).
+  - A binary search with an unused stack argument is a comparator object passed by value (KeyTimeArray::Find 009630c0 with KeyTimeCompare); testing `c > 0` first gave the game's block order.
+  - vidRENDERER slot 34 returns a value: PopBinding 00770050 keeps eax live (temps in ecx/edx) only when it returns the slot's result. vidRENDERER +0x120 is a bind stack of {mode, stage, tex}.
+  - A named module float (g_one 00d1d5d4) and a 1.0f literal in one file: cl folds the named one into __real@3f800000 and verify refuses the record (symbol conflict). Keep such functions in a file without the literal (batch20_range.cpp).
+  - Random::Next is inlined only in its own file: functions that inline it (RandomPick4 00624070) go into src/batch1.cpp.
+  - An out-of-line constructor for a Gen_ class moves its vtable (and the recorded scalar deleting destructor) out of the genN.cpp factory file; the 00965340 constructor stays undeclared for that reason.
+  - Process: appending RandomPick4 after the near GetTimerTicks (007e4f60) in batch1.cpp changed that function's segment, and the record run counted an attempt for it (3 -> 4). The other three failing lines of batch1.cpp (005c8880, 005c88b0, 00768390) are old near functions; no recorded function regressed. Add new functions to a file whose last segment is a recorded match, or put them before the first @match line's neighbours that are near.
+
 ## Open questions
 
 - What reserves the unused 4-byte stack slot in 004274c0, 004215f0, 007e4f60, 0075e410 and 007a5870 (not a by-value return with a destructor, batch11).

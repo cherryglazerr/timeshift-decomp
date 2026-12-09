@@ -4,10 +4,13 @@
 #include "RangeEntry.h"
 #include "RangeChunk.h"
 #include "RangePage.h"
+#include "Mat4.h"
+#include "Quant.h"
 
 // 00935760, 009350e0. A polymorphic writer-like object; slot names unknown.
 struct Range {
-    VPAD1(a0) VPAD1(a1) VPAD1(a2) VPAD1(a3)
+    VPAD1(a0) VPAD1(a1) VPAD1(a2)
+    virtual int vf03();                         // slot 3 (+0x0c): nonzero at the end (ReadString 009337e0)
     virtual void vf04(int a);                   // slot 4 (+0x10)
     VPAD1(a5)
     virtual void vf06(int pos);                 // slot 6 (+0x18): seek
@@ -36,6 +39,10 @@ struct Range {
     void Read(void *p, int size, int align);    // 00933680
     void WritePackedInt(int v);                 // 00934f30 (name guessed)
     void ReadPackedInt(int *v);                 // 00933960 (name guessed)
+    void ReadString(char *buf, int size);       // 009337e0 (name guessed)
+    void ReadMatrices(Mat4 *m, int n);          // 00933850 (name guessed; rows 0-2 and 3 as Vec3)
+    void ReadQuant(float *out, const Quant *q); // 009344c0 (name guessed; one byte)
+    void WriteQuant(float v, const Quant *q);   // 009354b0 (name guessed; one byte)
     int WriteString(const char *s);             // 00933f60 (name guessed)
     void WriteInt(int v) { Write(&v, sizeof(v), 4); }   // apLOG_CON_CB 007e71b0
     void WriteByte(unsigned char v) { Write(&v, 1, 1); }    // 00953930

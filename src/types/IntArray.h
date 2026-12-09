@@ -7,6 +7,7 @@ struct IntArray {
     int capacity;                               // +0x08
     void Insert(int index, const int *src, int n);   // 0046bba0
     void Realloc(int n);                        // 00417bc0: resize the block to n elements
+    void Resize(int n, const int *fill);        // 00798da0: grow with copies of *fill, or cut
     // Grow the block to n elements; count is cut when n is smaller.
     void SetCapacity(int n)
     {

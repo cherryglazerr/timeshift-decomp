@@ -8,7 +8,7 @@
 // that their vtables and deleting destructors are built. Slot bodies are in
 // src/ltcg/nogl/batch10_stubs.cpp.
 struct inpINPUT_ROOT : inpINPUT {
-    virtual int vf11();
+    virtual int vf11(float a, float b, int c);
 };
 
 struct CFG_MNG_ROOT : cfg::CFG_MNG {

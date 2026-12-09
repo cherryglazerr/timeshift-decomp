@@ -15,10 +15,10 @@ public:
     virtual void vf05(int a);                   // 007856a0
     virtual void vf06(int a);                   // 007856b0
     virtual void vf07(float a, int b);          // 007856c0
-    virtual void vf08(int a);                   // 007856d0
+    virtual void vf08(float deadzone);          // 007856d0 (_inpINPUT 007bcbb0: joystick dead zone)
     virtual float vf09();                       // 007856e0
     virtual int vf10();                         // 007856f0
-    virtual int vf11() = 0;                     // slot 11
+    virtual int vf11(float a, float b, int c) = 0;  // slot 11 (_inpINPUT 007bc6d0; vf15 calls (0, 0, 1))
     virtual void vf12(int a);                   // 00785700
     virtual int vf13();                         // 00785710
     virtual int vf14(int a);                    // 00785720

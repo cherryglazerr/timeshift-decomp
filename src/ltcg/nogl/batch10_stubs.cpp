@@ -19,7 +19,7 @@ void inpINPUT::vf02() { g_b10Sink = 2; }
 void inpINPUT::vf05(int a) { g_b10Sink = a; }
 void inpINPUT::vf06(int a) { g_b10Sink = a + 6; }
 void inpINPUT::vf07(float a, int b) { g_b10Sink = (int)a + b; }
-void inpINPUT::vf08(int a) { g_b10Sink = a + 8; }
+void inpINPUT::vf08(float a) { g_b10Sink = (int)a + 8; }
 int inpINPUT::vf10() { return 10; }
 void inpINPUT::vf12(int a) { g_b10Sink = a + 12; }
 int inpINPUT::vf14(int a) { return a + 14; }
@@ -43,7 +43,7 @@ void inpINPUT::vf31() { g_b10Sink = 31; }
 void inpINPUT::vf32() { g_b10Sink = 32; }
 int inpINPUT::vf33() { return 33; }
 void inpINPUT::vf34() { g_b10Sink = 34; }
-int inpINPUT_ROOT::vf11() { return 11; }
+int inpINPUT_ROOT::vf11(float, float, int c) { return c + 11; }
 
 void cfg::CFG_MNG::vf05(int a) { g_b10Sink = a + 105; }
 int cfg::CFG_MNG::vf08() { return 108; }

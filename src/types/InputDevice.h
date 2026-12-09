@@ -13,6 +13,8 @@ struct InputDevice : public inpINPUT {
     virtual void vf03(int acquire);             // 00786650: Acquire (1) / Unacquire (0) all devices
     virtual int vf04(int window, int exclusive);    // 00786590: cooperative levels for window
     virtual void vf07(float a, int b);          // 007bd400
+    virtual void vf08(float deadzone);          // 007bcbb0: clamp to 0..1, DIPROP_DEADZONE * 10000
+    virtual int vf15(int enable);               // 007bc860: rumble on/off (gamepad found)
     virtual void vf24();                        // 007bc140: poll the keyboard into keys[]
     virtual int vf27();                         // 007bcf70: create the mouse device
     virtual int vf33();                         // 007bc630: load XInput, look for a gamepad
@@ -40,9 +42,11 @@ struct InputDevice : public inpINPUT {
     float unk_1b7c;                             // +0x1b7c: vf07 clears it
     int unk_1b80[15];                           // +0x1b80
     IDirectInputDevice8A *joystick;             // +0x1bbc
-    int unk_1bc0[1379];                         // +0x1bc0
+    int unk_1bc0[1378];                         // +0x1bc0
+    float deadzone;                             // +0x3148: set by vf08 (0..1)
     int hasGamepad;                             // +0x314c: XInput gamepad 0 found (vf33)
-    int unk_3150[31];                           // +0x3150
+    int unk_3150[30];                           // +0x3150
+    int rumble;                                 // +0x31c8: set by vf15
     HMODULE xinput;                             // +0x31cc: xinput9_1_0.dll
     FARPROC xinputSetState;                     // +0x31d0
     void SetupKeyRemap(unsigned int flags);     // 007bbf90
