@@ -8,6 +8,7 @@
 #include "IDirect3DDevice9.h"
 #include "IDirect3DQuery9.h"
 #include "txmTEXTURE.h"
+#include "QueryPtrArray.h"
 
 struct d3dDRIVER : vidDRIVER {
     virtual ~d3dDRIVER();                        // slot 0: 0079aea0 (deleting)
@@ -55,9 +56,9 @@ struct d3dDRIVER : vidDRIVER {
     virtual void vf51();                         // slot 51: 007c4900
     virtual void vf52();                         // slot 52: 007c4dd0
     virtual void vf53();                         // slot 53: 007c4050
-    virtual void vf54();                         // slot 54: 007c3b90
+    virtual void vf54(int color, int alpha);     // slot 54: 007c3b90 (colour write mask)
     virtual void vf55(float bias, float slope);   // slot 55: 007c3c20 (depth bias render states)
-    virtual void vf56();                         // slot 56: 007c3cf0
+    virtual void vf56(int wireframe);            // slot 56: 007c3cf0 (fill mode)
     virtual void vf57();                         // slot 57: 007c3cc0
     virtual void vf58();                         // slot 58: 007c3d60
     virtual void vf59();                         // slot 59: 007c3da0
@@ -69,7 +70,7 @@ struct d3dDRIVER : vidDRIVER {
     virtual void vf65();                         // slot 65: 0079aff0
     virtual void vf66();                         // slot 66: 0079b050
     virtual void vf67();                         // slot 67: 007c7e50
-    virtual void vf68();                         // slot 68: 007c7ee0
+    virtual void vf68(vidOCCLUSION_QUERY *q);    // slot 68: 007c7ee0 (remove and delete a query)
     virtual void vf69();                         // slot 69: 0079b120
     virtual void vf70();                         // slot 70: 0079b0b0
     int unk_2a0[2];                              // +0x2a0 unknown
@@ -86,6 +87,8 @@ struct d3dDRIVER : vidDRIVER {
     int unk_8a0;                                 // +0x8a0 (constant from vf05 0079c1f0)
     int unk_8a4[10];                             // +0x8a4 unknown
     IDirect3DQuery9 *frameQuery;                 // +0x8cc (Issue(D3DISSUE_END) in vf21)
+    int unk_8d0[392];                            // +0x8d0 unknown
+    QueryPtrArray queries;                       // +0xef0 (vf67 adds, vf68 removes)
 };
 
 #endif

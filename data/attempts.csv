@@ -133,11 +133,15 @@ address,attempts,last_result,src_hash
 007a7460,4,ltcg: first difference at instruction 0,144ef6926482a0135f15802511cca481bd91de4e61f3ea60094fdeb18d58ef18
 007a7c70,2,ltcg: first difference at instruction 3,e4a6dc7c3f8c2cdb0c907c2478c6a03f1a030b4f6d065c82f787aeff7172bc30
 007a8170,2,ltcg: first difference at instruction 26,3a73d67acbe0a3ea0357d05ec6c6e99a8c163f65c9d28d8589d63dceebe2f145
+007acca0,1,"size: ours 112 bytes, @match 114",bfe886e1c8085f3435d1ca78421df418f16c547bdd036130dee91bcc4c1fc7e1
 007acd20,1,"size: ours 77 bytes, @match 80",39bbcef81bd60d49060963d27e56d7b7a4133d3156671c2eaf93dd51bdd394f1
+007acd90,1,"size: ours 114 bytes, @match 112",f90bf176375df6c1bdb1fd86501986e00cda76a69ff02d12fcf6fb8bb80a8b6d
 007ace20,1,differs: 6 bytes,e56de7b0a96e5885d7d02dee0e105bc1ee937331cb3ae40ecf3a45c611921131
 007ace90,1,"size: ours 77 bytes, @match 82",f5676edd3a11a5ff7c7d8fa4fe00dbfd252d19469ed2d5b700bb63ddbc6f0cdb
+007acf30,1,"size: ours 94 bytes, @match 101",b3578a04606b2a6624f49d285441beeee9306fa4c3418a7c216af5bbda4c1868
 007acfc0,1,differs: 3 bytes,e69350a2406c80db0242353ca5c0e9d6eb192817cfd84d30cfb5354bf8a2574f
 007acff0,1,near: 1 bytes differ,b102b390ad2ccad90f7cc4b0d31e481835a6dfbb4e5a1fe07f647ac9ae8cb975
+007ad050,1,"size: ours 139 bytes, @match 149",c89a3a65c2f75131b80c5163e7ffe36d6b638f2a62f922fd176f7225eb85ca4b
 007ad3e0,1,ltcg: first difference at instruction 0,3270b311debc8d301a05d771087c1b087078c8459546ba2aec1faa71a642e85a
 007b2b70,2,ltcg: first difference at instruction 0,5afc85b88758b34d072ed3e81e801422a2f1e887ef9a5288dedf5d8c06f10da9
 007b3060,2,differs: 113 bytes,036068791f3bb8fd2cc4349e5a6806d8c2e70f1a1a6be62ae42af30345f98b0a

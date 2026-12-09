@@ -13,14 +13,23 @@ enum {
 // Mesh data the vidODQ_* queries read (through StampArg::mesh->data).
 struct OdqMeshData {
     vidSTREAM_TABLE *streamTable;               // +0x00 (as vidVERTEX_LAYOUT::streams)
-    int unk_04[6];
+    unsigned short *indices;                    // +0x04: 3 per face (vidODQ_FACE_IDX 007acca0)
+    int unk_08[5];
     void *streams[ODQ_STREAM_COUNT];            // +0x1c
-    unsigned char dynVert : 1;                  // +0x6c bit 0 (vidODQ_VERT 007acd20)
-    unsigned char dynNorm : 1;                  // +0x6c bit 1 (vidODQ_NORM 007ace90)
-    unsigned char unk_6d[0x21];
+    union {
+        struct {
+            unsigned char dynVert : 1;          // +0x6c bit 0 (vidODQ_VERT 007acd20)
+            unsigned char dynNorm : 1;          // +0x6c bit 1 (vidODQ_NORM 007ace90)
+        };
+        unsigned short streamMask;              // +0x6c: bit 2+set texture sets (vidODQ_TEX
+                                                // 007ad050), bit 7+set tangent sets (007acf30)
+    };
+    unsigned char unk_6e[10];
+    unsigned short unk_78[11];                  // +0x78: per texture set (vidODQ_TEX 007ad050)
     unsigned char unk_8e;                       // +0x8e
     int HasDynVert() const { return dynVert; }
     int HasDynNorm() const { return dynNorm; }
+    bool HasStream(unsigned short bit) const { return (streamMask & bit) != 0; }
 };
 
 #endif

@@ -17,7 +17,10 @@ public:
 
     int unk_04;                                 // +0x04
     unsigned __int64 flags;                     // +0x08
-    int unk_10;                                 // +0x10
+    union {
+        int unk_10;                             // +0x10
+        float texScale;                         // +0x10 (vidODQ_TEX 007ad050)
+    };
     int unk_14;                                 // +0x14
     union {
         int unk_18;                             // +0x18

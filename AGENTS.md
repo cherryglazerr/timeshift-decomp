@@ -447,6 +447,17 @@ unstarted, identified, attempted, near, matched, matched_hint, matched_asm, libr
   - Brief gaps: the build verdict used class records over plain address neighbours (00988a40, 00989510); no middleware hint for the GameSpy code at 007b2xxx; no field table for pointer arguments of free functions (00914170, 00970d00 show "no this-relative accesses"); `movsx word ptr [buf + i*2]` did not type the buffer as short (QBufSet::buf10).
   - Process: one src edit was made with a Bash heredoc and sed (batch18.cpp, five appended functions); the content was checked. All other src edits used the Edit/Write tools.
 
+- 2026-12-10 batch19 (src/batch19.cpp; 100-300 byte band): 20 plain functions from their briefs; 19 matched (2,871 bytes), 1 near (vidODQ_FACE_IDX::vf01 007acca0, register roles); 6 verify runs, 4 counted failures. Most variants were tried in scratch compiles first (tools\build.bat on a scratch .cpp plus a side-by-side disassembly), which cost no attempts.
+  - **L's p (+0x28) is the vidODQ mesh**: P has the OdqMesh layout (data/q at +0x98) and Q the OdqMeshData layout (indices +0x04, rows = streams from +0x1c, format/streamMask +0x6c, per-set ushort table +0x78). The types are still separate; merging them is open. Format bits: 0 = packed positions (row 3: stride 8, not 12), 1 = packed normals (row 4: stride 4, not 12), 2+i = texture set i (blocks: 4, not 8), 7+i = tangent set i (rows 5+i: 4, not 16).
+  - **A local for the old block before apRealloc** (`int *old = p->q->rows[4]; apRealloc(old, ...)`) gives the game's registers in all six L resize functions; passing the member straight to apRealloc picks other temps.
+  - `int has = mesh ? data->HasStream(bit) : 0` (StampArg::HasStream, int over a bool helper) keeps the game's `neg / sbb / neg` before the branch (vidODQ_TANGENT/TEX); a plain `&&` or an int helper folds into `test`.
+  - `if (n == 0) { ReleaseBuf(i); } else { ... } return 1;` pushes ebp before the branch as the game does (L::ResizeBuf 00985dc0); an early `return 1` in the n == 0 branch shrink-wraps ebp past it.
+  - An inline cached-state helper called once per constant (`SetColorWrite(0xf/7/8/0)`) reproduces d3dDRIVER::vf54: cl merges the three non-zero tails and keeps the zero mask apart. A computed mask variable gives setne/lea or neg/sbb/and.
+  - `test / je` then `cmp / jne` loops come from `for (i = 0; i != n; i++)` (d3dDRIVER::vf68 007c7ee0); `i < n` gives jle/jl, an unsigned index jbe/jb.
+  - `unk_18 = value = n;` before the 64-bit flag clear gave vidODQ_SKIN_WEIGHT's store order.
+  - Globals: 0108211c cached D3DRS_FILLMODE, 01082218 cached D3DRS_COLORWRITEENABLE. d3dDRIVER +0xef0 is the occlusion query list (QueryPtrArray; slot 67 inserts through 007c8080 with the array in eax). 00949a40 / 00949a70 are L setters of rows[5 + i] / bufs[i] (declared, not matched: below the band).
+  - Process: one src edit (two headers) was made with a PowerShell string replace, which also added a BOM; both files were restored with git checkout and the change redone with the Edit tool.
+
 ## Open questions
 
 - What reserves the unused 4-byte stack slot in 004274c0, 004215f0, 007e4f60, 0075e410 and 007a5870 (not a by-value return with a destructor, batch11).

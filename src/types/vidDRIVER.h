@@ -9,6 +9,7 @@
 
 struct txmD3D_TEX;
 struct StreamSource;
+class vidOCCLUSION_QUERY;
 
 struct vidDRIVER {
     virtual ~vidDRIVER();                        // slot 0: 0076f990 (deleting)
@@ -65,9 +66,9 @@ struct vidDRIVER {
     virtual void vf51() = 0;                     // slot 51: pure
     virtual void vf52() = 0;                     // slot 52: pure
     virtual void vf53() = 0;                     // slot 53: pure
-    virtual void vf54() = 0;                     // slot 54: pure
+    virtual void vf54(int color, int alpha) = 0; // slot 54: pure (d3dDRIVER: colour write mask)
     virtual void vf55(float bias, float slope) = 0;   // slot 55: pure (d3dDRIVER: depth bias states)
-    virtual void vf56() = 0;                     // slot 56: pure
+    virtual void vf56(int wireframe) = 0;        // slot 56: pure (d3dDRIVER: fill mode)
     virtual void vf57() = 0;                     // slot 57: pure
     virtual void vf58() = 0;                     // slot 58: pure
     virtual void vf59() = 0;                     // slot 59: pure
@@ -79,7 +80,7 @@ struct vidDRIVER {
     virtual void vf65() = 0;                     // slot 65: pure
     virtual void vf66() = 0;                     // slot 66: pure
     virtual void vf67() = 0;                     // slot 67: pure
-    virtual void vf68() = 0;                     // slot 68: pure
+    virtual void vf68(vidOCCLUSION_QUERY *q) = 0; // slot 68: pure (d3dDRIVER: remove a query)
     virtual void vf69() = 0;                     // slot 69: pure
     virtual void vf70() = 0;                     // slot 70: pure
     int unk_04[66];                              // +0x04 unknown

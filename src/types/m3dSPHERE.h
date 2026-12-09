@@ -21,6 +21,9 @@ struct m3dSPHERE : m3dVOL {
     virtual void vf12(int a0);                   // slot 12: 006314b0
     virtual int vf13(const Vec3 *a, const Vec3 *b);   // slot 13: 006314d0 (typed in batch16, m3dVOL)
     virtual float vf14();                        // slot 14: 004326f0
+
+    Vec3 center;                                 // +0x08 (vf13 006314d0)
+    float radius;                                // +0x14
 };
 
 #endif

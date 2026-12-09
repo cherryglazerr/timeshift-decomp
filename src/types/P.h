@@ -16,6 +16,9 @@ struct P {
     unsigned char level;                        // +0x93 (scales the lighting of 00989e90)
     int unk_94;                                 // +0x94
     Q *q;                                       // +0x98
+    int unk_9c[2];                              // +0x9c
+    int *unk_a4;                                // +0xa4 (L::ResizeA4 00984920)
+    short unk_a8;                               // +0xa8: entries in unk_a4
     void Reset() { slots[0].Reset(); }
 };
 
