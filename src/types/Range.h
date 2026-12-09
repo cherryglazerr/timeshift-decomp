@@ -3,6 +3,7 @@
 #include "../vpad.h"
 #include "RangeEntry.h"
 #include "RangeChunk.h"
+#include "RangePage.h"
 
 // 00935760, 009350e0. A polymorphic writer-like object; slot names unknown.
 struct Range {
@@ -10,21 +11,24 @@ struct Range {
     virtual void vf04(int a);                   // slot 4 (+0x10)
     VPAD1(a5)
     virtual void vf06(int pos);                 // slot 6 (+0x18): seek
-    int start;                                  // +0x04
-    int end;                                    // +0x08
+    virtual void vf07(void *p, int size);       // slot 7 (+0x1c): raw read (00933680)
+    unsigned int start;                         // +0x04 (position; compared unsigned by 00933680)
+    unsigned int end;                           // +0x08 (stream length when reading)
     int count;                                  // +0x0c: entries
     int unk_10;                                 // +0x10
     RangeEntry *entries;                        // +0x14
-    int unk_18;                                 // +0x18
+    RangePage *page;                            // +0x18 (read buffer; 0: unbuffered)
     union {
         unsigned flags;                         // +0x1c (Clear zeroes the whole word)
         struct {
-            unsigned f0 : 1, keep : 1, bit2 : 1, bit3 : 1, bit4 : 1, bit5 : 1, bit6 : 1;
+            unsigned f0 : 1, keep : 1, bit2 : 1, bit3 : 1, bit4 : 1, bit5 : 1, bit6 : 1,
+                overflow : 1;                   // bit 7: a read went past the end (00933680)
         };
     };
     bool IsKeep() const { return keep; }
     bool IsBit3() const { return bit3; }
     bool IsBit4() const { return bit4; }
+    bool IsBit5() const { return bit5; }        // byte-swap what is read (00933680)
     bool IsBit6() const { return bit6; }
     bool Clear();                               // 009350e0
     void Reset();                               // 00935760
@@ -37,6 +41,14 @@ struct Range {
     void WriteByte(unsigned char v) { Write(&v, 1, 1); }    // 00953930
     void WriteShort(int v) { Write(&v, 2, 2); }   // 00953930 (low half of an int)
     void WriteFloat(float v) { Write(&v, sizeof(v), 4); }   // 00953930
+    int PeekEnd();                              // 009341e0 (name guessed)
+    // Move the position by n and seek there unless the stream is buffered (009341e0).
+    void Skip(int n)
+    {
+        start += n;
+        if (!page)
+            vf06(start);
+    }
     void BeginChunk(unsigned short tag, RangeChunk *c);     // 004035b0 (name guessed)
     void EndChunk(RangeChunk *c)                // 00989ca0 (inline; name guessed)
     {
@@ -44,6 +56,13 @@ struct Range {
             entries[c->index].value = start;
         c->start = -1;
         c->index = -1;
+    }
+    // The empty end chunk (tag 1) after a record (009bbe40; inline, name guessed).
+    void WriteEnd()
+    {
+        RangeChunk c;
+        BeginChunk(1, &c);
+        EndChunk(&c);
     }
 };
 

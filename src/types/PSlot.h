@@ -10,6 +10,11 @@ struct PSlot {
         unk_00 = 0;
         unk_04 = -1;
     }
+    void Set(int a, int b)                      // 00985a50 (source object, byte offset)
+    {
+        unk_00 = a;
+        unk_04 = b;
+    }
 };
 
 #endif

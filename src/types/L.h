@@ -3,11 +3,13 @@
 #include "P.h"
 #include "LFlags.h"
 #include "Vec3.h"
+#include "LScene.h"
 
 
 // 00463880
 struct L {
-    unsigned int unk_00;                        // +0x00 (bits 2-5 cleared by 009730f0)
+    unsigned int unk_00;                        // +0x00 (bits 2-5 cleared by 009730f0; bit 19
+                                                // marks nodes counted by 00970d00)
     int unk_04[2];                              // +0x04
     LFlags flags;                               // +0x0c
     int unk_10;
@@ -18,12 +20,21 @@ struct L {
     L *next;                                    // +0x2c (circular list of siblings)
     int unk_30[2];
     L *children;                                // +0x38 (first child)
+    int unk_3c[12];                             // +0x3c
+    Vec3 center;                                // +0x6c (mean of the flagged nodes, 00970d00)
+    int unk_78[17];                             // +0x78
+    LScene *scene;                              // +0xbc
     void Touch();
     void SetCell(int row, int col, int value);
     void ReleaseData();                         // 00984f40 (placeholder name)
     void ReleaseBufSet();                       // 009730f0 (placeholder name)
     void ReleaseBuf(unsigned int i);            // 00985310 (placeholder name)
     void ReleaseRow4();                         // 009858f0 (placeholder name)
+    void ReleaseRow(unsigned int i);            // 00985570 (placeholder name; rows 0-2)
+    void ReleaseRow5(unsigned int i);           // 00985b80 (placeholder name; rows 5 + i)
+    int ShareRow4(L *src, int n);               // 00985a50 (placeholder name)
+    int ResizeRow(unsigned int i, int n);       // 009854b0 (placeholder name; rows 0-2)
+    int TestFormat(unsigned short mask);        // 0056fba0 (placeholder name; Q::unk_6c & mask)
     void GetPoint(int i, Vec3 *out, int a);     // 0094c260 (placeholder name)
     void GetNormal(int i, Vec3 *out);           // 0094c2b0 (placeholder name)
     bool IsBit1() const { return (flags.bits >> 1) & 1; }

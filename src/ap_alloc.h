@@ -10,5 +10,8 @@ void __cdecl apFree(void *p);                   // 007e4700
 // 007e4620, PLACEHOLDER name: size 0 becomes 1. Callers push two more zeros (probably a
 // source file and line in debug builds); the body reads only the size.
 void *__cdecl apMalloc(unsigned int size, const char *file, int line);
+// 007e4680, PLACEHOLDER name: a null block is apMalloc, size 0 frees; the two trailing
+// arguments are zeros at every call, as for apMalloc.
+void *__cdecl apRealloc(void *p, unsigned int size, const char *file, int line);
 
 #endif

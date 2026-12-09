@@ -3,6 +3,8 @@
 #include "m3dVOL.h"
 #include "Vec3.h"
 
+struct m3dOBB;
+
 // m3dBOX (RTTI .?AVm3dBOX@@, base m3dVOL), vtable 00da788c, 15 slots. An axis-aligned box.
 // Only what batch16 used.
 struct m3dBOX : m3dVOL {
@@ -22,6 +24,7 @@ struct m3dBOX : m3dVOL {
     virtual float vf14();                       // slot 14: 004042f0 (no status row)
     Vec3 min;                                   // +0x08
     Vec3 max;                                   // +0x14
+    void ToOBB(m3dOBB *out) const;              // 00623000 (placeholder name)
 };
 
 #endif

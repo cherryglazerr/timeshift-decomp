@@ -7,8 +7,9 @@ struct QBufSet {
     int unk_00;                                 // +0x00
     void *buf04;                                // +0x04
     int unk_08[2];                              // +0x08
-    void *buf10;                                // +0x10
-    int unk_14[2];                              // +0x14
+    short *buf10;                               // +0x10 (node indices, 00970d00)
+    int count10;                                // +0x14 (entries of buf10)
+    int unk_18;                                 // +0x18
     void *buf1c;                                // +0x1c
     int unk_20[3];                              // +0x20
     void *buf2c;                                // +0x2c

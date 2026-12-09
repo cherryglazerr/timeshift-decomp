@@ -1,8 +1,7 @@
 #ifndef TYPES_ELEM48ARRAY_H
 #define TYPES_ELEM48ARRAY_H
 #include "Elem48.h"
-
-extern "C" void *ResourceRealloc(void *p, int size, int a, int b);   // 007e4680 (cdecl)
+#include "../ap_alloc.h"
 
 
 struct Elem48Array {
@@ -17,7 +16,7 @@ struct Elem48Array {
         if (n > capacity) {
             if (n < count)
                 count = n;
-            data = (Elem48 *)ResourceRealloc(data, n * sizeof(Elem48), 0, 0);
+            data = (Elem48 *)apRealloc(data, n * sizeof(Elem48), 0, 0);
             capacity = n;
         }
     }

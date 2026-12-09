@@ -177,7 +177,7 @@ bool Range::Clear()
     if (IsKeep() && IsBit3() && !IsBit4()) {
         for (int i = 0; i < count; i++) {
             start = entries[i].pos + 2;
-            if (unk_18 == 0)
+            if (page == 0)
                 vf06(start);
             int v = entries[i].value;
             Write(&v, 4, 4);

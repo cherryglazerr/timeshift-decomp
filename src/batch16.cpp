@@ -1,6 +1,7 @@
 // Batch 16: medium functions (150-400 bytes) in plain modules, each started from
 // tools\brief.py.
 #include "types/L.h"
+#include "types/LChildIter.h"
 #include "types/P.h"
 #include "types/Q.h"
 #include "ap_alloc.h"
@@ -60,9 +61,9 @@ inline float MapRangeLocal(float y0, float y1, float x0, float x1, float x)
 // owned), reset it, then do the same for every child in the circular child list that has
 // data of its own.
 
-// (near, parked: cl hoists the loop-invariant `first` test out of the child loop; the game tests
-// it at the loop top every iteration, +7 bytes)
-// 00984f40 153 ?ReleaseData@L@@ L::ReleaseData
+// The child walk is an LChildIter (batch17): with plain locals cl hoists the loop-invariant
+// head test out of the loop.
+// @match 00984f40 153 ?ReleaseData@L@@ L::ReleaseData
 void L::ReleaseData()
 {
     if (!p)
@@ -73,14 +74,10 @@ void L::ReleaseData()
     p->q->rows[3] = 0;
     unk_14 = 0;
     flags.Clear(2);
-    L *first = children;
-    L *c = first;
-    int started = 0;
-    while (first && (!started || c != first)) {
+    for (LChildIter it(children); it.More(); it.Next()) {
+        L *c = it.cur;
         if (c->IsBit28() && c->IsBit1())
             c->ReleaseData();
-        c = c->next;
-        started = 1;
     }
     p->Reset();
 }
@@ -260,7 +257,7 @@ apSTRING sslCT_FUNC::vf03()
 // @match 0096ea60 284 ?vf27@Gen_0095e780@@ Gen_0095e780::vf27
 int Gen_0095e780::vf27(int arg, BlendPose *out)
 {
-    out->unk_2c = 0;
+    out->flags.bits = 0;
     if (vf18() <= 0)
         return 0;
     LookupOut a;

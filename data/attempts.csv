@@ -55,6 +55,7 @@ address,attempts,last_result,src_hash
 0061fb80,1,ltcg: first difference at instruction 16,
 00620850,4,differs: 9 bytes,
 006227d0,2,"size: ours 377 bytes, @match 200",5b439a246ccec2af4c8ffe2f5d06c220d692bfb0ae2b42cee1904d316fbd8fa0
+00623000,1,"size: ours 179 bytes, @match 151",d74948a990df6a92bee3add06bc313f1a82d5de9e55e0f2722591a2c036e0903
 006233b0,1,"size: ours 177 bytes, @match 173",e8649cbdbc242a5aea4a3a00f8f6c1f84b835184294a4cad312e22ad781421f2
 00623ad0,2,"size: ours 392 bytes, @match 394",dc4cf184dfde40a32449557ad00b4852eab60912367c60597729116ba890455b
 00629b90,4,"size: ours 204 bytes, @match 176",a7bbea2a6cd2836e5b49c48315b95692a2ba27127c0c30b0e7a1ccbd5821c8ea
@@ -187,9 +188,12 @@ address,attempts,last_result,src_hash
 00905e40,1,near: 3 bytes differ,fae01e78e7ff7e3ad54a3a870c1dd76f31d564bae3dca06f5fa03f81df4088ef
 00910120,1,differs: 9 bytes,
 00910c70,2,ltcg: first difference at instruction 1,56e28bc6f120375dba662508e8a7533450e09e6b7c5e645fb97ea51b4daa94ec
+00914170,2,differs: 36 bytes,1791e10e94c5deeafea20e3a7e4e254f2afca4a1ee550f7af76da5cd30bf88a2
 009250c0,1,differs: 155 bytes,12ae73216cae412a924cdfba98296f47af0489788b1814011b860f188dc74197
 009335f0,1,differs: 33 bytes,
+00933680,4,"size: ours 346 bytes, @match 342",fa49bdda7f5206d6645a236d20ab6254902b733a38235d4ddfa77346ed826daf
 00933960,1,"size: ours 347 bytes, @match 349",4e2d4ebf85a631fc059d3faf0e296a6b55452255c2d95b19d036e308e78e675f
+009341e0,1,differs: 70 bytes,8ff79ad1b6042dd8a2a885d91423bcf6d128fed1257a240059e44e311d539796
 00934f30,2,"size: ours 323 bytes, @match 341",6676b479b1344ba9a0de7758e9ad14b71c56644eadeb102960e29bf6cb068ad6
 00939500,1,"size: ours 304 bytes, @match 313",bd6487341c5f3429181b79d653fa579d581b14b39bb757d279ff38cdc3e6ea4e
 00939fc0,3,differs: 30 bytes,477c423e2b41a0b80fdbbf1b0f7a3f33655731503025205fefd2498f4187a6fc
@@ -197,22 +201,31 @@ address,attempts,last_result,src_hash
 00947d70,3,"size: ours 169 bytes, @match 173",c5dd7248dd33958070f68dac6627c9f985ebc7bef71ebc1f589245d7ed24690c
 009491b0,3,"size: ours 169 bytes, @match 153",90e37a5e432d9a7a71012c8f2465ee18af3e2b3d7dd5599d511a751d4ee626e6
 00949300,1,differs: 6 bytes,
+00950da0,3,"size: ours 297 bytes, @match 301",5fd3e572b49196b9dd5c8eaf8eabc2f2a563c801a203ba43e73386781d06be90
+00951260,3,"size: ours 353 bytes, @match 344",fcfea727814a04ee208b8f88b21bf04802a69e9c71deaeb104695e8a3f98ac5a
 009515c0,1,"size: ours 163 bytes, @match 156",148e8d838cb043c0d366219f06e31a9180bd461b3cba289bc723b329bf2e27d9
 00953400,2,"size: ours 228 bytes, @match 232",6be461fe54c0ba026a5927004ca64564e771619da63df2b24eca247cc757273d
 009605d0,2,function not found in the object,
 00962b80,2,"size: ours 174 bytes, @match 162",
+0096dfd0,1,"size: ours 305 bytes, @match 301",3d9b05e80e12ca56d2872b6f31f930c59ffd3c4bc7c7f916bd8ad56245073b71
 0096ea60,1,"size: ours 323 bytes, @match 284",a81981663fc36a5ec1c4ca5c72a69d3d959e2a9306d6c81023bea9562c6229ce
 0096f740,1,differs: 30 bytes,
 0096ff40,3,"size: ours 250 bytes, @match 274",8d6c63fe5950ffda9917a958d197741e22a3e45dc6872f5177c6a8189c909c29
+00970d00,3,"size: ours 539 bytes, @match 489",dad9a2ea914d3ac5ac822c649471f900c47ff6bd696dd769d8445dcbe7dfee3f
 00971280,6,"size: ours 313 bytes, @match 309",
 00981fb0,3,"size: ours 333 bytes, @match 325",4a1cba57f2088de1fa966a91fde76d19994915bf2d3889f31b9bb314d14446c6
 00984ac0,2,differs: 42 bytes,cb75235b8ca8684e0f6c4411de763d1910795a84f3fc4808aa1cd4b1f3b36609
 00984f40,3,"size: ours 160 bytes, @match 153",7933ff3efa5ad66af9bf7bccf235203d1da2056f4c50a27d7aacdac27d7aa1c9
 00985310,2,near: 8 bytes differ,e1992642d0deb5de7d5ea84cce6c03417edef04f120c9726568b1b38386ee71c
+009854b0,1,"size: ours 173 bytes, @match 181",6a6003ecd106a97fb849cf753726fac83e71c4a50b03150aa5854c90786cbb65
 009858f0,1,differs: 11 bytes,47ef1758c60a8d1de54ddf43a4df9af7b06cfdad24fdce1018af1996cd7c024b
+00985a50,1,"size: ours 165 bytes, @match 166",08ac5cc362893249bc6c99a38697ab00c60b92ecbaa06865297a425f86de164c
+00988a40,1,ltcg: first difference at instruction 0,3cf039854dd04a0c63a2097af4df37e14126787c529eabdecef2c84cda4bf51d
+00989510,3,differs: 37 bytes,9e0e9ef4a203dbfd450252d858bc5dd5477e09e1365d54ed757f9f80df11a2eb
 00989ca0,1,differs: 13 bytes,2e50f96ee860c5622effee84eae4ead8309ad81cc130ac2ab98765db60eb1518
 00989e90,3,"size: ours 328 bytes, @match 331",12a17c03f2d0ca546c797ffa9dbfe527249c3dd77d13599a60ad19a99b5db25a
 009943b0,4,"size: ours 220 bytes, @match 218",092f040070f449326c1ca36bdb35bf5add53d42296f85dbf60be3bef2f31b32e
 009967e0,4,"size: ours 335 bytes, @match 334",
 009ae070,4,"size: ours 421 bytes, @match 437",
 009ae230,2,"size: ours 306 bytes, @match 310",1a58e6add7f2b0004e5196a8ac0e8bc890cee1ff83b667d985e018b20214842e
+009bbe40,1,"size: ours 217 bytes, @match 214",70090defd88d65de53ca95bd8a039b4211f0daa2edf27d7894b11e899b5d3499
