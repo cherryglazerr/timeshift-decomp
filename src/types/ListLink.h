@@ -5,6 +5,7 @@
 struct ListLink {
     ListLink *next;                             // +0x00
     ListLink *prev;                             // +0x04
+    ListLink() : next(0), prev(0) {}            // as built by NodeListOwner::Add 009b8cb0
 };
 
 #endif

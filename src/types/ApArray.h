@@ -38,6 +38,30 @@ struct ApArray {
         count = n;
     }
 
+    // Shrink (or grow) the block to exactly count elements (BlockPool::Reset 009b98b0).
+    void Compact()
+    {
+        int n = count;
+        if (n != capacity) {
+            data = (T *)apRealloc(data, n * sizeof(T), 0, 0);
+            capacity = n;
+        }
+    }
+
+    // Exchange the contents with o field by field (ItemDoubleBuffer::Flip 009b8500).
+    void Swap(ApArray &o)
+    {
+        T *d = data;
+        data = o.data;
+        o.data = d;
+        int c = count;
+        count = o.count;
+        o.count = c;
+        int cap = capacity;
+        capacity = o.capacity;
+        o.capacity = cap;
+    }
+
     // Insert n copies of *src at index (src may point into this array, so it is read before
     // the block moves).
     void Insert(int index, const T *src, int n);

@@ -5,6 +5,8 @@
 #include "Vec3.h"
 #include "LScene.h"
 
+struct FaceVerts;
+
 
 // 00463880
 struct L {
@@ -52,6 +54,8 @@ struct L {
     int UnshareFaces();                         // 00985230 (placeholder name)
     int UnshareRow(unsigned int i);             // 00985630 (placeholder name; rows 0-2)
     int UnshareBuf(unsigned int i);             // 00985ec0 (placeholder name; blocks 0-4)
+    int UnshareBufSet();                        // 00974060 (placeholder name; Q::bufSet)
+    void GetFaceVerts(int face, FaceVerts *out);    // 00961320 (placeholder name)
     void SetRow(unsigned int i, int *row);      // 00967060 (placeholder name; Touch, rows[i])
     int ShareRow(unsigned int i, L *src, int n);    // 009856e0 (placeholder name; rows 0-2)
     void GetBounds(Vec3 *mn, Vec3 *mx);         // 00949ad0 (placeholder name; Q's short bounds)

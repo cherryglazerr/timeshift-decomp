@@ -516,6 +516,14 @@ unstarted, identified, attempted, near, matched, matched_hint, matched_asm, libr
   - A per-kind texture marker (TexSlotSet::MarkTextures 0093cea0) matched first time with an inline `MarkTex(t) { if (t) t->flags.Set(0x800); }` and a switch.
   - Rec1c +0x00 is an L (its mesh's stream table), +0x04 a stream index; Q +0x00 is the vidSTREAM_TABLE (as OdqMeshData); vidSTREAM +0x38 / +0x3c are ushorts.
 
+- 2026-12-10 batch26 (src/batch26.cpp, batch26_nosse.cpp): 20 plain functions; 17 matched (3,001 bytes), 3 near from scratch builds only (NodeListOwner::RemoveKey 009b8a00, ItemDoubleBuffer::Flip 009b8500, StrNodeList::Add 009839d0); no counted failures. Six more ApArray Insert instances (009a67e0, 009ab200, 009b92d0, 009bc250; 00980b20, 009bc3b0); every 238/272-byte instance in the batch20/21 lists is now matched.
+  - **`delete[]` of a POD array calls operator delete[] (007e45f0) only when a declaration of it is visible**; without one cl calls the scalar operator delete (007e45e0), and verify refuses the record for a symbol conflict. src/ap_alloc.h declares it now (BlockPool::Reset 009b98b0); no recorded function changed.
+  - 007e4730 is a strdup on the allocator with the two trailing zeros (`apStrDup`, placeholder, src/ap_alloc.h).
+  - The NodeList family: NodeListOwner (+0x00 pending count, NodeList +0x04, cursor +0x10) Take 009b8990 and Add 009b8cb0 (ListItem/ListLink constructors; `PushFront(n) { Insert(n, ListIter(first)); }` sets up `this` before the arguments, as the game does). SmallNodeList (link base at +0x04) has NodeList's Insert/Remove bodies (009477c0, 00947850); SmallNodeCursor::Next 00947e90 walks a global table of SmallNodeLists and returns itself by value (a constructor makes it a hidden-pointer return).
+  - Two pools with the same body (BlockPool 009b98b0, BlockPool2 00947f20: links with the link field at +4 / +0) use a new `ApArray::Compact` (count read once into a local, realloc to exactly count).
+  - A table pointer read into a local before stores through an output pointer keeps the game's single load (L::GetFaceVerts 00961320); an `operator new(size, file, line)` with a copy constructor gives no EH frame (L::UnshareBufSet 00974060, QBufSet is 0x48 bytes).
+  - IdGraph::Collect 009b93c0 matched first time with inline `IsVisited` / `SetVisited` bit helpers.
+
 ## Open questions
 
 - What reserves the unused 4-byte stack slot in 004274c0, 004215f0, 007e4f60, 0075e410 and 007a5870 (not a by-value return with a destructor, batch11).

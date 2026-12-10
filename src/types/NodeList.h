@@ -11,6 +11,9 @@ struct NodeList {
     int count;                                  // +0x08
     ListIter Insert(ListNode *node, ListIter before);
     ListNode *Remove(ListIter it);              // 009b8760 (placeholder name; returns the node)
+    // Insert before the first node (NodeListOwner::Add 009b8cb0: `this` is set up before the
+    // arguments, as for an inline member).
+    void PushFront(ListNode *node) { Insert(node, ListIter(first)); }
 };
 
 #endif
