@@ -5,7 +5,9 @@
 
 // One layer (0x90 bytes) of a vidLAYER_LIST.
 struct vidLAYER {
-    int unk_00[2];                              // +0x00
+    signed char kind;                           // +0x00: the pass kind (vidLAYER_LIST::Find / Remove)
+    unsigned char unk_01[3];                    // +0x01
+    int unk_04;                                 // +0x04
     vidTEXTURE *texture;                        // +0x08
     vidTEXTURE *texture2;                       // +0x0c (d3dPASS_CUSTOM::vf13 binds it to stage 3)
     int unk_10;                                 // +0x10

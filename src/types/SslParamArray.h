@@ -10,6 +10,9 @@ struct SslParamArray {
     int count;                                  // +0x04
     int capacity;                               // +0x08
     void Insert(int index, const SslParam *src, int n); // 0090f3c0
+    // Insert n elements copied from src (which may point into this array): 0090f2f0, next to
+    // Insert and called from sslCT_FUNC_BASE code (00910a20); the ApArray template's body.
+    void InsertRange(int index, const SslParam *src, int n);
     void SetCapacity(int n)
     {
         if (n > capacity) {

@@ -500,6 +500,13 @@ unstarted, identified, attempted, near, matched, matched_hint, matched_asm, libr
   - LookupBlend::Reset 00981d80 is `*this = LookupBlend(); owner->slotB.Reset();` (the temporary + integer copies idiom twice). Gen_0095e780 got Blend (0095e670) and ApplyKey (00981c60); LookupTable +0x84 points at a Gen_0095e780.
   - Skipped as walls or middleware: 00910930 / 009059c0 (inlined string-from-C-string constructor), 00938c30 (At clamp), 007b1a00 (GameSpy-style host resolve with "%s.%s"), 00913340 (Havok calls), 00625650 (float argument in xmm0: LTCG), 007eb5e0 (LTCG new/free).
 
+- 2026-12-10 batch24 (src/batch24.cpp, batch24_nosse.cpp): 20 plain functions; 17 matched (3,518 bytes), 3 near from scratch builds only (Owner18::Reset 009a28e0, ObjArray Truncate 00971740 and Resize 00973ab0); 1 counted failure (004ebb70's first try).
+  - **Three array templates.** ApArray (apRealloc inline in SetCapacity), ReArray (src/types/ReArray.h: an out-of-line Realloc member, `Resize(n, fill)` copying `*fill`; IntArray's family, 004ebb70) and ObjArray (src/types/ObjArray.h: elements with constructor and destructor; out-of-line Truncate, called unconditionally from SetCapacity; Resize destroys with its own loop). A ReArray instance written as ApArray inlines the realloc and fails.
+  - **The folded element load is a template wall**: ObjArray's destroy loops and Owner18::Reset's free loop compute the element address and then load (`add eax, edi / mov eax, [eax]`) where cl folds the add (`mov ecx, [edi + eax]`), as 00780670 / 007806b0. A pointer local, a helper template taking `T *`, an explicit destructor call and a reference-taking free helper all fold.
+  - More ApArray instances: 238-byte Insert 009366e0, 009367d0, 00947b10, 00948200; 272-byte Insert 008fe3b0, 00903270; 336-byte Insert (12-byte elements) 00903380, 0090a550; 203-byte InsertRange (8-byte) 00920000 and SslParamArray::InsertRange 0090f2f0. The 200 / 333 sizes in status.csv stop before the final `ret 0Ch`; the other instances with those sizes (00960da0, 009610c0, 00990e70; 009480b0, 009a2460, 009a2720) probably need the same correction (to be made by the user's size-correction command).
+  - A tolerance compare with one exit flag (`int diff = 0; ... diff = 1; goto done; ... return diff == 0;`) gives the game's duplicated `test ebx / sete` tails (Mat4NearlyEqual 0092c7a0, `__fastcall`).
+  - A list of polymorphic items `for (...) if (items) { items[i]->vf03(); delete items[i]; }` (ItemListOwner::Clear 0098bf80) re-reads the block after the virtual call as the game does.
+
 ## Open questions
 
 - What reserves the unused 4-byte stack slot in 004274c0, 004215f0, 007e4f60, 0075e410 and 007a5870 (not a by-value return with a destructor, batch11).
