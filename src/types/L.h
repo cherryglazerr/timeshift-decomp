@@ -25,14 +25,18 @@ struct L {
     int unk_20[2];                              // +0x20
     P *p;                                       // +0x28
     L *next;                                    // +0x2c (circular list of siblings)
-    int unk_30[2];
+    L *prev;                                    // +0x30
+    L *parent;                                  // +0x34 (its children points at one of the ring)
     L *children;                                // +0x38 (first child)
     int unk_3c[12];                             // +0x3c
     Vec3 center;                                // +0x6c (mean of the flagged nodes, 00970d00)
     int unk_78[17];                             // +0x78
     LScene *scene;                              // +0xbc
     RefHandle92 unk_c0;                         // +0xc0 (reset by UnshareAll 00960730)
+    short sceneIndex;                           // +0xc4 (index in scene->nodes, < 0 when none)
+    short unk_c6;                               // +0xc6 (-1 after Detach)
     void Touch();
+    void Detach();                              // 00960040 (placeholder name)
     int UnshareAll();                           // 00960730 (placeholder name)
     int UnshareName();                          // 00984bb0 (placeholder name; first step of UnshareAll)
     int AllocName(int len);                     // 009847f0 (placeholder name; a new name block)

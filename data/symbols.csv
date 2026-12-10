@@ -2051,6 +2051,7 @@ function,symbol,address,kind
 0095f710,?apRealloc@@YAPAXPAXIPBDH@Z,007e4680,rel32
 0095f710,_memmove,00a5d7c0,rel32
 0095ffa0,?Gen_fn_0095ffa0@@YAHXZ,0095ffa0,self
+00960040,?Detach@L@@QAEXXZ,00960040,self
 009605d0,??4CfgBlock@@QAEAAU0@ABU0@@Z,009605d0,self
 00960730,?UnshareAll@L@@QAEHXZ,00960730,self
 00960730,??0RefHandle92@@QAE@XZ,0092d660,rel32
@@ -2278,6 +2279,9 @@ function,symbol,address,kind
 00985ec0,?TestFormat@L@@QAEHG@Z,0056fba0,rel32
 00985ec0,?Touch@L@@QAEXXZ,00984e50,rel32
 00985ec0,_memcpy,00a63bc0,rel32
+009871e0,?SetLightPos@@YIHPBUVec3@@@Z,009871e0,self
+009871e0,?g_lightPos@@3UVec3@@A,00ecf5fc,dir32
+009871e0,_g_lightEps,00d1f990,dir32
 00987600,?ReleaseItems@ResUser@@QAEXXZ,00987600,self
 00987600,?ReleaseHandle@ResUser@@QAEXXZ,009849a0,rel32
 00988a40,?vf08@Gen_00988310@@UAEXPAURange@@@Z,00988a40,self

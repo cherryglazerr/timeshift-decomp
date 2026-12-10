@@ -542,6 +542,11 @@ unstarted, identified, attempted, near, matched, matched_hint, matched_asm, libr
   - Walls: the reserved `push ecx` slot around a `SqrtF` call (004042f0 near, 00629a60 the same shape); sorted inserts over ApArray (009485b0 near, 8 siblings listed in its note) hit the folded-element-load wall; ResUser::ApplyItems 00987680 loop rotation. Skipped: Havok callers (slots 13/15, 00920370 / 009205f0 are inlined hkArray destructors with the TLS thread-memory free).
   - Brief gaps: a jump table is decoded as instructions (00620c30 briefed as "reads ebx on entry"); `push ebx` at entry counted as reading ebx (00987600).
 
+- 2026-12-11 batch28 (src/batch28.cpp; stopped early, at the session's usage limit): 2 new records (286 bytes): L::Detach 00960040 and SetLightPos 009871e0. 2 near (scratch only): ResUser::FindItem 00987850 (register choice), SwizzleOffset2D 009b3160 (register roles). No counted failures.
+  - L +0x30 prev, +0x34 parent, +0xc4 sceneIndex (short), +0xc6; LScene +0x1c0 root, +0x1c4 count. 00ecf5fc g_lightPos; 00d1f990 a module-named 1e-6f (static const in the source, like g_mapEps).
+  - An inline `NearlyEqual` with explicit true / false returns gave the game's block order for "unless nearly equal, store and return 1" (009871e0); every inline form of the test put `return 0` first.
+  - Not reproducible: 0062efe0 truncates a float with an inline fnstcw / `fistp qword` (cl calls `__ftol2_sse` for `(int)` and `(int)(__int64)`, under every flag set); probably a hand-written helper. 00984d20 is the compiler-generated copy constructor of the 0x90-byte Q / BoundsOwner (needs the two merged). P and ResHolder (+0xa4 items, +0xa8 count) look like one type too (L +0x28; 00987970, 009878e0 walk them).
+
 ## Open questions
 
 - What reserves the unused 4-byte stack slot in 004274c0, 004215f0, 007e4f60, 0075e410 and 007a5870 (not a by-value return with a destructor, batch11).

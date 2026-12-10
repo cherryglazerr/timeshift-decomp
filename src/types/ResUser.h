@@ -10,6 +10,7 @@ struct ResUser {
     void ReleaseHandle();
     void ReleaseItems();                        // 00987600 (placeholder name)
     int ApplyItems(int a);                      // 00987680 (placeholder name)
+    ResItem *FindItem(ResItem *after, unsigned int kinds, int key);  // 00987850 (placeholder name)
 };
 
 #endif
