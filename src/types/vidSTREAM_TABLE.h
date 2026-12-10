@@ -8,12 +8,11 @@ struct vidSTREAM_TABLE {
     unsigned short unk_02;                      // +0x02
     vidSTREAM *items;                           // +0x04
 
-    // index clamped to the count
+    // index clamped to 0..count (Rec1cSum::Set 00973960: `jg` to the count, else `setl / sub /
+    // and`; the if/else-if form gives `jle / mov / jmp` and a `jge` branch instead)
     const vidSTREAM &At(int i) const
     {
-        if (i > count)
-            i = count;
-        return items[i];
+        return items[i > count ? count : (i < 0 ? 0 : i)];
     }
 };
 

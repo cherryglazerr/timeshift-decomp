@@ -16,6 +16,14 @@ struct ApItem_009366e0;                         // Insert 009366e0 (caller 00936
 struct ApItem_009367d0;                         // Insert 009367d0 (caller 00936b30)
 struct ApItem_00947b10;                         // Insert 00947b10 (caller 00948ee0)
 struct ApItem_00948200;                         // Insert 00948200 (callers 00948960, 009489e0, 00948bc0)
+struct ApItem_008fb270;                         // Insert 008fb270 (callers 008fc870, 008fccd0)
+struct ApItem_0095f710;                         // Insert 0095f710 (caller 0095fba0)
+struct ApItem_00964a90;                         // Insert 00964a90 (caller 009650e0)
+struct ApItem_0097b380;                         // Insert 0097b380 (caller 0097c5f0)
+struct ApItem_00980940;                         // Insert 00980940 (caller 00980db0)
+struct ApItem_00980a30;                         // Insert 00980a30 (callers 00981390, 00981590, 00981610)
+struct ApItem_00983c20;                         // Insert 00983c20 (callers 00983de0, 00983f50)
+struct ApItem_00991340;                         // Insert 00991340 (caller 00991710)
 struct ApItem_004ebb70;                         // ReArray<...>::Resize 004ebb70 (callers 004eb8f0,
                                                 // 004ebc40, 004ec0b0, 0072f610)
 

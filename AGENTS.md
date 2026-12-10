@@ -507,6 +507,15 @@ unstarted, identified, attempted, near, matched, matched_hint, matched_asm, libr
   - A tolerance compare with one exit flag (`int diff = 0; ... diff = 1; goto done; ... return diff == 0;`) gives the game's duplicated `test ebx / sete` tails (Mat4NearlyEqual 0092c7a0, `__fastcall`).
   - A list of polymorphic items `for (...) if (items) { items[i]->vf03(); delete items[i]; }` (ItemListOwner::Clear 0098bf80) re-reads the block after the virtual call as the game does.
 
+- 2026-12-10 batch25 (src/batch25.cpp, batch25_nosse.cpp): 20 plain functions; 18 matched (3,716 bytes), 2 near from scratch builds only (Rec1cSum::Add 009713c0, HeapSiftDown 00762890); no counted failures.
+  - 12 more ApArray Insert instances (238-byte 008fb270, 0095f710, 00964a90, 0097b380, 00980940, 00980a30, 00983c20, 00991340; 272-byte 008fb360, 0095d580, 00991230, 00991430).
+  - **007e45c0 is an `operator new(size, file, line)`** called with two zeros (src/ap_alloc.h; `new (0, 0) T`), like apMalloc's trailing zeros: RecSetOwner::Use 009519c0 lazily creates a PackedRecSet (0x28 bytes, now with its constructor).
+  - **vidSTREAM_TABLE::At clamps both ways**: `items[i > count ? count : (i < 0 ? 0 : i)]` gives the game's `jg` + `setl / sub / and` (Rec1cSum::Set 00973960); the if/else-if form gives `jle / mov / jmp` + `jge`. It does not explain the At(0) wall of 007cacd0 (the game keeps `setge / sub / and` on the count, which cl folds away).
+  - NodeList (batch4) Remove 009b8760 takes a ListIter by value and returns the node (with a void return cl keeps the node in ebx, not eax). A caller that passes a copy of its iterator (`ListIter cur = it; ... Remove(cur); delete node;`) gives the game's extra `mov eax, edi` (NodeListOwner::Clear 009b8b20); ListItem's destructor frees +0x10 and resets the fields.
+  - A search loop with `return 1` inside (instead of `break` before a shared `return 1`) keeps esi saved at entry and one exit (TableUser::FindPoint 00962140).
+  - A per-kind texture marker (TexSlotSet::MarkTextures 0093cea0) matched first time with an inline `MarkTex(t) { if (t) t->flags.Set(0x800); }` and a switch.
+  - Rec1c +0x00 is an L (its mesh's stream table), +0x04 a stream index; Q +0x00 is the vidSTREAM_TABLE (as OdqMeshData); vidSTREAM +0x38 / +0x3c are ushorts.
+
 ## Open questions
 
 - What reserves the unused 4-byte stack slot in 004274c0, 004215f0, 007e4f60, 0075e410 and 007a5870 (not a by-value return with a destructor, batch11).

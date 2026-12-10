@@ -1,12 +1,13 @@
 #ifndef TYPES_Q_H
 #define TYPES_Q_H
 #include "QBufSet.h"
+#include "vidSTREAM_TABLE.h"
 
 // Row table reached from P (00463880). From +0x08 it is a table of owned blocks, freed one by
 // one by the L release functions (00984f40, 00985310, 00985570, 009858f0, 00985b80, 009730f0).
 // The same layout as OdqMeshData (rows = streams; not merged yet).
 struct Q {
-    int unk_00;                                 // +0x00
+    vidSTREAM_TABLE *streamTable;               // +0x00 (as OdqMeshData::streamTable; Rec1cSum)
     unsigned short *indices;                    // +0x04: 3 per face (L::ResizeFaces 00985150)
     void *bufs[5];                              // +0x08 (00985310)
     int *rows[10];                              // +0x1c (rows[3] freed by L::ReleaseData; rows[3]

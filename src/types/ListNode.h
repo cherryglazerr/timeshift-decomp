@@ -6,6 +6,7 @@
 
 struct ListNode : ListItem, ListLink {
     ListNode *Prev() const { return static_cast<ListNode *>(prev); }
+    ListNode *Next() const { return static_cast<ListNode *>(next); }
 };
 
 #endif
