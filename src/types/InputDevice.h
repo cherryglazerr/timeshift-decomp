@@ -16,6 +16,7 @@ struct InputDevice : public inpINPUT {
     virtual void vf08(float deadzone);          // 007bcbb0: clamp to 0..1, DIPROP_DEADZONE * 10000
     virtual int vf15(int enable);               // 007bc860: rumble on/off (gamepad found)
     virtual void vf24();                        // 007bc140: poll the keyboard into keys[]
+    virtual int vf22();                         // 007bbed0: create the keyboard device
     virtual int vf27();                         // 007bcf70: create the mouse device
     virtual int vf33();                         // 007bc630: load XInput, look for a gamepad
 

@@ -25,6 +25,7 @@ struct m3dBOX : m3dVOL {
     Vec3 min;                                   // +0x08
     Vec3 max;                                   // +0x14
     void ToOBB(m3dOBB *out) const;              // 00623000 (placeholder name)
+    void Scale(float sx, float sy, float sz);   // 006212a0 (placeholder name; about the centre)
 };
 
 #endif

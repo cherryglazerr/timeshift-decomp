@@ -8,12 +8,14 @@
 #include "../NodeSet.h"
 #include "../NodeValues.h"
 #include "../Gen_00d1e5d8Elem.h"
+#include "../NodeName.h"
+#include "../apSTRING.h"
 
 struct Range;
 
 struct Gen_00d1e5d8 {
     virtual ~Gen_00d1e5d8();                 // 00920680; scalar deleting destructor 00920a40 (slot 0)
-    virtual void vf01();                     // slot 1: 00925390
+    virtual void vf01(const char *name, int a);  // slot 1: 00925390 (009252e0 on each node named name)
     virtual void vf02(int mode);             // slot 2: 009250c0 (set the mode)
     virtual void vf03();
     virtual void vf04();
@@ -53,6 +55,8 @@ struct Gen_00d1e5d8 {
     void Refresh();                          // 0092a990 (placeholder name)
     void WriteFrame(Range *r, const Mat4 *m); // 0092a050 (placeholder name; this unused)
     void ReadFrame(Range *r, Mat4 *m);       // 0092a100 (placeholder name)
+    void ApplyNode(NodeItem *it, int i, int a);  // 009252e0 (placeholder name)
+    NodeItem *FindItem(const apSTRING &name);    // 00924da0 (placeholder name)
     int mode;                                // +0x04
     unsigned char flags;                     // +0x08 (bit 0: active, bit 1: use element vectors,
                                              // bit 2: frames saved)
@@ -64,7 +68,9 @@ struct Gen_00d1e5d8 {
     NodeStateRef *stateRef;                  // +0x24
     int unk_28[2];                           // +0x28 unknown
     Gen_00d1e5d8Elem *elems;                 // +0x30 (one per node)
-    int unk_34[38];                          // +0x34 unknown
+    int unk_34[26];                          // +0x34 unknown
+    NodeName **names;                        // +0x9c (one per node; slot 1)
+    int unk_a0[11];                          // +0xa0 unknown
     NodeSet *nodes;                          // +0xcc
     int unk_d0;                              // +0xd0 unknown
     NodeValues *values;                      // +0xd4

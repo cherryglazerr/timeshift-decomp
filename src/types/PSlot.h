@@ -5,6 +5,7 @@
 struct PSlot {
     int unk_00;                                 // +0x00 (cleared on release)
     int unk_04;                                 // +0x04 (set to -1 on release)
+    PSlot() : unk_00(0), unk_04(-1) {}          // P's constructor 00984a30 builds 17 of them
     void Reset()
     {
         unk_00 = 0;

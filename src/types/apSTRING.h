@@ -43,6 +43,7 @@ struct apSTRING : RegHandle {
         }
     }
     ~apSTRING() { Release(); }
+    const char *CStr() const { return rep->text; }    // as SharedRef's (Gen_00d1e5d8 00924da0)
     void Release()
     {
         SharedRep *r = rep;

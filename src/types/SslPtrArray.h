@@ -10,6 +10,10 @@ struct SslPtrArray {
     int count;                                  // +0x04
     int capacity;                               // +0x08
     void Insert(int index, void *const *src, int n);    // 0090fcc0
+    // Insert n elements copied from src (which may point into this array). 0090fbf0, next to
+    // Insert and called next to sslCT_FUNC_BASE code (009107c0, 00910a20); taken to be the same
+    // instance (4-byte elements).
+    void InsertRange(int index, void *const *src, int n);
     // Grow the block to n elements; count is cut when n is smaller.
     void SetCapacity(int n)
     {

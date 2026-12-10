@@ -468,6 +468,16 @@ unstarted, identified, attempted, near, matched, matched_hint, matched_asm, libr
   - An out-of-line constructor for a Gen_ class moves its vtable (and the recorded scalar deleting destructor) out of the genN.cpp factory file; the 00965340 constructor stays undeclared for that reason.
   - Process: appending RandomPick4 after the near GetTimerTicks (007e4f60) in batch1.cpp changed that function's segment, and the record run counted an attempt for it (3 -> 4). The other three failing lines of batch1.cpp (005c8880, 005c88b0, 00768390) are old near functions; no recorded function regressed. Add new functions to a file whose last segment is a recorded match, or put them before the first @match line's neighbours that are near.
 
+- 2026-12-10 batch21 (src/batch21.cpp, batch21_nosse.cpp, batch21_const.cpp): 20 plain functions; 16 matched (2,295 bytes), 4 near (IdSet::Clear 00949250 constant-1 register wall; m3dBOX::Scale 006212a0 float schedule; P::P 00984a30 store order; KeyTimeOwner::Lookup 00963ec0), all near ones from scratch builds only.
+  - **More array template instances**: SslPtrArray::InsertRange 0090fbf0 (insert a copied range; src rebased when it points into the block: `src += data - old`), SslParamArray::Insert 0090f3c0 (8-byte elements; needs a shared `count += n` after the if/else, otherwise ebp is pushed late), Rec32Array::InsertRange 00914740 (32-byte elements). Same-shape instances with unknown element types: 272-byte Insert 008fe2a0, 008fe3b0, 00903270, 0095d580, 00980b20, 00991230; 210-byte InsertRange 00971e30.
+  - A float function whose returns all go through one SSE store + `fld` from the same slot has one result variable (RangeMapper::Map 009513c0, Approach 009623e0); `return expr;` gives fldz / direct x87 code.
+  - A pointer cached and stepped (`lea ebx,[esi+0xc]` ... `add ebx,4`) means a sub-object: PackedRec +0x0c is {int, Vec3} read through a reference (009539e0).
+  - The game frees a temporary's buffer with no unwind code, so such key types have no destructor (explicit free); with a destructor, cl adds an EH frame because the callee in between may throw.
+  - Two-exit search loops by name use cl's inline strcmp (`sbb / sbb -1`); a comparator object passed by value explains an unused stack argument (NamedRecArray::Find 00963000, as KeyTimeArray::Find).
+  - vidLAYER_LIST::Find 0093cae0 takes an int kind (dword load), not char: fixing the declaration renames the symbol used by the d3d_pass_gl.cpp records, so it was left (re-record those when it is done).
+  - P::P 00984a30: P's PSlot array is built by an array-member constructor loop (PSlot() {0, -1}); P has +0x90 as a dword (-1) over the level byte at +0x93.
+  - Process: a Write to src/types/NamedEntry.h overwrote an existing type (batch4's); it was restored with git checkout before any build that recorded, and the new type was named NamedRec. One untracked header created in this batch (NamedEntryArray.h) was deleted with Remove-Item.
+
 ## Open questions
 
 - What reserves the unused 4-byte stack slot in 004274c0, 004215f0, 007e4f60, 0075e410 and 007a5870 (not a by-value return with a destructor, batch11).

@@ -50,6 +50,7 @@ struct L {
     int UnshareRow(unsigned int i);             // 00985630 (placeholder name; rows 0-2)
     int UnshareBuf(unsigned int i);             // 00985ec0 (placeholder name; blocks 0-4)
     void SetRow(unsigned int i, int *row);      // 00967060 (placeholder name; Touch, rows[i])
+    int ShareRow(unsigned int i, L *src, int n);    // 009856e0 (placeholder name; rows 0-2)
     void SetRow5(unsigned int i, int *row);     // 00949a40 (placeholder name; Touch, rows[5 + i])
     void SetBuf(unsigned int i, void *buf);     // 00949a70 (placeholder name; Touch, bufs[i])
     int TestFormat(unsigned short mask);        // 0056fba0 (placeholder name; Q::unk_6c & mask)

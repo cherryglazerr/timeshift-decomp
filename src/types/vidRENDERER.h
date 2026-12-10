@@ -18,8 +18,12 @@ public:
     virtual void *Alloc(int size, int align);                               // slot 44 (+0xb0)
     virtual void vf45();
     virtual void vf46();                                                    // slot 46 (+0xb8)
-    VPAD10(f) VPAD1(g0) VPAD1(g1) VPAD1(g2) VPAD1(g3) VPAD1(g4)
+    virtual void vf47(int a);                                               // slot 47 (+0xbc; vidDRIVER::vf11)
+    virtual void vf48(int a, int b);                                        // slot 48 (+0xc0; vidDRIVER::vf11)
+    VPAD1(f2) VPAD1(f3) VPAD1(f4) VPAD1(f5) VPAD1(f6) VPAD1(f7) VPAD1(f8) VPAD1(f9)
+    VPAD1(g0) VPAD1(g1) VPAD1(g2) VPAD1(g3) VPAD1(g4)
     virtual void vf62(int stage, int a);                                    // slot 62 (+0xf8; vidDRIVER::vf22 clears 16 stages)
+    virtual void vf63(int a, int b);                                        // slot 63 (+0xfc; vidDRIVER::vf11)
 
     int unk_04[66];                             // +0x04
     VtxEntry *curEntry;                         // +0x10c (as vidDRIVER; 00670700 reads its size)
