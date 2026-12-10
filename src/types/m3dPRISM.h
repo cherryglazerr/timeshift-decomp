@@ -16,7 +16,7 @@ struct m3dPRISM : m3dVOL {
     virtual void vf07(int a0);                   // slot 7: 00633e00
     virtual int vf08(int a0);                    // slot 8: 00633ea0
     virtual void vf09(int a0);                   // slot 9: 00634010
-    virtual void vf10(int a0, int a1, int a2);   // slot 10: 006340b0
+    virtual void vf10(int face, FaceVerts *out, Vec3 *normal);   // slot 10: 006340b0
     virtual void vf11(int a0, int a1);           // slot 11: 006343b0
     virtual void vf12(int a0);                   // slot 12: 006347d0
     virtual int vf13(const Vec3 *a, const Vec3 *b);   // slot 13: 00634d80 (typed in batch16, m3dVOL)

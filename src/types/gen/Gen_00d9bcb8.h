@@ -1,13 +1,14 @@
 // Placeholder (batch16, by hand in the generator's naming) for the class whose vtable is at
-// 00d9bcb8 (no RTTI locator, one slot: the scalar deleting destructor 00571840, which inlines an
-// empty destructor; 00571840 has no row in data/status.csv). Listed in data/genclasses.csv.
+// 00d9bcb8 (no RTTI locator, one slot: the scalar deleting destructor 00571840, which inlines the
+// empty destructor). The destructor itself is emitted out of line at 00571860 (7 bytes, no
+// caller: kept by /OPT:NOREF). Listed in data/genclasses.csv.
 #ifndef TYPES_GEN_00D9BCB8_H
 #define TYPES_GEN_00D9BCB8_H
 #include "../Vec3.h"
 
 struct Gen_00d9bcb8 {
     Gen_00d9bcb8();                          // 00571790 (LTCG: this in eax; only caller 00522ca0)
-    virtual ~Gen_00d9bcb8() {}               // slot 0: 00571840 (scalar deleting destructor)
+    virtual ~Gen_00d9bcb8();                 // 00571860; slot 0: 00571840 (scalar deleting destructor)
     int unk_04;                              // +0x04
     Vec3 unk_08;                             // +0x08
     int unk_14;                              // +0x14 unknown

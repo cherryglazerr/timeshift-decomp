@@ -68,6 +68,41 @@ struct ApArray {
 
     // Insert n elements copied from src (which may point into this array).
     void InsertRange(int index, const T *src, int n);
+
+    // Insert v into the sorted array (binary search with cmp, passed by value: an empty object
+    // in a stack slot). On an equal element, mode 0 overwrites it, 1 keeps it, 3 inserts
+    // before it; other modes return -1. Returns the index. NOT MATCHED: 009485b0 (batch27, near)
+    // has the folded-element-load wall (the game loads data[mid] through lea + mov) and keeps
+    // data / v.key in memory across the loop.
+    template <class C>
+    int InsertSorted(C cmp, const T &v, int mode)
+    {
+        int lo = 0;
+        int hi = count;
+        while (lo != hi) {
+            int mid = (lo + hi) >> 1;
+            int c = cmp(data[mid], v);
+            if (c > 0) {
+                hi = mid;
+            } else if (c < 0) {
+                lo = mid + 1;
+            } else {
+                switch (mode) {
+                case 0:
+                    data[mid] = v;
+                    return mid;
+                case 1:
+                    return mid;
+                case 3:
+                    Insert(mid, &v, 1);
+                    return mid;
+                }
+                return -1;
+            }
+        }
+        Insert(lo, &v, 1);
+        return lo;
+    }
 };
 
 template <class T>

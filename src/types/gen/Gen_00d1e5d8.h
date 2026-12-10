@@ -12,6 +12,7 @@
 #include "../apSTRING.h"
 
 struct Range;
+struct m3dBOX;
 
 struct Gen_00d1e5d8 {
     virtual ~Gen_00d1e5d8();                 // 00920680; scalar deleting destructor 00920a40 (slot 0)
@@ -31,7 +32,7 @@ struct Gen_00d1e5d8 {
     virtual void vf14();
     virtual void vf15();
     virtual void vf16();
-    virtual void vf17();
+    virtual void vf17(const char *name, m3dBOX *box);  // slot 17: 009265e0 (box of a named node)
     virtual void vf18(int a);                // slot 18 (vf28 passes its argument on)
     virtual void vf19();
     virtual void vf20();
@@ -39,24 +40,29 @@ struct Gen_00d1e5d8 {
     virtual void vf22();
     virtual void vf23();
     virtual void vf24();
-    virtual void vf25();
-    virtual void vf26();
+    virtual void vf25(const char *name, const float *deg);  // slot 25: 00925170 (target angles)
+    virtual void vf26(const char *name, const float *v);    // slot 26: 00925240 (item +0x15c/+0x160)
     virtual void vf27();
     virtual void vf28(int a);                // slot 28: 00922f90
     virtual void vf29();                     // slot 29: 00922e50 (capture the elements' state)
     virtual void vf30(int a);                // slot 30: 00922ee0
     virtual void vf31();                     // slot 31: 00922c40
     virtual void vf32(Range *r, int a);      // slot 32: 0092a160 (write the element vectors)
-    virtual void vf33();                     // slot 33: 0092a620
+    virtual void vf33(Range *r, int a);      // slot 33: 0092a620 (write flags and frames)
     virtual void vf34(Range *r, int a);      // slot 34: 0092a590 (read the element vectors)
     virtual void vf35(Range *r, int a);      // slot 35: 0092a720 (read flags and frames)
-    virtual void vf36();                     // slot 36: 00924e50
+    virtual int vf36();                      // slot 36: 00924e50 (first item's +0x08 set)
     virtual void vf37();                     // slot 37: 0091fb90
     void Refresh();                          // 0092a990 (placeholder name)
     void WriteFrame(Range *r, const Mat4 *m); // 0092a050 (placeholder name; this unused)
     void ReadFrame(Range *r, Mat4 *m);       // 0092a100 (placeholder name)
     void ApplyNode(NodeItem *it, int i, int a);  // 009252e0 (placeholder name)
     NodeItem *FindItem(const apSTRING &name);    // 00924da0 (placeholder name)
+    void GetNodeBox(int i, m3dBOX *box);         // 00925730 (placeholder name; slot 17)
+    // Modes 1 and 2 (slots 18 and 33 test them through this helper: it puts the then-arm first)
+    bool IsReplay() const { return mode == 1 || mode == 2; }
+    void Rebuild92af80();                        // 0092af80 (placeholder name; slot 18, modes 1/2)
+    void Rebuild92b5b0();                        // 0092b5b0 (placeholder name; slot 18, other modes)
     int mode;                                // +0x04
     unsigned char flags;                     // +0x08 (bit 0: active, bit 1: use element vectors,
                                              // bit 2: frames saved)
@@ -64,7 +70,9 @@ struct Gen_00d1e5d8 {
     int unk_0c;                              // +0x0c unknown
     int unk_10;                              // +0x10 (cleared by slot 35)
     int unk_14;                              // +0x14 (slot 28 does nothing while 0)
-    int unk_18[3];                           // +0x18 unknown
+    Gen_00d1e5d8Elem *unk_18;                // +0x18 (a second element array: slot 33 writes its
+                                             // frames instead of elems' in one case)
+    int unk_1c[2];                           // +0x1c unknown
     NodeStateRef *stateRef;                  // +0x24
     int unk_28[2];                           // +0x28 unknown
     Gen_00d1e5d8Elem *elems;                 // +0x30 (one per node)

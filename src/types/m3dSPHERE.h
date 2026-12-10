@@ -16,7 +16,7 @@ struct m3dSPHERE : m3dVOL {
     virtual void vf07(int a0);                   // slot 7: 00631180
     virtual int vf08(int a0);                    // slot 8: 006311b0
     virtual void vf09(int a0);                   // slot 9: 004326b0
-    virtual void vf10(int a0, int a1, int a2);   // slot 10: 004326d0
+    virtual void vf10(int face, FaceVerts *out, Vec3 *normal);   // slot 10: 004326d0 (empty)
     virtual void vf11(int a0, int a1);           // slot 11: 004326e0
     virtual void vf12(int a0);                   // slot 12: 006314b0
     virtual int vf13(const Vec3 *a, const Vec3 *b);   // slot 13: 006314d0 (typed in batch16, m3dVOL)

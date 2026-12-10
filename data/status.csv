@@ -97,7 +97,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 00404290,3,FUN_00404290,saber,matched,m3dVOL::vf05,,
 004042a0,29,FUN_004042a0,saber,unstarted,,,
 004042d0,24,FUN_004042d0,saber,unstarted,,,
-004042f0,73,,saber,unstarted,,not defined by Ghidra (no row in its export); added by status.py add (ret at 00404338),
+004042f0,73,,saber,near,m3dBOX::vf14,"batch27 (scratch builds only): body identical, but the game reserves an unused 4-byte slot (push ecx at entry, pop ecx after the SqrtF call); ours tail-calls (71 vs 73 bytes). The open reserved-slot wall; no flag set (flagsearch) and no inline Sqrt wrapper reproduces it. 00629a60 (m3d, SqrtF distance) has the same slot.",
 00404340,29,FUN_00404340,saber,unstarted,,,
 00404360,7,FUN_00404360,saber,unstarted,,,
 004043a0,174,FUN_004043a0,saber,unstarted,,,
@@ -1439,7 +1439,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 004608b0,574,FUN_004608b0,saber,unstarted,,,in_EAX
 00460af0,1076,FUN_00460af0,saber,unstarted,,,
 00460f80,28,FUN_00460f80,saber,matched,Gen_00d77f38::`scalar,,
-00460fd0,341,FUN_00460fd0,saber,near,Gen_00d77f38::vf19,"batch16: code identical (95/95 instructions, address operands masked) but not recordable: the switch jump table follows the final ret (00461128) so the size rule tail check fails. Parked in src/ltcg/batch16_gl.cpp.",
+00460fd0,364,FUN_00460fd0,saber,matched,Gen_00d77f38::vf19,"batch16: code identical (95/95 instructions, address operands masked) but not recordable: the switch jump table follows the final ret (00461128) so the size rule tail check fails. Parked in src/ltcg/batch16_gl.cpp. | size 341 -> 364 (status.py size; ret at 00461122 8, then a jump table of 5 entries at 00461128)",
 00461140,69,FUN_00461140,saber,unstarted,,,
 004611f0,853,FUN_004611f0,saber,unstarted,,,unaff_ESI+align8
 004615b0,33,FUN_004615b0,saber,unstarted,,,
@@ -5590,7 +5590,8 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 00571670,124,FUN_00571670,saber,unstarted,,,
 00571720,30,FUN_00571720,saber,unstarted,,,
 00571790,170,FUN_00571790,saber,matched,Gen_00d9bcb8::Gen_00d9bcb8,,in_EAX
-00571840,29,,saber,unstarted,,not defined by Ghidra (no row in its export); added by status.py add (ret at 0057185a 4),
+00571840,29,,saber,matched,Gen_00d9bcb8::`scalar,not defined by Ghidra (no row in its export); added by status.py add (ret at 0057185a 4),
+00571860,7,,saber,matched,Gen_00d9bcb8::~Gen_00d9bcb8,not defined by Ghidra (no row in its export); added by status.py add (ret at 00571866),
 00571870,491,FUN_00571870,saber,unstarted,,,in_EAX+align8
 00571ad0,59,FUN_00571ad0,saber,unstarted,,,in_EAX+align8
 00571b10,1751,FUN_00571b10,saber,unstarted,,,unaff_EDI+align8
@@ -7796,7 +7797,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 00620770,210,FUN_00620770,saber,unstarted,,,
 00620850,156,FUN_00620850,saber,matched,Box::GetCorners,,
 006208f0,56,FUN_006208f0,saber,unstarted,,,in_EAX
-00620c30,572,,saber,unstarted,,"not defined by Ghidra (no row in its export); added by status.py add (ret at 00620e51 0xc, then a jump table of 6 entries at 00620e54)",
+00620c30,572,,saber,matched,m3dBOX::vf10,"not defined by Ghidra (no row in its export); added by status.py add (ret at 00620e51 0xc, then a jump table of 6 entries at 00620e54)",
 00620e70,96,FUN_00620e70,saber,unstarted,,,
 00620f30,62,FUN_00620f30,saber,unstarted,,,
 00620f70,98,FUN_00620f70,saber,unstarted,,,
@@ -7872,7 +7873,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 00626310,916,FUN_00626310,saber,unstarted,,,unaff_ESI+align16
 006266b0,277,FUN_006266b0,saber,unstarted,,,
 00626870,308,FUN_00626870,saber,unstarted,,,
-006269b0,142,FUN_006269b0,saber,unstarted,,,
+006269b0,142,FUN_006269b0,saber,matched,MapRangeSafeClamped,,
 00626b60,243,FUN_00626b60,saber,unstarted,,,
 00626c60,288,FUN_00626c60,saber,unstarted,,,in_EAX
 00626d80,57,FUN_00626d80,saber,unstarted,,,in_EAX
@@ -19268,10 +19269,11 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 00922af0,39,FUN_00922af0,saber,unstarted,,,align16
 00922b20,37,FUN_00922b20,saber,unstarted,,,align16
 00922c10,47,FUN_00922c10,saber,unstarted,,,
-00922c40,1,,saber,unstarted,,not defined by Ghidra (no row in its export); added by status.py add (ret at 00922c40),
+00922c40,1,,saber,matched,Gen_00d1e5d8::vf31,not defined by Ghidra (no row in its export); added by status.py add (ret at 00922c40),
 00922c60,239,FUN_00922c60,saber,unstarted,,,align16
 00922db0,151,FUN_00922db0,saber,unstarted,,,
 00922e50,129,FUN_00922e50,saber,matched,Gen_00d1e5d8::vf29,,
+00922ee0,164,,saber,matched,Gen_00d1e5d8::vf30,not defined by Ghidra (no row in its export); added by status.py add (ret at 00922f81 4),
 00922f90,410,FUN_00922f90,saber,matched,Gen_00d1e5d8::vf28,,
 00923130,120,FUN_00923130,saber,unstarted,,,
 009231b0,607,FUN_009231b0,saber,unstarted,,,align16
@@ -19289,9 +19291,11 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 00924c90,153,FUN_00924c90,saber,unstarted,,,
 00924d30,100,FUN_00924d30,saber,unstarted,,,
 00924da0,144,FUN_00924da0,saber,matched,Gen_00d1e5d8::FindItem,,
-00924e50,40,,saber,unstarted,,not defined by Ghidra (no row in its export); added by status.py add (ret at 00924e77),
+00924e50,40,,saber,matched,Gen_00d1e5d8::vf36,not defined by Ghidra (no row in its export); added by status.py add (ret at 00924e77),
 00924f30,385,FUN_00924f30,saber,unstarted,,,
 009250c0,173,FUN_009250c0,saber,matched,Gen_00d1e5d8::vf02,,
+00925170,200,,saber,matched,Gen_00d1e5d8::vf25,not defined by Ghidra (no row in its export); added by status.py add (ret at 00925235 8),
+00925240,154,,saber,matched,Gen_00d1e5d8::vf26,not defined by Ghidra (no row in its export); added by status.py add (ret at 009252d7 8),
 009252e0,170,FUN_009252e0,saber,unstarted,,,
 00925390,145,FUN_00925390,saber,matched,Gen_00d1e5d8::vf01,,
 00925430,85,FUN_00925430,saber,unstarted,,,
@@ -19303,6 +19307,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 00925ff0,637,FUN_00925ff0,saber,unstarted,,,align16
 00926270,410,FUN_00926270,saber,unstarted,,,align16
 00926550,136,FUN_00926550,saber,unstarted,,,
+009265e0,174,,saber,matched,Gen_00d1e5d8::vf17,not defined by Ghidra (no row in its export); added by status.py add (ret at 0092668b 8),
 009266a0,10,FUN_009266a0,saber,unstarted,,,
 009266e0,53,FUN_009266e0,saber,unstarted,,,
 00926780,36,FUN_00926780,saber,unstarted,,,
@@ -19355,7 +19360,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 0092a410,188,FUN_0092a410,saber,unstarted,,,align16
 0092a510,119,FUN_0092a510,saber,unstarted,,,align16
 0092a590,129,FUN_0092a590,saber,matched,Gen_00d1e5d8::vf34,,
-0092a620,255,,saber,unstarted,,not defined by Ghidra (no row in its export); added by status.py add (ret at 0092a71c 8),
+0092a620,255,,saber,matched,Gen_00d1e5d8::vf33,not defined by Ghidra (no row in its export); added by status.py add (ret at 0092a71c 8),
 0092a720,112,FUN_0092a720,saber,matched,Gen_00d1e5d8::vf35,,
 0092a880,115,FUN_0092a880,saber,unstarted,,,
 0092a990,72,FUN_0092a990,saber,unstarted,,,
@@ -19366,7 +19371,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 0092aeb0,207,FUN_0092aeb0,saber,unstarted,,,
 0092af80,1565,FUN_0092af80,saber,unstarted,,,align16
 0092b5b0,833,FUN_0092b5b0,saber,unstarted,,,align16
-0092b920,134,FUN_0092b920,saber,unstarted,,,
+0092b920,134,FUN_0092b920,saber,matched,Gen_00d1e5d8::vf18,,
 0092b9b0,134,FUN_0092b9b0,saber,unstarted,,,
 0092ba40,1145,FUN_0092ba40,saber,unstarted,,,
 0092bec0,827,FUN_0092bec0,saber,unstarted,,,align16
@@ -19960,13 +19965,13 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 00947f20,127,FUN_00947f20,saber,matched,BlockPool2::Reset,,
 00947fa0,71,FUN_00947fa0,saber,unstarted,,,
 00947ff0,112,FUN_00947ff0,saber,unstarted,,,
-009480b0,336,FUN_009480b0,saber,unstarted,,size 333 -> 336 (status.py size; ret at 009481fd 0xc),
+009480b0,336,FUN_009480b0,saber,matched,ApArray<ApItem12_009480b0>::Insert,size 333 -> 336 (status.py size; ret at 009481fd 0xc),
 00948200,238,FUN_00948200,saber,matched,ApArray<ApItem_00948200,,
 009482f0,342,FUN_009482f0,saber,unstarted,,,
 00948480,138,FUN_00948480,saber,unstarted,,,align8
 00948510,13,FUN_00948510,saber,unstarted,,,
 00948520,82,FUN_00948520,saber,unstarted,,,
-009485b0,194,FUN_009485b0,saber,unstarted,,,
+009485b0,194,FUN_009485b0,saber,near,ApArray<ApItem12_009480b0>::InsertSorted,"batch27 (scratch only): sorted insert (src/types/ApArray.h InsertSorted, comparator ApItem12Cmp_009480b0). The game loads data[mid] through lea+mov (folded-element-load wall) and reloads data and v.key each iteration; ours hoists both. The other sorted inserts (00991710, 00980db0, 009650e0, 0095d690, 00936a80, 00903580, 008fbae0, 00983de0) have the same shape.",
 00948710,181,FUN_00948710,saber,unstarted,,,
 00948840,36,FUN_00948840,saber,unstarted,,,
 00948870,229,FUN_00948870,saber,unstarted,,,
@@ -20002,7 +20007,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 00949a70,33,FUN_00949a70,saber,unstarted,,,
 00949ad0,114,FUN_00949ad0,saber,matched,L::GetBounds,,
 00949b80,75,FUN_00949b80,saber,unstarted,,,
-00949bd0,104,FUN_00949bd0,saber,unstarted,,,
+00949bd0,104,FUN_00949bd0,saber,matched,L::SetPosition,,
 00949c40,81,FUN_00949c40,saber,unstarted,,,
 00949ca0,85,FUN_00949ca0,saber,unstarted,,,
 00949d00,75,FUN_00949d00,saber,unstarted,,,
@@ -20436,7 +20441,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 009604c0,7,FUN_009604c0,saber,unstarted,,,
 009605d0,246,FUN_009605d0,saber,matched,CfgBlock::operator=,,
 009606d0,92,FUN_009606d0,saber,unstarted,,,
-00960730,293,FUN_00960730,saber,unstarted,,,
+00960730,296,FUN_00960730,saber,matched,L::UnshareAll,size 293 -> 296 (status.py size; ret at 00960857),
 00960860,80,FUN_00960860,saber,unstarted,,,
 009608b0,41,FUN_009608b0,saber,unstarted,,,
 009608e0,81,FUN_009608e0,saber,unstarted,,,
@@ -20447,13 +20452,13 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 00960b20,225,FUN_00960b20,saber,unstarted,,,
 00960cb0,53,FUN_00960cb0,saber,unstarted,,,
 00960cf0,35,FUN_00960cf0,saber,unstarted,,,
-00960da0,203,FUN_00960da0,saber,unstarted,,size 200 -> 203 (status.py size; ret at 00960e68 0xc),
+00960da0,203,FUN_00960da0,saber,matched,ApArray<ApItem8_00960da0>::InsertRange,size 200 -> 203 (status.py size; ret at 00960e68 0xc),
 00960e70,54,FUN_00960e70,saber,unstarted,,,
 00960eb0,80,FUN_00960eb0,saber,unstarted,,,
 00960f00,73,FUN_00960f00,saber,unstarted,,,
 00960f50,231,FUN_00960f50,saber,unstarted,,,
 00961040,73,FUN_00961040,saber,unstarted,,,
-009610c0,203,FUN_009610c0,saber,unstarted,,size 200 -> 203 (status.py size; ret at 00961188 0xc),
+009610c0,203,FUN_009610c0,saber,matched,ApArray<ApItem8_009610c0>::InsertRange,size 200 -> 203 (status.py size; ret at 00961188 0xc),
 00961190,396,FUN_00961190,saber,unstarted,,,
 00961320,188,FUN_00961320,saber,matched,L::GetFaceVerts,,
 009613e0,99,FUN_009613e0,saber,unstarted,,,
@@ -21020,7 +21025,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 00984a30,139,FUN_00984a30,saber,near,P::P,"store order: game stores +0xac before the -1 stores at +0x90/+0xb0; cl after them (batch21, scratch builds only)",
 00984ac0,184,FUN_00984ac0,saber,near,BoundsOwner::BoundsOwner,"batch16: identical except the position of push esi (loop counter): after the vptr store in ours, two stores before the loop in the game. Parked in src/batch16.cpp.",
 00984b80,41,FUN_00984b80,saber,unstarted,,,
-00984bb0,102,FUN_00984bb0,saber,unstarted,,,
+00984bb0,102,FUN_00984bb0,saber,matched,L::UnshareName,,
 00984c20,104,FUN_00984c20,saber,unstarted,,,
 00984c90,49,FUN_00984c90,saber,unstarted,,,
 00984cd0,68,FUN_00984cd0,saber,unstarted,,,
@@ -21081,8 +21086,8 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 009874f0,39,FUN_009874f0,saber,unstarted,,,
 00987540,24,FUN_00987540,saber,unstarted,,,
 009875a0,85,FUN_009875a0,saber,unstarted,,,
-00987600,106,FUN_00987600,saber,unstarted,,,
-00987680,105,FUN_00987680,saber,unstarted,,,
+00987600,113,FUN_00987600,saber,matched,ResUser::ReleaseItems,size 106 -> 113 (status.py size; ret at 00987670),
+00987680,105,FUN_00987680,saber,near,ResUser::ApplyItems,"batch27 (scratch only, 3 variants): body identical; the game loads res at the loop bottom into eax and reuses it at the top (rotated), ours reloads it at the top (111 vs 105 bytes). ReleaseItems 00987600 with the same loop matched.",
 009876f0,160,FUN_009876f0,saber,unstarted,,,
 00987790,85,FUN_00987790,saber,unstarted,,,
 009877f0,85,FUN_009877f0,saber,unstarted,,,
@@ -21259,7 +21264,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 00990ca0,37,FUN_00990ca0,saber,unstarted,,,
 00990cf0,259,FUN_00990cf0,saber,unstarted,,,
 00990e40,43,FUN_00990e40,saber,unstarted,,,
-00990e70,203,FUN_00990e70,saber,unstarted,,size 200 -> 203 (status.py size; ret at 00990f38 0xc),
+00990e70,203,FUN_00990e70,saber,matched,ApArray<ApItem8_00990e70>::InsertRange,size 200 -> 203 (status.py size; ret at 00990f38 0xc),
 00990fc0,68,FUN_00990fc0,saber,unstarted,,,
 00991010,62,FUN_00991010,saber,unstarted,,,
 00991050,57,FUN_00991050,saber,unstarted,,,
@@ -21519,9 +21524,9 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 009a2390,47,FUN_009a2390,saber,unstarted,,,
 009a23c0,94,FUN_009a23c0,saber,unstarted,,,
 009a2420,59,FUN_009a2420,saber,unstarted,,,
-009a2460,336,FUN_009a2460,saber,unstarted,,size 333 -> 336 (status.py size; ret at 009a25ad 0xc),
+009a2460,336,FUN_009a2460,saber,matched,ApArray<ApItem12_009a2460>::Insert,size 333 -> 336 (status.py size; ret at 009a25ad 0xc),
 009a25b0,366,FUN_009a25b0,saber,unstarted,,,
-009a2720,336,FUN_009a2720,saber,unstarted,,size 333 -> 336 (status.py size; ret at 009a286d 0xc),
+009a2720,336,FUN_009a2720,saber,matched,ApArray<ApItem12_009a2720>::Insert,size 333 -> 336 (status.py size; ret at 009a286d 0xc),
 009a28e0,134,FUN_009a28e0,saber,near,Owner18::Reset,"scratch only: game computes the element address then loads (add eax,ebx / mov eax,[eax]); cl folds it",
 009a2970,45,FUN_009a2970,saber,unstarted,,,
 009a2aa0,36,FUN_009a2aa0,saber,unstarted,,,

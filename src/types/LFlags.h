@@ -8,6 +8,8 @@ struct LFlags {
     unsigned int bits;
     void Clear(unsigned int mask) { bits &= ~mask; }
     void Set(unsigned int mask) { bits |= mask; }
+    bool IsSet(int bit) const { return (bits >> bit) & 1; }   // shr / test al,1 (bit 7: the
+                                                              // name is shared, 00984bb0)
 };
 
 #endif

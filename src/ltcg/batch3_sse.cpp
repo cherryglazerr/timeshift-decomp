@@ -130,6 +130,17 @@ Gen_00d9bcb8::Gen_00d9bcb8()
     }
 }
 
+// ---------------------------------------------------------------------------
+// batch27: the destructor (out of line, no caller) and the scalar deleting destructor, which
+// inlines it and frees through 007f5290 with the pointer in eax.
+
+// @match 00571860 7 ??1Gen_00d9bcb8@@ Gen_00d9bcb8::~Gen_00d9bcb8
+Gen_00d9bcb8::~Gen_00d9bcb8()
+{
+}
+
+// @match 00571840 29 ??_GGen_00d9bcb8@@ Gen_00d9bcb8::`scalar deleting destructor'
+
 // ---- definitions the link needs (not part of the comparison) ----
 
 NetStatus *g_netStatus;

@@ -7,10 +7,11 @@
 // L::GetFaceVerts (00961320) reads face corners from after growing it to at least 1 element.
 extern ApArray<Vec3> g_faceVertTable;
 
-// PLACEHOLDER: a polygon of n corners as L::GetFaceVerts fills it (n = 3).
+// PLACEHOLDER: a polygon of n corners, at most 4: L::GetFaceVerts fills 3, the box face query
+// m3dBOX::vf10 (00620c30, slot 10 of the m3dVOL shapes) fills 4.
 struct FaceVerts {
     int n;                                      // +0x00
-    Vec3 v[3];                                  // +0x04
+    Vec3 v[4];                                  // +0x04
 };
 
 #endif

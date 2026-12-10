@@ -5,6 +5,7 @@
 #ifndef TYPES_M3DVOL_H
 #define TYPES_M3DVOL_H
 #include "Vec3.h"
+#include "FaceVerts.h"
 
 struct m3dVOL {
     virtual ~m3dVOL();                           // slot 0: 004042a0 (deleting)
@@ -17,7 +18,9 @@ struct m3dVOL {
     virtual void vf07(int a0) = 0;               // slot 7: pure
     virtual int vf08(int a0) = 0;                // slot 8: pure
     virtual void vf09(int a0) = 0;               // slot 9: pure
-    virtual void vf10(int a0, int a1, int a2) = 0; // slot 10: pure
+    // slot 10: pure. Face `face` (0-5, others give 0): its outward normal and its corners
+    // (batch27, from m3dBOX's 00620c30; either pointer may be null)
+    virtual void vf10(int face, FaceVerts *out, Vec3 *normal) = 0;
     virtual void vf11(int a0, int a1) = 0;       // slot 11: pure
     virtual void vf12(int a0) = 0;               // slot 12: pure
     virtual int vf13(const Vec3 *a, const Vec3 *b);   // slot 13: 00614800

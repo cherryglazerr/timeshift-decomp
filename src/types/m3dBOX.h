@@ -17,15 +17,18 @@ struct m3dBOX : m3dVOL {
     virtual void vf07(int a0);
     virtual int vf08(int a0);
     virtual void vf09(int a0);
-    virtual void vf10(int a0, int a1, int a2);   // slot 10: 00620c30 (no status row)
+    virtual void vf10(int face, FaceVerts *out, Vec3 *normal);   // slot 10: 00620c30
     virtual void vf11(int a0, int a1);
     virtual void vf12(int a0);
     virtual int vf13(const Vec3 *a, const Vec3 *b);   // slot 13: 006227d0 (test against the 8 corners)
-    virtual float vf14();                       // slot 14: 004042f0 (no status row)
+    virtual float vf14();                       // slot 14: 004042f0 (diagonal length)
     Vec3 min;                                   // +0x08
     Vec3 max;                                   // +0x14
     void ToOBB(m3dOBB *out) const;              // 00623000 (placeholder name)
     void Scale(float sx, float sy, float sz);   // 006212a0 (placeholder name; about the centre)
 };
+
+// The outward normals of the box faces 0-5 (-z, +x, +z, -x, -y, +y), 00ec00f0.
+extern const Vec3 g_boxFaceNormals[6];
 
 #endif

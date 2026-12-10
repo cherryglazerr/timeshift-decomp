@@ -15,7 +15,7 @@ void m3dVOL::vf05(int a0, int a1)
 }
 
 // @match 004326d0 3 ?vf10@m3dSPHERE@@ m3dSPHERE::vf10
-void m3dSPHERE::vf10(int a0, int a1, int a2)
+void m3dSPHERE::vf10(int face, FaceVerts *out, Vec3 *normal)
 {
 }
 
@@ -62,7 +62,7 @@ void m3dCAPSULE::vf09(int a0)
 }
 
 // @match 00631a50 3 ?vf10@m3dCAPSULE@@ m3dCAPSULE::vf10
-void m3dCAPSULE::vf10(int a0, int a1, int a2)
+void m3dCAPSULE::vf10(int face, FaceVerts *out, Vec3 *normal)
 {
 }
 

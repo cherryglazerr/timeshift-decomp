@@ -16,7 +16,7 @@ struct m3dCAPSULE : m3dVOL {
     virtual void vf07(int a0);                   // slot 7: 00631a20
     virtual int vf08(int a0);                    // slot 8: 00631a30
     virtual void vf09(int a0);                   // slot 9: 00631a40
-    virtual void vf10(int a0, int a1, int a2);   // slot 10: 00631a50
+    virtual void vf10(int face, FaceVerts *out, Vec3 *normal);   // slot 10: 00631a50 (empty)
     virtual void vf11(int a0, int a1);           // slot 11: 00631a60
     virtual void vf12(int a0);                   // slot 12: 00631a70
     virtual int vf13(const Vec3 *a, const Vec3 *b);   // slot 13: 00631a80 (typed in batch16, m3dVOL)

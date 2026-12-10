@@ -34,10 +34,9 @@ int Gen_00d79e18::vf76(Player *who, int arg)
 // The final test can only fire for a NaN-free weight that is both < 0 and > 1, i.e. never: the
 // game's clamp is broken this way.
 
-// (near, parked: identical to the game, 95 of 95 instructions with address operands masked, but not
-// recordable: the switch's jump table follows the final ret at 00461128, after `lea ecx,[ecx]`, so the
-// size rule's tail check sees no padding)
-// 00460fd0 341 ?vf19@Gen_00d77f38@@ Gen_00d77f38::vf19
+// The switch's jump table follows the final ret (`lea ecx,[ecx]`, then 5 entries at 00461128); the
+// size counts it (size rule 3, jump tables, since the 2026-12-11 tools round).
+// @match 00460fd0 364 ?vf19@Gen_00d77f38@@ Gen_00d77f38::vf19
 void Gen_00d77f38::vf19(int kind, LookupOut *out)
 {
     switch (kind) {
