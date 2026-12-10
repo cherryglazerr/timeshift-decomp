@@ -13,6 +13,12 @@ struct Vec3 {
     Vec3 operator-(const Vec3 &o) const { return Vec3(x - o.x, y - o.y, z - o.z); }
     Vec3 operator-() const { return Vec3(-x, -y, -z); }
     Vec3 operator*(float f) const { return Vec3(x * f, y * f, z * f); }
+    void operator*=(float f)                    // BlendPose::Scale 0096e100
+    {
+        x *= f;
+        y *= f;
+        z *= f;
+    }
     float Dot(const Vec3 &o) const { return z * o.z + y * o.y + x * o.x; }
     float LengthSq() const { return Sq(y) + Sq(x) + Sq(z); }
     float Length() const;                       // 00403ad0 (SSE sqrt)

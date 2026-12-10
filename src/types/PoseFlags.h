@@ -7,6 +7,7 @@ struct PoseFlags {
     unsigned char bits;
     void Set(unsigned char mask) { bits |= mask; }
     void Clear(unsigned char mask) { bits &= ~mask; }
+    bool Has(unsigned char mask) const { return (bits & mask) != 0; }   // test byte ptr each time (0096e100)
 };
 
 #endif

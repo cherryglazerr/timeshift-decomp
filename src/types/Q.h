@@ -18,6 +18,8 @@ struct Q {
     unsigned short format;                      // +0x6c (as OdqMeshData::streamMask)
     unsigned char unk_6e[10];
     unsigned short unk_78[5];                   // +0x78: per block (L::ShareBuf 009853d0)
+    short boundsMin[3];                         // +0x82 (L::GetBounds 00949ad0)
+    short boundsMax[3];                         // +0x88
     bool IsFormat0() const { return (format & 1) != 0; }
     bool IsFormat1() const { return (format >> 1) & 1; }
     bool HasFormat(unsigned short bits) const { return (format & bits) != 0; }

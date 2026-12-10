@@ -643,6 +643,7 @@ function,symbol,address,kind
 00624070,__real@3f000000,00d71d44,dir32
 00624070,__real@3f400000,00d729e8,dir32
 00624070,__real@41f0000000000000,00dc90c0,dir32
+00625550,?GetRows@Mat4@@QBEXPAUVec3@@000@Z,00625550,self
 0062a420,?Set@Frame@@QAEXABUVec3@@0PBU2@@Z,0062a420,self
 0062a420,?g_frameOrigin@@3UVec3@@B,00ec8f20,dir32
 0062acd0,?PlaneNormal@@YIXPBUVec3@@00PAU1@@Z,0062acd0,self
@@ -1148,6 +1149,7 @@ function,symbol,address,kind
 0078c610,_fmod_00a4c880@16,00a4c880,branch
 00793550,?vf02@vidFVF_DESCR@@UAEHXZ,00793550,self
 00793560,?vf03@vidFVF_DESCR@@UAEXXZ,00793560,self
+00794180,?ReleaseHandles@@YGXPAUHandleSet@@@Z,00794180,self
 00798da0,?Resize@IntArray@@QAEXHPBH@Z,00798da0,self
 00798da0,?Realloc@IntArray@@QAEXH@Z,00417bc0,rel32
 0079a970,?vf06@vidREND_DRIVER@@UAEHH@Z,0079a970,self
@@ -1457,6 +1459,10 @@ function,symbol,address,kind
 007c9030,?g_game@@3PAUGameGlobals@@A,01095cb8,dir32
 007c9220,?Set04000000@Stamped@@QAEXPAUStampArg@@@Z,007c9220,self
 007c9220,?g_game@@3PAUGameGlobals@@A,01095cb8,dir32
+007c9e60,?Visit@GRASS_LOD_ENUM_CALLBACK@@UAEHUvidDEFINE_MASK@@HH@Z,007c9e60,self
+007c9e60,?CountPermutations@vidPASS@@SGHPAVvidDEFINE_PROCESSOR@@UvidDEFINE_MASK@@HHPBHH@Z,007a7c70,rel32
+007cc880,?Visit@DECAL_LOD_ENUM_CALLBACK@@UAEHUvidDEFINE_MASK@@HH@Z,007cc880,self
+007cc880,?CountPermutations@vidPASS@@SGHPAVvidDEFINE_PROCESSOR@@UvidDEFINE_MASK@@HHPBHH@Z,007a7c70,rel32
 007cd830,?vf12@d3dPASS_CUSTOM@@UAEXPAUvidPASS_MATERIAL@@PAUvidPASS_SURFACE@@PAUvidPASS_STATE@@@Z,007cd830,self
 007cd830,?Find@vidLAYER_LIST@@QAECDHH@Z,0093cae0,branch
 007cd830,?vf12@vidPASS@@UAEXPAUvidPASS_MATERIAL@@PAUvidPASS_SURFACE@@PAUvidPASS_STATE@@@Z,007a7970,branch
@@ -1738,9 +1744,13 @@ function,symbol,address,kind
 00914740,?InsertRange@Rec32Array@@QAEXHPBURec32@@H@Z,00914740,self
 00914740,?apRealloc@@YAPAXPAXIPBDH@Z,007e4680,rel32
 00914740,_memmove,00a5d7c0,rel32
+00914820,?Insert@Rec32Array@@QAEXHPBURec32@@H@Z,00914820,self
+00914820,?apRealloc@@YAPAXPAXIPBDH@Z,007e4680,rel32
+00914820,_memmove,00a5d7c0,rel32
 00914db0,??_GGen_00d1d63c@@UAEPAXI@Z,00914db0,self
 00914db0,??1Gen_00d1d63c@@UAE@XZ,00914b70,rel32
 00914db0,??3@YAXPAX@Z,007e45e0,rel32
+00919310,??4FloatMat4@@QAEAAU0@ABU0@@Z,00919310,self
 00919780,??_GGen_00d1e350@@UAEPAXI@Z,00919780,self
 00919780,??1Gen_00d1e350@@UAE@XZ,00919710,rel32
 00919780,??3@YAXPAX@Z,007e45e0,rel32
@@ -1855,7 +1865,10 @@ function,symbol,address,kind
 00946210,?Gen_fn_00946210@@YAXXZ,00946210,self
 00949300,?Unregister@ItemRegistry@@QAEXPAUSetItem@@@Z,00949300,self
 00949300,?Remove@IdSet@@QAEHABH@Z,009491b0,rel32
+00949470,??0SlotTable32@@QAE@XZ,00949470,self
+00949ad0,?GetBounds@L@@QAEXPAUVec3@@0@Z,00949ad0,self
 0094d590,?MaskFor@RenderState@@QAEII@Z,0094d590,self
+00951140,?Find@NamedRec68Array@@QAEHPBDUNamedRec68Compare@@@Z,00951140,self
 009513c0,?Map@RangeMapper@@QAEMM@Z,009513c0,self
 009513c0,?MapRangeClamped@@YGMMMMMM@Z,004038b0,rel32
 009526f0,??_GGen_00d1ed98@@UAEPAXI@Z,009526f0,self
@@ -1912,6 +1925,7 @@ function,symbol,address,kind
 0096dfd0,__real@80000000,00dc8e6c,dir32
 0096dfd0,_g_one,00d1d5d4,dir32
 0096dfd0,_g_scaleEps,00d1f45c,dir32
+0096e100,?Scale@BlendPose@@QAEXM@Z,0096e100,self
 0096ea60,?vf27@Gen_0095e780@@UAEHHPAUBlendPose@@@Z,0096ea60,self
 0096ea60,??0BlendPose@@QAE@XZ,0045bf70,rel32
 0096ea60,?Blend@BlendPose@@QAEXPBU1@M@Z,0045bfe0,rel32
@@ -1940,6 +1954,8 @@ function,symbol,address,kind
 00981fb0,?Evaluate@LookupInfo@@QAEMM@Z,00951260,rel32
 00981fb0,?Find@LookupTable@@QAEPAULookupInfo@@H@Z,00951560,rel32
 00981fb0,_g_one,00d1d5d4,dir32
+00982180,?Save@KindVec@@QAEXPAURange@@@Z,00982180,self
+00982180,?Write@Range@@QAEXPBXHH@Z,00934c80,rel32
 00982360,??_GGen_00d1f880@@UAEPAXI@Z,00982360,self
 00982360,??1Gen_0095e780@@UAE@XZ,0095e780,rel32
 00982360,??3@YAXPAX@Z,007e45e0,rel32
@@ -2112,8 +2128,13 @@ function,symbol,address,kind
 0099efe0,??_GGen_00d20160@@UAEPAXI@Z,0099efe0,self
 0099efe0,??1Gen_0099eee0@@UAE@XZ,0099eee0,rel32
 0099efe0,??3@YAXPAX@Z,007e45e0,rel32
+009a2190,?InsertRange@Rec12Array@@QAEXHPBURec12@@H@Z,009a2190,self
+009a2190,?apRealloc@@YAPAXPAXIPBDH@Z,007e4680,rel32
+009a2190,_memmove,00a5d7c0,rel32
 009a5150,?Load@Mat3Set@@QAEXPAURange@@@Z,009a5150,self
 009a5150,?Read@Range@@QAEXPAXHH@Z,00933680,rel32
+009a5750,?SetDir@DirHolder@@QAEXABUVec3@@@Z,009a5750,self
+009a5750,_g_dirEps,00d2024c,dir32
 009a67c0,??_GGen_00d20264@@UAEPAXI@Z,009a67c0,self
 009a67c0,??1Gen_00d20264@@UAE@XZ,009a66f0,rel32
 009a67c0,??3@YAXPAX@Z,007e45e0,rel32
@@ -2129,7 +2150,9 @@ function,symbol,address,kind
 009b2280,??_GGen_00d2056c@@UAEPAXI@Z,009b2280,self
 009b2280,??1Gen_00d2056c@@UAE@XZ,008f2d20,rel32
 009b2280,??3@YAXPAX@Z,007e45e0,rel32
+009b2880,?Init@BitMasks3@@QAEXIII@Z,009b2880,self
 009b8020,?Gen_fn_009b8020@@YAXXZ,009b8020,self
+009b83c0,?RemoveKey@PairLists@@QAEXHH@Z,009b83c0,self
 009b86d0,?Insert@NodeList@@QAE?AUListIter@@PAUListNode@@U2@@Z,009b86d0,self
 009bb130,?Gen_fn_009bb130@@YAHXZ,009bb130,self
 009bbe40,?Save@MatBlockOwner@@QAEXXZ,009bbe40,self

@@ -478,6 +478,15 @@ unstarted, identified, attempted, near, matched, matched_hint, matched_asm, libr
   - P::P 00984a30: P's PSlot array is built by an array-member constructor loop (PSlot() {0, -1}); P has +0x90 as a dword (-1) over the level byte at +0x93.
   - Process: a Write to src/types/NamedEntry.h overwrote an existing type (batch4's); it was restored with git checkout before any build that recorded, and the new type was named NamedRec. One untracked header created in this batch (NamedEntryArray.h) was deleted with Remove-Item.
 
+- 2026-12-10 batch22 (src/batch22.cpp, batch22_nosse.cpp): 20 plain functions; 15 matched (1,993 bytes), 5 near from scratch builds only (Rec64Table::Remap 00973f70, SlotPool::NextUsed 0095c6d0, FivePlus48::operator= 00928cf0, L::SetMode 00944400, L::MarkIf 009444c0); no counted failures.
+  - Rec32Array::Insert 00914820 (fill, same instance as InsertRange 00914740) and Rec12Array::InsertRange 009a2190 (12-byte elements) are more array-template instances.
+  - *_ENUM_CALLBACK::Visit slots are `return vidPASS::CountPermutations(inner, mask, a, b, ids, n)` with a local id list (GRASS_LOD 007c9e60, DECAL_LOD 007cc880); the other callbacks' Visit slots are under 100 bytes.
+  - Float members copied one by one through x87 (`fld / fstp`) come from explicit member-wise assignment (FloatMat4::operator= 00919310, Mat4::GetRows 00625550); Vec3::Set mixes x87 and SSE and does not reproduce it.
+  - A flag byte re-tested from memory after float stores (`test byte ptr` twice) came from the stores going through `Vec3::operator*=` / `Vec4::operator*=` (BlendPose::Scale 0096e100); plain member stores let cl keep the byte in a register.
+  - `mov eax, ecx` first in a function that only stores members means a constructor (returns this): SlotTable32 00949470.
+  - Recursive L methods walk the children with LChildIter; L::SetMode / L::MarkIf differ only in how the iterator is set up (all three fields zeroed first; a 16-byte frame), not in their bodies.
+  - status.csv has no rows for Gen_00d1e5d8 slots 31, 33, 36 (00922c40, 0092a620, 00924e50), so they cannot be verified (request for the next tools round, like 004042f0 / 00620c30).
+
 ## Open questions
 
 - What reserves the unused 4-byte stack slot in 004274c0, 004215f0, 007e4f60, 0075e410 and 007a5870 (not a by-value return with a destructor, batch11).

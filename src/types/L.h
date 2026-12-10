@@ -10,12 +10,15 @@
 struct L {
     unsigned int unk_00;                        // +0x00 (bits 2-5 cleared by 009730f0; bit 19
                                                 // marks nodes counted by 00970d00)
-    int unk_04[2];                              // +0x04
+    unsigned int marks;                         // +0x04 (ORed by MarkIf 009444c0)
+    int unk_08;                                 // +0x08
     LFlags flags;                               // +0x0c
     int unk_10;
     int unk_14;                                 // +0x14 (cleared by ReleaseData; vertex count for
                                                 // 00989e90)
-    int unk_18[4];
+    int unk_18;                                 // +0x18
+    LFlags flags2;                              // +0x1c (bit 18 cleared by SetMode 00944400)
+    int unk_20[2];                              // +0x20
     P *p;                                       // +0x28
     L *next;                                    // +0x2c (circular list of siblings)
     int unk_30[2];
@@ -51,6 +54,11 @@ struct L {
     int UnshareBuf(unsigned int i);             // 00985ec0 (placeholder name; blocks 0-4)
     void SetRow(unsigned int i, int *row);      // 00967060 (placeholder name; Touch, rows[i])
     int ShareRow(unsigned int i, L *src, int n);    // 009856e0 (placeholder name; rows 0-2)
+    void GetBounds(Vec3 *mn, Vec3 *mx);         // 00949ad0 (placeholder name; Q's short bounds)
+    void SetMode(unsigned char mode);           // 00944400 (placeholder name; P::unk_b5, recursive)
+    // OR mask (with 0x1000 added when it has 0x10000) into marks of this mesh and every child
+    // that pred accepts (all when pred is 0); 009444c0 (placeholder name).
+    void MarkIf(unsigned int mask, int (__fastcall *pred)(L *l, int a));
     void SetRow5(unsigned int i, int *row);     // 00949a40 (placeholder name; Touch, rows[5 + i])
     void SetBuf(unsigned int i, void *buf);     // 00949a70 (placeholder name; Touch, bufs[i])
     int TestFormat(unsigned short mask);        // 0056fba0 (placeholder name; Q::unk_6c & mask)

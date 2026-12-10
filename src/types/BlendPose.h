@@ -20,6 +20,7 @@ struct BlendPose {
     BlendPose();                                // 0045bf70
     void Blend(const BlendPose *p, float w);    // 0045bfe0 (placeholder name)
     void Invert(BlendPose *out) const;          // 0096dfd0 (placeholder name)
+    void Scale(float w);                        // 0096e100 (placeholder name; valid parts only)
 };
 
 #endif

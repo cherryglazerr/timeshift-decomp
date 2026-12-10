@@ -10,6 +10,7 @@ struct Rec32Array {
     int count;                                  // +0x04
     int capacity;                               // +0x08
     void InsertRange(int index, const Rec32 *src, int n);  // 00914740
+    void Insert(int index, const Rec32 *src, int n);       // 00914820 (n copies of *src)
     void SetCapacity(int n)
     {
         if (n > capacity) {
