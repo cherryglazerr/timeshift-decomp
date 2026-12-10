@@ -15,4 +15,12 @@ inline unsigned long F2DW(float f)
     return b.u;
 }
 
+// The other way: a float kept in a 32-bit slot (DataValue::data of float values, 00993b40).
+inline float DW2F(unsigned long u)
+{
+    FloatBits b;
+    b.u = u;
+    return b.f;
+}
+
 #endif

@@ -7,6 +7,8 @@
 #include "Mat4.h"
 #include "Quant.h"
 
+struct SharedRef;
+
 // 00935760, 009350e0. A polymorphic writer-like object; slot names unknown.
 struct Range {
     VPAD1(a0) VPAD1(a1) VPAD1(a2)
@@ -40,6 +42,7 @@ struct Range {
     void WritePackedInt(int v);                 // 00934f30 (name guessed)
     void ReadPackedInt(int *v);                 // 00933960 (name guessed)
     void ReadString(char *buf, int size);       // 009337e0 (name guessed)
+    void ReadSharedString(SharedRef *s);        // 00934ba0 (name guessed; length, then text)
     void ReadMatrices(Mat4 *m, int n);          // 00933850 (name guessed; rows 0-2 and 3 as Vec3)
     void ReadQuant(float *out, const Quant *q); // 009344c0 (name guessed; one byte)
     void WriteQuant(float v, const Quant *q);   // 009354b0 (name guessed; one byte)

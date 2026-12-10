@@ -9,6 +9,7 @@
 #include "../LookupSlot.h"
 #include "../LookupOut.h"
 #include "../BlendPose.h"
+#include "../LookupKey.h"
 
 struct Gen_0095e780 {
     Gen_0095e780();                          // out of line (link stub): the LTCG harness must not inline
@@ -53,6 +54,12 @@ struct Gen_0095e780 {
     int unk_08[2];                           // +0x08 unknown
     LookupSlot slotA;                        // +0x10 (set by vf34)
     LookupSlot slotB;                        // +0x28 (reset by vf34)
+    // Blend entry key in at time t with weight w (0095e670, placeholder name; it finds the
+    // entry in its own table first).
+    void Blend(int key, float t, float w);
+    // Blend slot A's entry, and with both also k's entry (00981c60, placeholder name; the third
+    // argument is popped but not read).
+    void ApplyKey(const LookupKey *k, int both, int unused);
 };
 
 #endif

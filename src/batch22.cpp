@@ -21,15 +21,15 @@
 // ---------------------------------------------------------------------------
 // 009444c0: mark this mesh and its children (recursively) that pred accepts.
 
-// Near (scratch builds only, no counted run): every instruction matches but the frame: the
-// game reserves 16 bytes (sub esp, 0x10) where ours reserves 4 (push ecx), so the stack slots
-// of head and the arguments are 12 bytes apart; probably a larger iterator object.
-// (near, parked) 009444c0 114 ?MarkIf@L@@ L::MarkIf
+// Batch 23 retry: the 16-byte frame is the iterator itself, kept in memory (LChildIter has a
+// field before head) and set up by its default constructor plus Begin.
+// @match 009444c0 114 ?MarkIf@L@@ L::MarkIf
 void L::MarkIf(unsigned int mask, int (__fastcall *pred)(L *l, int a))
 {
     if (!this)
         return;
-    LChildIter it(children);
+    LChildIter it;
+    it.Begin(this);
     if (mask & 0x10000)
         mask |= 0x1000;
     if (!pred || pred(this, 0))
@@ -167,10 +167,8 @@ FloatMat4 &FloatMat4::operator=(const FloatMat4 &o)
     return *this;
 }
 
-// Near (scratch builds only, no counted run): the five floats match through x87, but the
-// 48-byte rest is 12 plain dword moves in the game; as one struct cl uses rep movsd, as four
-// Vec3 it rebases the source pointer.
-// (near, parked) 00928cf0 109 ??4FivePlus48@@ FivePlus48::operator=
+// Batch 23 retry: the 48-byte rest is six 8-byte members (see FivePlus48.h).
+// @match 00928cf0 109 ??4FivePlus48@@ FivePlus48::operator=
 FivePlus48 &FivePlus48::operator=(const FivePlus48 &o)
 {
     f[0] = o.f[0];
@@ -178,10 +176,12 @@ FivePlus48 &FivePlus48::operator=(const FivePlus48 &o)
     f[2] = o.f[2];
     f[3] = o.f[3];
     f[4] = o.f[4];
-    v0 = o.v0;
-    v1 = o.v1;
-    v2 = o.v2;
-    v3 = o.v3;
+    v[0] = o.v[0];
+    v[1] = o.v[1];
+    v[2] = o.v[2];
+    v[3] = o.v[3];
+    v[4] = o.v[4];
+    v[5] = o.v[5];
     return *this;
 }
 

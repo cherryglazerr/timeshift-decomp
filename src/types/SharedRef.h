@@ -47,6 +47,21 @@ struct SharedRef : RegHandle {
             delete r;
     }
     const char *CStr() const { return rep->text; }
+    // A writable block of at least n characters, unshared first (0063ecf0, placeholder name).
+    char *GetBuffer(int n);
+    // Length = position of the first 0 within the capacity; with none, the capacity (and the
+    // text is terminated there). Inline (Range::ReadSharedString 00934ba0; placeholder name).
+    void FixLength()
+    {
+        for (int i = 0; i <= rep->capacity; i++) {
+            if (rep->text[i] == 0) {
+                rep->length = i;
+                return;
+            }
+        }
+        rep->length = rep->capacity;
+        rep->text[rep->length] = 0;
+    }
     void Release()
     {
         SharedRep *r = rep;                     // loaded once (operator=: 00415b20, 006c69b0)

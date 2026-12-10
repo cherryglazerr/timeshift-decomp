@@ -7,6 +7,9 @@
 
 struct Gen_00d1fcac : Gen_009937d0 {
     // implicit destructor; scalar deleting destructor 0098e510 (slot 3)
+    // slot 1: compare a float value with a float (kind 2) or int (kind 1) value, within 1e-6
+    // (00993b40)
+    virtual int vf01(DataValue *a, DataValue *b);
 };
 
 #endif

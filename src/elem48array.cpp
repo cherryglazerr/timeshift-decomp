@@ -20,11 +20,11 @@ void Elem48Array::Insert(int index, const Elem48 *src, int n)
         memmove(&data[index + n], &data[index], (count - index) * sizeof(Elem48));
         for (int i = index; i < index + n; i++)
             new (&data[i]) Elem48(v);
-        count += n;
     } else {
         memmove(&data[index + n], &data[index], (count - index) * sizeof(Elem48));
         for (int i = index; i < index + n; i++)
             new (&data[i]) Elem48(*src);
-        count += n;
     }
+    count += n;                                 // shared: with a count update in each branch
+                                                // cl keeps this in ebx, the game in ebp (batch23)
 }

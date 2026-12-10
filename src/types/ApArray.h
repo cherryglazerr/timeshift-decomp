@@ -1,0 +1,91 @@
+#ifndef TYPES_APARRAY_H
+#define TYPES_APARRAY_H
+#include <string.h>
+#include "../ap_alloc.h"
+#include "../placement_new.h"
+
+// The growable array template behind IntArray (0046bba0), SslPtrArray, SslParamArray,
+// Rec32Array and Rec12Array: {data, count, capacity}, blocks from apRealloc. Its modules are
+// built without /arch:SSE (the capacity clamp is jg / mov). PLACEHOLDER name: the template's
+// real name is unknown. The hand-written array types above are earlier instances written out
+// before this template existed; folding them into it is left for the rename pass.
+// Instances whose element type is unknown use placeholder element types (ApArrayItems.h).
+template <class T>
+struct ApArray {
+    T *data;                                    // +0x00
+    int count;                                  // +0x04
+    int capacity;                               // +0x08
+
+    // Grow the block to n elements; count is cut when n is smaller.
+    void SetCapacity(int n)
+    {
+        if (n > capacity) {
+            if (n < count)
+                count = n;
+            data = (T *)apRealloc(data, n * sizeof(T), 0, 0);
+            capacity = n;
+        }
+    }
+
+    // Set the count to n, growing the block when needed (elements without constructors; the
+    // empty branch gives the game's jl / jle pair, as in IntArray::Resize 00798da0).
+    void Resize(int n)
+    {
+        if (n < count) {
+        } else if (n > count) {
+            SetCapacity(n);
+        }
+        count = n;
+    }
+
+    // Insert n copies of *src at index (src may point into this array, so it is read before
+    // the block moves).
+    void Insert(int index, const T *src, int n);
+
+    // Insert n elements copied from src (which may point into this array).
+    void InsertRange(int index, const T *src, int n);
+};
+
+template <class T>
+void ApArray<T>::Insert(int index, const T *src, int n)
+{
+    if (n == 0)
+        return;
+    if (capacity < count + n) {
+        T v = *src;
+        int cap = capacity * 2;
+        if (cap <= count + n)
+            cap = count + n;
+        SetCapacity(cap);
+        memmove(&data[index + n], &data[index], (count - index) * sizeof(T));
+        for (int i = index; i < index + n; i++)
+            new (&data[i]) T(v);
+    } else {
+        memmove(&data[index + n], &data[index], (count - index) * sizeof(T));
+        for (int i = index; i < index + n; i++)
+            new (&data[i]) T(*src);
+    }
+    count += n;
+}
+
+template <class T>
+void ApArray<T>::InsertRange(int index, const T *src, int n)
+{
+    if (n == 0)
+        return;
+    T *old = data;
+    if (capacity < count + n) {
+        int cap = capacity * 2;
+        if (cap <= count + n)
+            cap = count + n;
+        SetCapacity(cap);
+    }
+    if (src >= old && src < old + count)
+        src += data - old;
+    memmove(&data[index + n], &data[index], (count - index) * sizeof(T));
+    for (int i = index; i < index + n; i++, src++)
+        new (&data[i]) T(*src);
+    count += n;
+}
+
+#endif
