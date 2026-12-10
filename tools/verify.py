@@ -33,7 +33,10 @@ Guardrails (tools\match.py):
     @match line to the next @match line, CRLF normalised) differs from the segment at its
     last counted attempt (hash in data\attempts.csv); at 6 attempts the function is set to near
   - tail rule: the original range must end with ret / ret imm16 / jmp / int3, or a call
-    followed by padding (also when it ends exactly on a 16-byte boundary)
+    followed by padding (also when it ends exactly on a 16-byte boundary), or with a switch
+    jump table after its last ret/jmp (tools\match.py jump_table: npad filler, 4-byte entries
+    pointing at instruction starts inside the function; SIZE counts the table, and our table's
+    relocations must point at the same offsets, matchcheck.table_check)
 """
 import os, re, subprocess, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))

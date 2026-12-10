@@ -51,6 +51,13 @@ Tail rule (tail_rule): the original bytes after address+SIZE up to the next 16-b
 are int3/nop padding, and the last instruction of the original range is a terminator (ret,
 ret imm16, jmp, int3) or a call followed by padding; checked even when the range ends exactly
 on a 16-byte boundary.
+
+Jump tables (jump_table): a range may end with a switch jump table after its last instruction
+(ret, ret imm16 or jmp): an npad filler of 0-3 bytes, then a 4-aligned run of 4-byte absolute addresses,
+each pointing at an instruction start inside the function, the run referenced by a
+`jmp dword ptr [reg*4 + table]` in the code. SIZE counts the table; the padding check applies
+after it. Our table must point at the same offsets (table_entries_check; matchcheck.check for
+objects, ltcgcheck.compare for the LTCG link); a table that fails any condition is refused.
 """
 import csv, datetime, hashlib, os, re, struct, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -513,6 +520,100 @@ def size_rule(address, size, rows, exe):
 
 
 TERMINATORS = ('ret', 'jmp', 'int3')          # capstone mnemonics; ret covers ret imm16
+# cl's npad fillers that align a switch jump table to 4 bytes after the function's last instruction
+NPAD = (b'', b'\x90', b'\x8b\xff', b'\x8d\x49\x00')
+TABLE_TERMINATORS = ('ret', 'jmp')   # the code before a jump table ends with ret / ret imm16 / jmp
+
+
+def _whole(md, exe, va, size):
+    """Instructions of the original range va..va+size, or None unless they end exactly there."""
+    code = exe.read(va, size)
+    insns = list(md.disasm(code, va)) if size > 0 and len(code) == size else []
+    if not insns or insns[-1].address + insns[-1].size != va + size:
+        return None
+    return insns
+
+
+def _table_refs(insns, lo, hi):
+    """Displacements of `jmp dword ptr [reg*4 + disp]` instructions with lo <= disp < hi."""
+    out = []
+    for i in insns:
+        if i.mnemonic != 'jmp' or i.size < 7 or len(i.operands) != 1 or i.operands[0].type != 3:
+            continue                                  # 3 = X86_OP_MEM
+        m = i.operands[0].mem
+        if m.base == 0 and m.index != 0 and m.scale == 4 and lo <= (m.disp & 0xffffffff) < hi:
+            out.append(m.disp & 0xffffffff)
+    return out
+
+
+def jump_table(address, size, exe):
+    r"""Switch jump table after the last instruction of the original range address..address+SIZE.
+    Returns (None, None) when no `jmp dword ptr [reg*4 + T]` in the range refers into it (no
+    table), (info, None) for a valid table, or (None, reason) when the table is refused.
+    Valid means all of:
+      - T (the lowest referenced table address) is 4-aligned, and T..address+SIZE is a whole
+        run of 4-byte entries (at least one);
+      - the bytes between the last instruction and T are one cl npad filler (NPAD, 0-3 bytes);
+      - address..code_end decodes to whole instructions and the last one is ret, ret imm16
+        or jmp (not int3: cl fills before a table with npad, never int3);
+      - every entry is an absolute address inside address..code_end at an instruction start.
+    info = dict(code_end, table, entries (absolute), filler (bytes))."""
+    va = int(address, 16) if isinstance(address, str) else address
+    end = va + size
+    md = decoder()
+    if md is None:
+        return None, 'the jump-table check needs capstone (pip install capstone)'
+    code = exe.read(va, size)
+    if len(code) != size:
+        return None, None
+    # Decode from the start; decoding stops being meaningful at the table, but every jmp that
+    # uses it comes before it.
+    refs = [d for d in _table_refs(md.disasm(code, va), va, end)]
+    if not refs:
+        return None, None
+    t = min(refs)
+    if t % 4 or (end - t) % 4 or end - t < 4:
+        return None, ('the jump table at %08x is not a 4-aligned run of 4-byte entries ending at %08x'
+                      % (t, end))
+    for k in range(4):
+        filler = exe.read(t - k, k)
+        if filler not in NPAD:
+            continue
+        insns = _whole(md, exe, va, t - k - va)
+        if insns is None or insns[-1].mnemonic not in TABLE_TERMINATORS:
+            continue
+        if any(i.address >= t - k for i in insns):
+            continue
+        if min(_table_refs(insns, va, end) or [None]) != t:
+            continue                                  # the reference must be in the code part
+        starts = {i.address for i in insns}
+        code_end = t - k
+        entries = list(struct.unpack('<%dI' % ((end - t) // 4), exe.read(t, end - t)))
+        bad = [e for e in entries if not (va <= e < code_end and e in starts)]
+        if bad:
+            return None, ('jump-table entr%s %s at %08x %s not point at an instruction start inside '
+                          '%s..%08x' % ('y' if len(bad) == 1 else 'ies', ', '.join('%08x' % e for e in bad[:4]),
+                                        t, 'does' if len(bad) == 1 else 'do', '%08x' % va, code_end))
+        return dict(code_end=code_end, table=t, entries=entries, filler=filler), None
+    return None, ('the code before the jump table at %08x does not end with ret/jmp followed '
+                  'by an npad filler of 0-3 bytes' % t)
+
+
+def table_entries_check(info, va, our_entries, our_filler):
+    r"""Compare our jump table with the original one (info from jump_table, original function at
+    va). our_entries: our entries as offsets from our function's start (None where unresolved);
+    our_filler: our bytes between the last instruction and the table. Returns None or a reason."""
+    if our_filler != info['filler']:
+        return 'npad filler before the jump table differs (%s vs %s)' % (
+            our_filler.hex(' ') or 'none', info['filler'].hex(' ') or 'none')
+    want = [e - va for e in info['entries']]
+    if len(our_entries) != len(want):
+        return 'jump table has %d entries, original %d' % (len(our_entries), len(want))
+    for k, (o, w) in enumerate(zip(our_entries, want)):
+        if o != w:
+            return 'jump-table entry %d points at +%s, original +%x' % (
+                k, 'unresolved' if o is None else '%x' % o, w)
+    return None
 
 
 def tail_rule(address, size, exe):
@@ -522,7 +623,9 @@ def tail_rule(address, size, exe):
       2. the original range address..address+SIZE decodes to whole instructions and its last
          instruction is a terminator (ret, ret imm16, jmp, int3), or a call followed by
          padding (the byte at address+SIZE is int3/nop); this holds even when address+SIZE
-         is on a 16-byte boundary;
+         is on a 16-byte boundary; or
+      2b. the range ends with a switch jump table that jump_table() accepts (the code before
+         it ends with a terminator; SIZE counts the table, and 1. applies after it);
     else a 'SIZE MISMATCH: ...' text."""
     va = int(address, 16)
     end = va + size
@@ -535,9 +638,15 @@ def tail_rule(address, size, exe):
     md = decoder()
     if md is None:
         return 'SIZE MISMATCH: the tail rule needs capstone (pip install capstone)'
-    code = exe.read(va, size)
-    insns = list(md.disasm(code, va)) if len(code) == size else []
-    if not insns or insns[-1].address + insns[-1].size != end:
+    insns = _whole(md, exe, va, size)
+    if insns is not None and insns[-1].mnemonic in TERMINATORS and not _table_refs(insns, va, end):
+        return None
+    info, why = jump_table(va, size, exe)
+    if info:
+        return None
+    if why:
+        return 'SIZE MISMATCH: %s+%d: %s' % (address, size, why)
+    if insns is None:
         return ('SIZE MISMATCH: the original range %s+%d does not decode to whole instructions '
                 'ending at %08x' % (address, size, end))
     last = insns[-1]

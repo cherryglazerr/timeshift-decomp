@@ -15,7 +15,7 @@ Bytes the linker would fill in later (calls and addresses) are ignored, because
 they differ in every build. Everything else must be identical.
 Exit code 0 = exact match, 1 = not a match.
 """
-import sys, os
+import sys, os, struct
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import tslib
 
@@ -58,6 +58,14 @@ def check(obj_path, func, va, size=None, exe=None, quiet=False):
             print('\nRESULT: SIZE DIFFERS (yours %d bytes, expected %d; %d compared bytes differ).'
                   % (len(data), size, len(diffs)))
         return 'size', len(diffs)
+    if not diffs and size is not None:
+        # A switch jump table at the end: its entries are relocations (masked above), so check
+        # that each one points at the same offset as the original's.
+        why = table_check(obj, sec, start, data, va, size, exe)
+        if why:
+            if not quiet:
+                print('\nRESULT: DOES NOT MATCH. %s.' % why)
+            return 'differ', 1
     if not diffs:
         if not quiet:
             print('\nRESULT: EXACT MATCH')
@@ -74,6 +82,31 @@ def check(obj_path, func, va, size=None, exe=None, quiet=False):
         print('(addresses are shown as bytes too; the compared part is what counts)')
     near = len(diffs) <= max(2, fixed // 20)
     return ('near' if near else 'differ'), len(diffs)
+
+
+def table_check(obj, sec, start, data, va, size, exe):
+    """None, or why our jump table differs from the one ending the original range (none there:
+    None). Our entries are DIR32 relocations to labels in the function's own section."""
+    import match
+    info, why = match.jump_table(va, size, exe)
+    if why:
+        return why
+    if info is None:
+        return None
+    t, c = info['table'] - va, info['code_end'] - va
+    sec_no = next(k for k, s in enumerate(obj.sections) if s is sec) + 1
+    relocs = {off: (ty, si) for off, ty, si in sec['relocs']}
+    ours = []
+    for k in range((size - t) // 4):
+        off = t + 4 * k
+        ty, si = relocs.get(start + off, (None, None))
+        sym = obj.by_index.get(si) if ty == 6 else None
+        if sym is None or sym['sec'] != sec_no:
+            ours.append(None)
+            continue
+        addend = struct.unpack_from('<I', data, off)[0]
+        ours.append((sym['value'] + addend - start) & 0xffffffff)
+    return match.table_entries_check(info, va, ours, bytes(data[c:t]))
 
 
 def find(obj_path, func, exe):

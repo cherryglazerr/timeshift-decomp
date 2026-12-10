@@ -7,8 +7,10 @@ symbols.csv, attempts.csv; config.ini; .claude/settings.json, settings.local.jso
 Permission deny rules in .claude/settings.json cover the built-in file tools and the shell
 commands Claude Code recognises (redirections, sed, tee). This hook adds a check for
 Bash/PowerShell commands that name a protected file together with anything that can write,
-move or delete it (python open(), Set-Content, cp/mv/rm, git checkout, ...), and repeats
-the file-tool check for Edit/Write/NotebookEdit.
+move or delete it (python open() for writing, Set-Content, cp/mv/rm, git checkout, ...), and
+repeats the file-tool check for Edit/Write/NotebookEdit. open() counts only when its mode
+contains w, a, x or + (or is not a plain string literal); `truncate` counts only as a command
+word; `git stash list` and `git stash show` are reads.
 
 Running a protected tool (python tools\verify.py ...) and reading one are allowed.
 Exit 2 with a message on stderr blocks the call. To change the tools, the user removes
@@ -34,14 +36,81 @@ NAME_RX = re.compile(r'(?<![\w.-])(?:%s)(?![\w.-])' % '|'.join(PROTECTED + BASEN
 PATH_RX = re.compile(r'(?:^|/)(?:%s)$' % '|'.join(PROTECTED))
 
 WRITERS = re.compile('|'.join([
-    r'\bsed\b[^|;&]*\s-i', r'\bperl\b[^|;&]*\s-i', r'\btee\b', r'\btruncate\b', r'\bdd\b',
+    r'\bsed\b[^|;&]*\s-i', r'\bperl\b[^|;&]*\s-i', r'\btee\b', r'\bdd\b',
+    # truncate only as a command word (start of the command, after a separator, xargs, sudo, cmd /c)
+    r'(?:^|[;&|(\n]\s*|\bxargs\s+|\bsudo\s+|\bcmd\s+/c\s+)truncate(?=\s|$)',
     r'\bcp\b', r'\bmv\b', r'\brm\b', r'\bdel\b', r'\bcopy\b', r'\bmove\b', r'\bren(ame)?\b',
-    r'\bln\b', r'\binstall\b', r'\bpatch\b', r'\bgit\s+(checkout|restore|apply|reset|stash|mv|rm)\b',
+    r'\bln\b', r'\binstall\b', r'\bpatch\b', r'\bgit\s+(checkout|restore|apply|reset|mv|rm)\b',
+    r'\bgit\s+stash\b(?!\s+(?:list|show)\b)',          # git stash list / show only read
     r'set-content', r'add-content', r'out-file', r'clear-content', r'copy-item', r'move-item',
     r'remove-item', r'rename-item', r'new-item', r'\[io\.file\]', r'writealltext', r'writeallbytes',
-    r'\bopen\s*\(', r'write_text', r'write_bytes', r'\.write\s*\(', r'shutil', r'os\.(replace|rename|remove|unlink)',
+    r'write_text', r'write_bytes', r'\.write\s*\(', r'shutil', r'os\.(replace|rename|remove|unlink)',
     r'\bpathlib\b', r'\bfs\.', r'writefile',
 ]))
+OPEN_CALL = re.compile(r'\bopen\s*\(')
+STR_LIT = re.compile(r'''^[rbuf]*(['"])(.*)\1$''', re.S)
+MODE_KW = re.compile(r'^mode\s*=\s*(.*)$', re.S)
+KWARG = re.compile(r'^\w+\s*=(?!=)')
+
+
+def _open_args(cmd, start):
+    """Top-level arguments of the call whose '(' ends at cmd[start-1], or None when the call
+    is not closed. Quotes and nested brackets are skipped."""
+    args, cur, depth, q, i = [], '', 0, None, start
+    while i < len(cmd):
+        c = cmd[i]
+        if q:
+            cur += c
+            if c == q:
+                q = None
+        elif c in '\'"':
+            q = c
+            cur += c
+        elif c in '([{':
+            depth += 1
+            cur += c
+        elif c in ')]}':
+            if depth == 0:
+                if cur.strip() or args:
+                    args.append(cur.strip())
+                return args
+            depth -= 1
+            cur += c
+        elif c == ',' and depth == 0:
+            args.append(cur.strip())
+            cur = ''
+        else:
+            cur += c
+        i += 1
+    return None
+
+
+def _writing_mode(value):
+    """A mode argument writes unless it is a plain string literal without w, a, x, + or >."""
+    m = STR_LIT.match(value.strip())
+    if not m:
+        return True                                   # a variable or expression: assume a write
+    return bool(re.search(r'[wax+>]', m.group(2)))
+
+
+def open_writes(cmd):
+    """True when some open(...) call in cmd opens for writing: its mode (second positional
+    argument or mode=) contains w, a, x or +, or is not a plain string literal, or the call
+    cannot be parsed. open(path), open(path, 'r'/'rb'), open(path, newline='') only read."""
+    for m in OPEN_CALL.finditer(cmd):
+        args = _open_args(cmd, m.end())
+        if args is None:
+            return True
+        mode = None
+        for k, a in enumerate(args[1:], 1):
+            kw = MODE_KW.match(a)
+            if kw:
+                mode = kw.group(1)
+            elif k == 1 and not KWARG.match(a):
+                mode = a
+        if mode is not None and _writing_mode(mode):
+            return True
+    return False
 REDIRECT = re.compile(r'>\s*["\']?[^\s"\'|;&]*?(?:%s)' % '|'.join(PROTECTED + BASENAMES))
 
 
@@ -78,7 +147,7 @@ def main():
             return 0
         if REDIRECT.search(cmd):
             block('redirection into a protected file')
-        if WRITERS.search(cmd):
+        if WRITERS.search(cmd) or open_writes(cmd):
             block('command names a protected file and contains a write/move/delete operation')
     return 0
 

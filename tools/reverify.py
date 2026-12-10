@@ -34,7 +34,9 @@ Saber region (region saber in data\status.csv; matched_hint/matched_asm not coun
 An info table lists the recorded flag sets by address range (neighbouring records with the
 same compile flags merged, /GL and the LTCG link flags left out), so odd flag sets stand out.
 The size rules include the tail rule (tools\match.py tail_rule): the original range must end
-with ret / ret imm16 / jmp / int3, or a call followed by padding.
+with ret / ret imm16 / jmp / int3, or a call followed by padding, or with a switch jump table
+after its last ret/jmp that tools\match.py jump_table accepts (the re-check then compares our
+table's entries too).
 It also reports source files that fail the guardrail scan or do not build.
 It changes nothing, except with --backfill-symbols: then functions that re-verify and
 have no rows in data\symbols.csv get them from the fresh build (one-off migration).

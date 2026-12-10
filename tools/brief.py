@@ -3,14 +3,20 @@ r"""Per-function brief (read-only). Draft in scratch\, to be installed as tools\
 usage: python tools\brief.py ADDRESS        (runs from any current directory)
 
 Sections (about 150 lines or less per function):
-  header   status.csv row; build path (plain / LTCG and why); flags of the matched neighbours
+  header   status.csv row; build path (plain / LTCG and why); module by address (the kinds of
+           the nearest records within 16 KB) next to the class's deleting-destructor records,
+           with a DISAGREE line when they differ (plain neighbours win over an LTCG class
+           record); flags of the matched neighbours
   class    RTTI slot or vtable found from .rdata references; bases and headers
   hints    string literals the function references that look like function or class names
   disasm   the original (capstone); calls, imports, globals, vcall slots annotated;
            two columns above 40 instructions
   fields   this-pointer field table (this = ecx on entry, or the register LTCG passes it in):
            offset, width, R/W, type hint, member name from the class headers or "unknown";
-           virtual calls with slot numbers (on this and on other objects)
+           virtual calls with slot numbers (on this and on other objects); for a free
+           function (no this, no vtable slot) a field table per pointer argument: stack
+           argument n loaded into a register and dereferenced (esp/ebp depth tracked through
+           pushes, add/sub esp and calls whose ret N is known)
   globals  absolute addresses: name, width, access, type; string literals. Names come from the
            relocation rows of data/symbols.csv (kinds data and dir32) of matched functions whose
            source names the global (mined once, kept in the cache)
@@ -43,6 +49,7 @@ import capstone  # noqa: E402
 
 DATA = os.path.join(ROOT, 'data')
 CACHE_VERSION = 5
+NEIGHBOUR_SPAN = 0x4000        # module by address: recorded functions at most 16 KB away
 md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32)
 
 
@@ -542,11 +549,81 @@ def module_kinds(k):
     return derived, 'derived'
 
 
-def analyse(a, this_regs):
-    """Linear register tracking. Returns dict of facts."""
+_POP = {}
+
+
+def callee_pop(t):
+    """Bytes a direct callee pops with ret N (0 for a plain ret), or None when unknown."""
+    if t not in _POP:
+        n = None
+        if status.get(t) and not thunk_import(int(t, 16)):
+            for i in insns(int(t, 16), size_of(t)):
+                if i.mnemonic == 'ret':
+                    n = int(i.op_str, 0) if i.op_str else 0
+                    break
+        _POP[t] = n
+    return _POP[t]
+
+
+def stack_arg(val, b, d):
+    """Argument index n for [esp + d] / [ebp + d] under the tracked stack state, or None.
+    val['#d'] = bytes below the entry esp; val['#ebp'] = that depth when ebp was set to esp.
+    Argument n lives at entry esp + 4 + 4n."""
+    if b == 'esp' and val.get('#d') is not None:
+        off = d - val['#d'] - 4
+    elif b == 'ebp' and val.get('#ebp') is not None:
+        off = d - val['#ebp'] - 4
+    else:
+        return None
+    return off // 4 if off >= 0 and off % 4 == 0 else None
+
+
+def track_esp(i, val, nxt):
+    """Update the stack depth after instruction i (nxt = the next instruction or None)."""
+    m, o = i.mnemonic, ops(i)
+    d = val.get('#d')
+    if m == 'mov' and o == ['ebp', 'esp']:
+        if d is None:
+            val.pop('#ebp', None)
+        else:
+            val['#ebp'] = d
+        return
+    if 'ebp' in regs_written(i) or (m == 'pop' and o == ['ebp']):
+        val.pop('#ebp', None)
+    if d is None:
+        if m == 'mov' and o == ['esp', 'ebp'] and val.get('#ebp') is not None:
+            val['#d'] = val['#ebp']
+        return
+    if m == 'push':
+        d += 4
+    elif m == 'pop':
+        d -= 4
+    elif m in ('sub', 'add') and len(o) == 2 and o[0] == 'esp' and re.fullmatch(r'0x[0-9a-f]+|\d+', o[1]):
+        d += int(o[1], 0) * (1 if m == 'sub' else -1)
+    elif m == 'call':
+        t = '%08x' % int(i.op_str, 16) if re.fullmatch(r'0x[0-9a-f]+', i.op_str) else None
+        n = callee_pop(t) if t else None
+        if n is None:
+            d = None                               # indirect call or unknown callee
+        else:
+            d -= n
+    elif o and o[0] == 'esp' and m not in ('cmp', 'test'):
+        d = None                                   # and esp,-8 / mov esp,X / lea esp,[...]
+    if d is None:
+        val.pop('#d', None)
+    else:
+        val['#d'] = d
+
+
+def analyse(a, this_regs, track_args=False):
+    """Linear register tracking. Returns dict of facts. With track_args, stack arguments
+    loaded into registers and dereferenced give args: n -> {offset -> field facts}."""
     va, size = int(a, 16), size_of(a)
     ins = insns(va, size)
     val = {r: ('this', r) for r in this_regs}
+    if track_args:
+        val['#d'] = 0
+    args = collections.OrderedDict()           # arg n -> OrderedDict(off -> field facts)
     fields = collections.OrderedDict()         # off -> {w, acc set, types, base}
     vcalls, glob, calls, notes = [], collections.OrderedDict(), [], {}
     vtables = []
@@ -589,8 +666,10 @@ def analyse(a, this_regs):
                 g['acc'].add(acc)
                 g['types'].add(type_hint(i, w))
                 g['idx'].add(ix or b)
-            elif b and val.get(b, ('',))[0] == 'this':
-                f = fields.setdefault(d, dict(w=set(), acc=set(), types=set(), reg=val[b][1], idx=set()))
+            elif b and val.get(b, ('',))[0] in ('this', 'arg'):
+                tbl = fields if val[b][0] == 'this' else args.setdefault(val[b][1], collections.OrderedDict())
+                f = tbl.setdefault(d, dict(w=set(), acc=set(), types=set(),
+                                           reg=val[b][1] if val[b][0] == 'this' else b, idx=set()))
                 f['w'].add(w)
                 f['acc'].add(acc)
                 f['types'].add(type_hint(i, w))
@@ -602,10 +681,15 @@ def analyse(a, this_regs):
             d = int(o[1], 0) * (1 if i.mnemonic == 'add' else -1)
             fx = fields.setdefault(d, dict(w=set(), acc=set(), types=set(), reg=val[REG32[o[0]]][1], idx=set()))
             fx['acc'].add('A')
-        if i.mnemonic == 'lea' and len(o) == 2:
+        if i.mnemonic == 'lea' and len(o) == 2 and not re.fullmatch(r'(\w+), \[\1\]', i.op_str):
+            # (lea r, [r] is an npad filler, not an address taken)
             mm = parse_mem(o[1].replace('[', 'dword ptr [', 1)) if 'ptr' not in o[1] else parse_mem(o[1])
             if mm and mm[1] and val.get(mm[1], ('',))[0] == 'this' and mm[2] is None:
                 fx = fields.setdefault(mm[3], dict(w=set(), acc=set(), types=set(), reg=val[mm[1]][1], idx=set()))
+                fx['acc'].add('A')
+            elif mm and mm[1] and val.get(mm[1], ('',))[0] == 'arg' and mm[2] is None:
+                fx = args.setdefault(val[mm[1]][1], collections.OrderedDict()).setdefault(
+                    mm[3], dict(w=set(), acc=set(), types=set(), reg=mm[1], idx=set()))
                 fx['acc'].add('A')
         # immediates: globals by address, vtables stored, strings
         for k, x in enumerate(o):
@@ -642,27 +726,35 @@ def analyse(a, this_regs):
                 mm = parse_mem(src)
                 if mm and mm[0] == 4 and mm[2] is None:
                     w, b, ix, d = mm
+                    n_arg = stack_arg(val, b, d) if track_args else None
                     if b is None:
                         newv = ('obj', 'g:%08x' % d)
+                    elif n_arg is not None:
+                        newv = ('arg', n_arg)
                     elif b in val:
                         bv = val[b]
-                        if bv[0] in ('this', 'obj') and d == 0:
+                        if bv[0] in ('this', 'obj', 'arg') and d == 0:
                             newv = ('vptr', bv)
                         elif bv[0] == 'vptr':
                             newv = ('slot', bv[1], d // 4)
-                        elif bv[0] in ('this', 'obj'):
+                        elif bv[0] in ('this', 'obj', 'arg'):
                             newv = ('obj', '%s+0x%x' % (describe(bv), d))
         for r in regs_written(i):
             val.pop(r, None)
         if newv and o[0] in REG32:
             val[REG32[o[0]]] = newv
-    return dict(ins=ins, fields=fields, vcalls=vcalls, glob=glob, calls=calls, notes=notes, vtables=vtables)
+        if track_args:
+            track_esp(i, val, ins[idx + 1] if idx + 1 < len(ins) else None)
+    return dict(ins=ins, fields=fields, vcalls=vcalls, glob=glob, calls=calls, notes=notes, vtables=vtables,
+                args=args)
 
 
 def describe(v):
     if isinstance(v, tuple):
         if v[0] == 'this':
             return 'this'
+        if v[0] == 'arg':
+            return 'arg%d' % v[1]
         if v[0] == 'obj':
             return describe(v[1])
         if v[0] == 'vptr':
@@ -753,10 +845,11 @@ def brief(addr):
                  for s in sign.split('+') if s in ('unaff_ESI', 'unaff_EDI', 'unaff_EBX', 'in_EAX', 'in_EDX')]
     this_regs = ['ecx'] if 'ecx' in ereads else []
     this_regs += [x for x in sign_regs if x in ereads and x not in this_regs]
-    f = analyse(a, this_regs)
+    slots_ = owner_slots(a)
+    free_fn = not this_regs and not slots_          # no this: stack arguments get field tables
+    f = analyse(a, this_regs, track_args=free_fn)
     ins, notes = f['ins'], f['notes']
     feat = matched_features()
-    slots_ = owner_slots(a)
     cl_all = [k for k, i, v in slots_ if k]
     decl, roots = declaring_class(cl_all)
     # the declaring class first (its chain names the members); the other owners after it
@@ -809,8 +902,17 @@ def brief(addr):
         if regargs:
             reasons.append('calls %s with %s set (it reads them on entry: LTCG register arguments)'
                            % (t, '/'.join(regargs)))
+    # the module by address: the nearest recorded functions within NEIGHBOUR_SPAN bytes
+    near = sorted((b for b in verified if b != a and abs(int(b, 16) - va) <= NEIGHBOUR_SPAN),
+                  key=lambda b: abs(int(b, 16) - va))[:3]
+    near_kinds = collections.Counter(verified[b]['kind'] for b in near)
+    by_addr = ('plain' if near and set(near_kinds) == {'obj'} else
+               'LTCG' if near and set(near_kinds) == {'ltcg'} else 'mixed' if near else None)
+    addrinfo = ('%s (%s)' % (by_addr, ', '.join('%s %s' % (b, 'obj' if verified[b]['kind'] == 'obj' else 'ltcg')
+                                                for b in near)) if near else '')
     # the module of the class: its recorded deleting destructor (or those of derived classes)
     modinfo = ''
+    by_class = None
     if decl:
         lst, whose = module_kinds(decl)
         kinds = collections.Counter(kd for _, kd in lst)
@@ -818,8 +920,12 @@ def brief(addr):
             modinfo = '%s deleting destructor%s: %s' % (
                 'its' if whose == 'own' else 'derived classes\'', '' if len(lst) == 1 else 's',
                 ', '.join('%d %s' % (n, kd) for kd, n in sorted(kinds.items())))
-            if kinds.get('ltcg') and not kinds.get('obj'):
+            by_class = 'LTCG' if kinds.get('ltcg') and not kinds.get('obj') else \
+                'plain' if kinds.get('obj') and not kinds.get('ltcg') else None
+            # address evidence (plain neighbours) wins over the class record (batch18: 00988a40)
+            if by_class == 'LTCG' and by_addr != 'plain':
                 reasons.append('class %s: %s record (LTCG module)' % (decl, '/'.join(a_ for a_, _ in lst[:2])))
+    conflict = by_class and by_addr in ('plain', 'LTCG') and by_class != by_addr
     lt = bool(reasons)
     no_calls = not f['calls'] or all(thunk_import(int(t, 16)) for _, t, _ in f['calls'])
     p('build: %s (%s)' % ('LTCG: src/ltcg/*_gl.cpp, callees modelled in /GL or nogl files' if lt else 'plain obj',
@@ -830,6 +936,13 @@ def brief(addr):
         p('       reads ecx and edx on entry: __fastcall (standard) or an LTCG register convention')
     if modinfo:
         p('module: ' + modinfo)
+    if addrinfo:
+        p('module by address: ' + addrinfo)
+    if conflict:
+        p('       DISAGREE: by address %s, by class %s (%s); %s' % (
+            by_addr, by_class, decl,
+            'the plain neighbours win: try a plain build first' if by_addr == 'plain' else
+            'build verdict unchanged (neighbours decide only when they are plain)'))
     nb = sorted((b for b in verified if b != a), key=lambda b: abs(int(b, 16) - va))[:3]
     common = '/c /EHsc /MT '
     p('neighbour flags: ' + '; '.join('%s %+#x %s %s' % (b, int(b, 16) - va, verified[b]['kind'],
@@ -907,6 +1020,20 @@ def brief(addr):
             vs.setdefault(describe(obj), []).append('%d (+0x%x) at %06x' % (slot, slot * 4, at & 0xffffff))
         for obj, lst in vs.items():
             p('  vcalls on %s: slot %s' % (obj, ', '.join(lst)))
+    if free_fn:
+        if f['args']:
+            p('--- pointer arguments (free function; stack argument n at [esp+4+4n] on entry)')
+            p('  %-6s %-7s %-5s %-3s %-10s %s' % ('arg', 'offset', 'width', 'acc', 'type', 'via'))
+            for n in sorted(f['args']):
+                for off in sorted(f['args'][n]):
+                    x = f['args'][n][off]
+                    acc = ''.join(c for c in 'RWA' if any(c in s for s in x['acc']))
+                    p('  arg%-3d +0x%-4x %-5s %-3s %-10s %s%s' % (
+                        n, off, '/'.join(str(w) for w in sorted(x['w'])) or '-', acc,
+                        '/'.join(sorted(x['types']))[:10] or '-', x['reg'],
+                        '  [%s]' % '/'.join(sorted(x['idx'])) if x['idx'] else ''))
+        else:
+            p('--- pointer arguments: none dereferenced (free function)')
 
     # ---- globals
     p('')

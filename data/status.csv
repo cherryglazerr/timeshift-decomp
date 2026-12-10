@@ -97,6 +97,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 00404290,3,FUN_00404290,saber,matched,m3dVOL::vf05,,
 004042a0,29,FUN_004042a0,saber,unstarted,,,
 004042d0,24,FUN_004042d0,saber,unstarted,,,
+004042f0,73,,saber,unstarted,,not defined by Ghidra (no row in its export); added by status.py add (ret at 00404338),
 00404340,29,FUN_00404340,saber,unstarted,,,
 00404360,7,FUN_00404360,saber,unstarted,,,
 004043a0,174,FUN_004043a0,saber,unstarted,,,
@@ -5589,6 +5590,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 00571670,124,FUN_00571670,saber,unstarted,,,
 00571720,30,FUN_00571720,saber,unstarted,,,
 00571790,170,FUN_00571790,saber,matched,Gen_00d9bcb8::Gen_00d9bcb8,,in_EAX
+00571840,29,,saber,unstarted,,not defined by Ghidra (no row in its export); added by status.py add (ret at 0057185a 4),
 00571870,491,FUN_00571870,saber,unstarted,,,in_EAX+align8
 00571ad0,59,FUN_00571ad0,saber,unstarted,,,in_EAX+align8
 00571b10,1751,FUN_00571b10,saber,unstarted,,,unaff_EDI+align8
@@ -7794,6 +7796,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 00620770,210,FUN_00620770,saber,unstarted,,,
 00620850,156,FUN_00620850,saber,matched,Box::GetCorners,,
 006208f0,56,FUN_006208f0,saber,unstarted,,,in_EAX
+00620c30,572,,saber,unstarted,,"not defined by Ghidra (no row in its export); added by status.py add (ret at 00620e51 0xc, then a jump table of 6 entries at 00620e54)",
 00620e70,96,FUN_00620e70,saber,unstarted,,,
 00620f30,62,FUN_00620f30,saber,unstarted,,,
 00620f70,98,FUN_00620f70,saber,unstarted,,,
@@ -19265,6 +19268,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 00922af0,39,FUN_00922af0,saber,unstarted,,,align16
 00922b20,37,FUN_00922b20,saber,unstarted,,,align16
 00922c10,47,FUN_00922c10,saber,unstarted,,,
+00922c40,1,,saber,unstarted,,not defined by Ghidra (no row in its export); added by status.py add (ret at 00922c40),
 00922c60,239,FUN_00922c60,saber,unstarted,,,align16
 00922db0,151,FUN_00922db0,saber,unstarted,,,
 00922e50,129,FUN_00922e50,saber,matched,Gen_00d1e5d8::vf29,,
@@ -19285,6 +19289,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 00924c90,153,FUN_00924c90,saber,unstarted,,,
 00924d30,100,FUN_00924d30,saber,unstarted,,,
 00924da0,144,FUN_00924da0,saber,matched,Gen_00d1e5d8::FindItem,,
+00924e50,40,,saber,unstarted,,not defined by Ghidra (no row in its export); added by status.py add (ret at 00924e77),
 00924f30,385,FUN_00924f30,saber,unstarted,,,
 009250c0,173,FUN_009250c0,saber,matched,Gen_00d1e5d8::vf02,,
 009252e0,170,FUN_009252e0,saber,unstarted,,,
@@ -19350,6 +19355,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 0092a410,188,FUN_0092a410,saber,unstarted,,,align16
 0092a510,119,FUN_0092a510,saber,unstarted,,,align16
 0092a590,129,FUN_0092a590,saber,matched,Gen_00d1e5d8::vf34,,
+0092a620,255,,saber,unstarted,,not defined by Ghidra (no row in its export); added by status.py add (ret at 0092a71c 8),
 0092a720,112,FUN_0092a720,saber,matched,Gen_00d1e5d8::vf35,,
 0092a880,115,FUN_0092a880,saber,unstarted,,,
 0092a990,72,FUN_0092a990,saber,unstarted,,,
@@ -19954,7 +19960,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 00947f20,127,FUN_00947f20,saber,matched,BlockPool2::Reset,,
 00947fa0,71,FUN_00947fa0,saber,unstarted,,,
 00947ff0,112,FUN_00947ff0,saber,unstarted,,,
-009480b0,333,FUN_009480b0,saber,unstarted,,,
+009480b0,336,FUN_009480b0,saber,unstarted,,size 333 -> 336 (status.py size; ret at 009481fd 0xc),
 00948200,238,FUN_00948200,saber,matched,ApArray<ApItem_00948200,,
 009482f0,342,FUN_009482f0,saber,unstarted,,,
 00948480,138,FUN_00948480,saber,unstarted,,,align8
@@ -20441,13 +20447,13 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 00960b20,225,FUN_00960b20,saber,unstarted,,,
 00960cb0,53,FUN_00960cb0,saber,unstarted,,,
 00960cf0,35,FUN_00960cf0,saber,unstarted,,,
-00960da0,200,FUN_00960da0,saber,unstarted,,,
+00960da0,203,FUN_00960da0,saber,unstarted,,size 200 -> 203 (status.py size; ret at 00960e68 0xc),
 00960e70,54,FUN_00960e70,saber,unstarted,,,
 00960eb0,80,FUN_00960eb0,saber,unstarted,,,
 00960f00,73,FUN_00960f00,saber,unstarted,,,
 00960f50,231,FUN_00960f50,saber,unstarted,,,
 00961040,73,FUN_00961040,saber,unstarted,,,
-009610c0,200,FUN_009610c0,saber,unstarted,,,
+009610c0,203,FUN_009610c0,saber,unstarted,,size 200 -> 203 (status.py size; ret at 00961188 0xc),
 00961190,396,FUN_00961190,saber,unstarted,,,
 00961320,188,FUN_00961320,saber,matched,L::GetFaceVerts,,
 009613e0,99,FUN_009613e0,saber,unstarted,,,
@@ -21253,7 +21259,7 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 00990ca0,37,FUN_00990ca0,saber,unstarted,,,
 00990cf0,259,FUN_00990cf0,saber,unstarted,,,
 00990e40,43,FUN_00990e40,saber,unstarted,,,
-00990e70,200,FUN_00990e70,saber,unstarted,,,
+00990e70,203,FUN_00990e70,saber,unstarted,,size 200 -> 203 (status.py size; ret at 00990f38 0xc),
 00990fc0,68,FUN_00990fc0,saber,unstarted,,,
 00991010,62,FUN_00991010,saber,unstarted,,,
 00991050,57,FUN_00991050,saber,unstarted,,,
@@ -21513,9 +21519,9 @@ address,size,ghidra_name,region,status,name,notes,ltcg_suspect
 009a2390,47,FUN_009a2390,saber,unstarted,,,
 009a23c0,94,FUN_009a23c0,saber,unstarted,,,
 009a2420,59,FUN_009a2420,saber,unstarted,,,
-009a2460,333,FUN_009a2460,saber,unstarted,,,
+009a2460,336,FUN_009a2460,saber,unstarted,,size 333 -> 336 (status.py size; ret at 009a25ad 0xc),
 009a25b0,366,FUN_009a25b0,saber,unstarted,,,
-009a2720,333,FUN_009a2720,saber,unstarted,,,
+009a2720,336,FUN_009a2720,saber,unstarted,,size 333 -> 336 (status.py size; ret at 009a286d 0xc),
 009a28e0,134,FUN_009a28e0,saber,near,Owner18::Reset,"scratch only: game computes the element address then loads (add eax,ebx / mov eax,[eax]); cl folds it",
 009a2970,45,FUN_009a2970,saber,unstarted,,,
 009a2aa0,36,FUN_009a2aa0,saber,unstarted,,,

@@ -23,7 +23,11 @@ Size rules (both modes; breaking one is a failed attempt, never recorded):
      ADDRESS+status size are all int3/nop padding (at most 15 bytes).
   2. Our linked function, without trailing int3/nop padding, must be exactly SIZE bytes.
   3. Tail rule: the original range must end with ret / ret imm16 / jmp / int3, or a call
-     followed by padding (also when it ends exactly on a 16-byte boundary).
+     followed by padding (also when it ends exactly on a 16-byte boundary). A range may also
+     end with a switch jump table after its last ret/jmp (tools\match.py jump_table): an npad
+     filler, then 4-byte absolute entries that all point at instruction starts inside the
+     function; SIZE counts the table, the padding check applies after it, and our table must
+     point at the same offsets.
 Failed checks count as attempts in both modes (file and NAME ADDRESS, also with --exe/--map),
 but only when the function's own source segment (its @match line to the next @match line,
 CRLF normalised; in NAME ADDRESS mode the segment for ADDRESS in src\ltcg\*.cpp and the
@@ -203,9 +207,17 @@ def compare(orig, ours, syms, part, addr, size):
         nxt = sec_end
     our_size = trim_padding(ours, va, nxt)
     span = max(size, our_size or 0) + 16
-    a = decode(orig, addr, size)
+    # a switch jump table ending the original range: compare instructions up to it, then the
+    # table by entry offsets (match.jump_table / table_entries_check)
+    table, why = match.jump_table(addr, size, orig.exe)
+    if why:
+        return dict(ok=False, error='SIZE MISMATCH: %08x+%d: %s' % (addr, size, why), name=name, first=None)
+    code = table['code_end'] - addr if table else size
+    a = decode(orig, addr, code)
     b = decode(ours, va, span)
     a_end, b_end = addr + size, va + (our_size or size)
+    if table:
+        b = [i for i in b if i.address < va + code]
     first = None
     for k, ia in enumerate(a):
         if k >= len(b):
@@ -219,9 +231,25 @@ def compare(orig, ours, syms, part, addr, size):
         first = (len(a), 'our size is unknown (no symbol or section end after it)')
     elif first is None and our_size != size:
         first = (len(a), 'ours is %s (%d bytes vs %d)' % ('longer' if our_size > size else 'shorter', our_size, size))
+    extra = b''
+    if table:
+        t = table['table'] - addr
+        n = (size - t) // 4
+        raw = ours.exe.read(va + t, 4 * n)
+        offs = [(e - va) & 0xffffffff for e in struct.unpack('<%dI' % n, raw)] if len(raw) == 4 * n else []
+        if first is None:
+            if b and b[-1].address + b[-1].size != va + code:
+                first = (len(a), 'ours does not end an instruction where the jump table starts')
+            else:
+                bad = match.table_entries_check(table, addr, offs, ours.exe.read(va + code, t - code))
+                if bad:
+                    first = (len(a), bad)
+        extra = ('|table:' + ','.join('%x' % o for o in offs)).encode()
+        h = hashlib.sha256((masked_hash(ours, b, va, va + code)).encode() + extra).hexdigest()
+    else:
+        h = masked_hash(ours, b, va, b_end)
     return dict(ok=first is None, error=None, name=name, va=va, our_size=our_size, a=a,
-                b=[i for i in b if i.address < b_end], first=first, end=b_end,
-                hash=masked_hash(ours, b, va, b_end))
+                b=[i for i in b if i.address < b_end], first=first, end=b_end, hash=h)
 
 
 class MapIndex:
