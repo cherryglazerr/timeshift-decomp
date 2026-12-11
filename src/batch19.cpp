@@ -105,13 +105,13 @@ int L::ResizeA4(int n)
 {
     if (!p)
         return 0;
-    int *old = p->unk_a4;
-    int *a = (int *)apRealloc(old, n * 4, 0, 0);
+    ResItem **old = p->handle;
+    ResItem **a = (ResItem **)apRealloc(old, n * 4, 0, 0);
     if (!a && n > 0)
         return 0;
-    if (n > p->unk_a8)
-        memset(a + p->unk_a8, 0, (n - p->unk_a8) * 4);
-    p->unk_a4 = a;
+    if (n > p->count)
+        memset(a + p->count, 0, (n - p->count) * 4);
+    p->handle = a;
     return 1;
 }
 
@@ -320,7 +320,7 @@ int L::ShareBuf(unsigned int i, L *src, int n)
 // @match 00985dc0 241 ?ResizeBuf@L@@ L::ResizeBuf
 int L::ResizeBuf(unsigned int i, int n)
 {
-    P *pp = p;
+    ResHolder *pp = p;
     if (pp) {
         if (i <= 4) {
             if (n == 0) {

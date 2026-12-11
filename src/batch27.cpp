@@ -318,7 +318,7 @@ void __fastcall QuantizeInBox(const short *center, const short *extent, const fl
 // @match 00949bd0 104 ?SetPosition@L@@ L::SetPosition
 void L::SetPosition(int i, const Vec3 *v)
 {
-    Q *t = p->q;
+    BoundsOwner *t = p->q;
     if (!t->IsFormat0()) {
         Vec3 *pos = (Vec3 *)t->rows[3];
         pos[i] = *v;

@@ -2,8 +2,7 @@
 // tools\brief.py.
 #include "types/L.h"
 #include "types/LChildIter.h"
-#include "types/P.h"
-#include "types/Q.h"
+#include "types/ResHolder.h"
 #include "ap_alloc.h"
 #include "types/LookupUser.h"
 #include "types/LookupInfo.h"
@@ -320,33 +319,32 @@ int m3dBOX::vf13(const Vec3 *a, const Vec3 *b)
 // 00984ac0 184 ??0BoundsOwner@@ BoundsOwner::BoundsOwner
 BoundsOwner::BoundsOwner()
 {
-    unk_6c = 0;
-    unk_00[0] = 0;
-    unk_00[1] = 0;
-    unk_00[2] = 0;
-    unk_00[3] = 0;
-    unk_00[4] = 0;
-    unk_00[5] = 0;
-    unk_00[6] = 0;
-    unk_78 = 0;
-    unk_7c = 0;
-    unk_80 = 0;
-    unk_1c[0] = 0;
-    unk_1c[1] = 0;
-    unk_1c[2] = 0;
-    unk_1c[3] = 0;
+    format = 0;
+    streamTable = 0;
+    indices = 0;
+    bufs[0] = 0;
+    bufs[1] = 0;
+    bufs[2] = 0;
+    bufs[3] = 0;
+    bufs[4] = 0;
+    for (int k = 0; k < 5; k++)                 // the game: dword, dword, word stores
+        unk_78[k] = 0;
+    rows[0] = 0;
+    rows[1] = 0;
+    rows[2] = 0;
+    rows[3] = 0;
     for (int i = 0; i < 3; i++) {
-        unk_82[i] = 0;
-        unk_88[i] = 1;
+        boundsMin[i] = 0;
+        boundsMax[i] = 1;
     }
-    unk_2c[0] = 0;
-    unk_2c[1] = 0;
-    unk_2c[2] = 0;
-    unk_2c[3] = 0;
-    unk_2c[4] = 0;
-    unk_2c[5] = 0;
-    unk_2c[6] = 0;
-    unk_2c[7] = 0;
+    rows[4] = 0;
+    rows[5] = 0;
+    rows[6] = 0;
+    rows[7] = 0;
+    rows[8] = 0;
+    rows[9] = 0;
+    bufSet = 0;
+    unk_48 = 0;
     bounds.min = g_baseDir;
     bounds.max = g_baseDir;
     unk_8e = 1;

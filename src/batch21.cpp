@@ -20,20 +20,20 @@
 float __stdcall MapRangeClamped(float y0, float y1, float x0, float x1, float x);   // 004038b0
 
 // ---------------------------------------------------------------------------
-// 00984a30: P (L's mesh) constructor. Near (scratch builds only, no counted run): every
-// instruction matches but the game stores +0xac before the two -1 stores; cl puts it after
+// 00984a30: ResHolder (L's mesh, was P) constructor. Near (scratch builds only, no counted run):
+// every instruction matches but the game stores +0xac before the two -1 stores; cl puts it after
 // them (body or initializer list alike).
 
-// (near, parked) 00984a30 139 ??0P@@ P::P
-P::P() : unk_ac(0)
+// (near, parked) 00984a30 139 ??0ResHolder@@ ResHolder::ResHolder
+ResHolder::ResHolder() : unk_ac(0)
 {
     unk_90 = -1;
     unk_b0 = -1;
     unk_88[0] = 0;
     unk_b2 = 0xff;
     unk_88[1] = 0;
-    unk_a8 = 0;
-    unk_a4 = 0;
+    count = 0;
+    handle = 0;
     unk_94 = 0;
     unk_b4 = 0;
     unk_b5 = 0;

@@ -1,6 +1,6 @@
 #ifndef TYPES_L_H
 #define TYPES_L_H
-#include "P.h"
+#include "ResHolder.h"
 #include "LFlags.h"
 #include "Vec3.h"
 #include "LScene.h"
@@ -23,7 +23,7 @@ struct L {
                                                 // UnshareName 00984bb0 copies it)
     LFlags flags2;                              // +0x1c (bit 18 cleared by SetMode 00944400)
     int unk_20[2];                              // +0x20
-    P *p;                                       // +0x28
+    ResHolder *p;                               // +0x28
     L *next;                                    // +0x2c (circular list of siblings)
     L *prev;                                    // +0x30
     L *parent;                                  // +0x34 (its children points at one of the ring)
@@ -66,18 +66,18 @@ struct L {
     int UnshareFaces();                         // 00985230 (placeholder name)
     int UnshareRow(unsigned int i);             // 00985630 (placeholder name; rows 0-2)
     int UnshareBuf(unsigned int i);             // 00985ec0 (placeholder name; blocks 0-4)
-    int UnshareBufSet();                        // 00974060 (placeholder name; Q::bufSet)
+    int UnshareBufSet();                        // 00974060 (placeholder name; BoundsOwner::bufSet)
     void GetFaceVerts(int face, FaceVerts *out);    // 00961320 (placeholder name)
     void SetRow(unsigned int i, int *row);      // 00967060 (placeholder name; Touch, rows[i])
     int ShareRow(unsigned int i, L *src, int n);    // 009856e0 (placeholder name; rows 0-2)
-    void GetBounds(Vec3 *mn, Vec3 *mx);         // 00949ad0 (placeholder name; Q's short bounds)
-    void SetMode(unsigned char mode);           // 00944400 (placeholder name; P::unk_b5, recursive)
+    void GetBounds(Vec3 *mn, Vec3 *mx);         // 00949ad0 (placeholder name; BoundsOwner's short bounds)
+    void SetMode(unsigned char mode);           // 00944400 (placeholder name; ResHolder::unk_b5, recursive)
     // OR mask (with 0x1000 added when it has 0x10000) into marks of this mesh and every child
     // that pred accepts (all when pred is 0); 009444c0 (placeholder name).
     void MarkIf(unsigned int mask, int (__fastcall *pred)(L *l, int a));
     void SetRow5(unsigned int i, int *row);     // 00949a40 (placeholder name; Touch, rows[5 + i])
     void SetBuf(unsigned int i, void *buf);     // 00949a70 (placeholder name; Touch, bufs[i])
-    int TestFormat(unsigned short mask);        // 0056fba0 (placeholder name; Q::unk_6c & mask)
+    int TestFormat(unsigned short mask);        // 0056fba0 (placeholder name; BoundsOwner::format & mask)
     void GetPoint(int i, Vec3 *out, int a);     // 0094c260 (placeholder name)
     void SetPosition(int i, const Vec3 *v);     // 00949bd0 (placeholder name; rows[3], packed or not)
     void GetNormal(int i, Vec3 *out);           // 0094c2b0 (placeholder name)

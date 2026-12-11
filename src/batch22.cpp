@@ -186,12 +186,12 @@ FivePlus48 &FivePlus48::operator=(const FivePlus48 &o)
 }
 
 // ---------------------------------------------------------------------------
-// 00949ad0: the mesh's bounds, stored as shorts in Q.
+// 00949ad0: the mesh's bounds, stored as shorts in BoundsOwner.
 
 // @match 00949ad0 114 ?GetBounds@L@@ L::GetBounds
 void L::GetBounds(Vec3 *mn, Vec3 *mx)
 {
-    Q *t = p->q;
+    BoundsOwner *t = p->q;
     mn->x = (float)t->boundsMin[0];
     mn->y = (float)t->boundsMin[1];
     mn->z = (float)t->boundsMin[2];

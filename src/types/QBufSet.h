@@ -1,7 +1,7 @@
 #ifndef TYPES_QBUFSET_H
 #define TYPES_QBUFSET_H
 
-// Five buffers reached from Q (+0x44), freed with apFree and then deleted by 009730f0.
+// Five buffers reached from BoundsOwner (was Q; +0x44), freed with apFree and then deleted by 009730f0.
 // 0x48 bytes (L::UnshareBufSet 00974060 allocates a copy). Name unknown.
 struct QBufSet {
     int unk_00;                                 // +0x00
